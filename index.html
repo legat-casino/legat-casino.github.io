@@ -3144,7 +3144,7 @@ const APP_VERSION = '2.6';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2' };
 const CHANGELOGS = {
   '2.6': [
-    'Neu: die Eventwoche im Spieler-Tab. Jede Woche gibt es ein Event-Spiel, los geht es am Montag mit Crash. Wer darin von Montag bis Sonntag am meisten gewinnt, bekommt 100.000 ℒ und einen Tresor, Platz 2 bekommt 50.000 ℒ und eine Samt-Kiste, Platz 3 25.000 ℒ und eine Messing-Kiste. Im Event-Spiel gibt es die ganze Woche doppelte XP. In der Rangliste stehst du, sobald du das Spiel gespielt hast, für einen Preis brauchst du mindestens 10 Runden',
+    'Neu: die Eventwoche im Spieler-Tab. Jede Woche gibt es ein Event-Spiel, los geht es am Montag mit Crash. Wer darin von Montag bis Sonntag am meisten gewinnt, bekommt 100.000 ℒ und einen Tresor, Platz 2 bekommt 50.000 ℒ und eine Samt-Kiste, Platz 3 25.000 ℒ und eine Messing-Kiste. Im Event-Spiel gibt es die ganze Woche doppelte XP. In der Rangliste stehst du, sobald du das Spiel gespielt hast, für einen Preis brauchst du mindestens 10 Runden und ein Plus in der Woche',
     'Neu bei Tegel: der Übungsmodus. Rate so viele Wörter, wie du willst, mit eigener Statistik. Dafür gibt es keine Legats und keine XP',
     'Croupier Kalle ist jetzt am Anfang aus. Einschalten kannst du ihn unter Konto → Einstellungen',
   ],
@@ -8181,11 +8181,11 @@ function evPanelH(){
     <h2 style="margin:0">${EV_ICON[EV_GAMES[0]]} Ab Montag: ${esc(GAME_NAMES[EV_GAMES[0]])}</h2>
     <p class="muted" style="margin:0">Jede Woche ein anderes Spiel. Wer darin von Montag bis Sonntag am meisten gewinnt, holt sich die großen Preise. Dazu gibt es doppelte XP im Wochenspiel.</p>${prizes}</div>`;
   const rows = evRows(), me = rows.findIndex(r => r.id === uid);
-  const tr = rows.map((r, i) => `<tr class="${r.id === uid ? 'me' : ''}"${r.id !== uid && players[r.id] ? ` data-act="profile" data-id="${esc(r.id)}"` : ''}><td class="rank">${i < 3 && r.n >= EV_MIN ? ['🥇', '🥈', '🥉'][i] : i + 1}</td>
+  const tr = rows.map((r, i) => `<tr class="${r.id === uid ? 'me' : ''}"${r.id !== uid && players[r.id] ? ` data-act="profile" data-id="${esc(r.id)}"` : ''}><td class="rank">${i < 3 && r.n >= EV_MIN && r.net > 0 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td>
     <td><span class="av">${avH(r.avatar || '🙂')}</span><b>${esc(r.name || 'Spieler')}</b>${r.id === uid ? ' <span class="muted">(du)</span>' : ''}</td>
     <td class="r num" style="color:${r.net >= 0 ? 'var(--win)' : 'var(--lose)'}"><b>${sgn(r.net)}</b></td><td class="r num">${r.n}${r.n < EV_MIN ? `<small class="muted">/${EV_MIN}</small>` : ''}</td><td class="r num evbest">${sgn(r.best || 0)}</td></tr>`).join('');
   const mine = me < 0 ? `Du stehst noch nicht in der Rangliste. Spiel eine Runde ${esc(gn)}, dann bist du dabei.`
-    : rows[me].n < EV_MIN ? `Noch ${EV_MIN - rows[me].n} ${EV_MIN - rows[me].n === 1 ? 'Runde' : 'Runden'}, dann kannst du einen Preis gewinnen.` : `Du bist auf Platz ${me + 1}.`;
+    : rows[me].n < EV_MIN ? `Noch ${EV_MIN - rows[me].n} ${EV_MIN - rows[me].n === 1 ? 'Runde' : 'Runden'}, dann kannst du einen Preis gewinnen.` : rows[me].net <= 0 ? `Du bist auf Platz ${me + 1}. Für einen Preis musst du diese Woche im Plus sein.` : `Du bist auf Platz ${me + 1}.`;
   return `<div class="panel stack evbox">
     <div class="evhead"><span class="evtag">Eventwoche</span><span class="muted small">noch ${left}</span></div>
     <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${EV_ICON[g] || '🏁'} ${esc(gn)}</h2><button class="btn gold sm" data-act="evplay" data-g="${g}">Jetzt spielen</button></div>
@@ -8193,7 +8193,7 @@ function evPanelH(){
     ${prizes}
     ${rows.length ? `<div class="scroll"><table class="board evtbl"><thead><tr><th>#</th><th>Spieler</th><th class="r">Gewinn</th><th class="r">Runden</th><th class="r evbest">Bester</th></tr></thead><tbody>${tr}</tbody></table></div>` : `<p class="muted" style="margin:0">${EV.wk ? `Noch hat niemand ${esc(gn)} gespielt. Sei der Erste!` : 'Rangliste lädt …'}</p>`}
     <p class="small" style="margin:0">${mine}</p>
-    <p class="muted small" style="margin:0">In der Rangliste steht nur, wer ${esc(gn)} diese Woche gespielt hat. Für einen Preis brauchst du mindestens ${EV_MIN} Runden. Die Preise kommen am Montag automatisch auf dein Konto.</p>
+    <p class="muted small" style="margin:0">In der Rangliste steht nur, wer ${esc(gn)} diese Woche gespielt hat. Für einen Preis brauchst du mindestens ${EV_MIN} Runden und musst im Plus sein. Die Preise kommen am Montag automatisch auf dein Konto.</p>
     ${lastH}</div>`;
 }
 function renderPlayers(){
