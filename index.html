@@ -5490,7 +5490,7 @@ function renderCrash(){
   else btn = `<button class="btn spinbtn" disabled id="crbtn">${s.phase === 'idle' ? 'Kurze Pause bis zur vollen Stunde' : 'Nächste Runde gleich'}</button>`;
   const rows = ps.map(([id, c]) => `<div class="crp"><span>${avH(avOf(id))} ${esc(id === uid ? 'Du' : nameOf(id))}</span><span class="num muted">${fmt(c.bet)} ℒ</span>
     <b class="num" style="color:${c.out > 0 ? 'var(--win)' : c.out === 0 ? 'var(--lose)' : 'var(--muted)'}">${c.out > 0 ? `${crFmt(c.out)} · +${fmt(c.pay)}` : c.out === 0 ? '💥' : s.phase === 'fly' ? 'fliegt …' : 'dabei'}</b></div>`).join('');
-  const autos = [[0, 'Aus'], [1.5, '1,5×'], [2, '2×'], [3, '3×'], [5, '5×'], [10, '10×']];
+  const autos = [[0, 'Aus'], [1.5, '1,5×'], [2, '2×'], [3, '3×'], [5, '5×'], [10, '10×'], [100, '100×']];
   el.innerHTML = `${backBar('Crash', '<span class="muted small">Alle fliegen in derselben Runde</span>')}
   <div class="felt crfelt">
     <div class="crhist">${hist}</div>
