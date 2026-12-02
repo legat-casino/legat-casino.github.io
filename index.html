@@ -1506,10 +1506,11 @@ html.stkopen body{overflow:hidden}
 .nm-regenbogen{background:linear-gradient(90deg,#ff5a5a,#ffb84d,#fff35a,#6dff8a,#5ad1ff,#a17bff,#ff5a5a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshine 3s linear infinite}
 .nm-royal{background:linear-gradient(180deg,#e7c8ff,#a66bff 60%,#6e3bd1);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2px rgba(242,201,76,.8))}
 .nm-diamant{background:linear-gradient(100deg,#9fe8ff 20%,#ffffff 40%,#b9f3ff 50%,#ffffff 60%,#9fe8ff 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshine 2.2s linear infinite;filter:drop-shadow(0 0 4px rgba(160,232,255,.55))}
+.nm-saison{background:linear-gradient(100deg,#d1ad62 15%,#fff6d6 35%,#7ee0b0 50%,#fff6d6 65%,#d1ad62 85%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshine 3s linear infinite;filter:drop-shadow(0 0 3px rgba(209,173,98,.5))}
 .nm-legat{font-family:var(--f-display);letter-spacing:.02em;background:linear-gradient(100deg,#8f7643 20%,#fff3c4 45%,#d1ad62 55%,#8f7643 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshine 2.4s linear infinite;filter:drop-shadow(0 0 3px rgba(209,173,98,.6))}
 @keyframes nmshine{to{background-position:-250% 0}}
 @keyframes nmfire{to{background-position:0 100%}}
-@media (prefers-reduced-motion:reduce){.nm-feuer,.nm-regenbogen,.nm-diamant,.nm-legat{animation:none}}
+@media (prefers-reduced-motion:reduce){.nm-feuer,.nm-regenbogen,.nm-diamant,.nm-legat,.nm-saison{animation:none}}
 .nmprev{font:700 17px/1.2 var(--f-body);display:block;padding:14px 4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* ---------- 2.4: today in the casino ---------- */
 .heute{display:flex;flex-direction:column;gap:12px}
@@ -1638,13 +1639,31 @@ details.zfold summary h3{margin:0}
 .zbar{height:10px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
 .zbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--win),var(--brass));transition:width .6s}
 .ztiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
-.ztier{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:74px;padding:16px 2px 6px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--line);text-align:center;line-height:1.1}
+.ztier{position:relative;display:flex;flex-direction:column;gap:3px;padding:16px 3px 3px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--line);text-align:center;line-height:1.1}
 .ztier .zt-n{position:absolute;top:4px;left:6px;font:700 10px/1 var(--f-num);color:var(--muted)}
-.ztier b{font-size:13px;color:var(--ink)}.ztier small{font-size:10px;color:var(--muted)}
-.ztier .zrw-cr{font-size:20px}.ztier .zrw-av{font-size:26px}
-.ztier.got{background:rgba(121,216,162,.12);border-color:rgba(121,216,162,.45)}.ztier.got .zt-n{color:var(--win)}
+.ztier.reached .zt-n{color:var(--win)}
 .ztier.next{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
 .ztier.last{grid-column:span 2;background:linear-gradient(135deg,rgba(209,173,98,.25),rgba(0,0,0,.2));border-color:var(--brass)}
+.zh{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:4px 2px;border-radius:7px;background:rgba(255,255,255,.03);border:1px solid transparent;font:inherit;color:inherit;width:100%}
+.zh b{font-size:13px;color:var(--ink)}.zh small{font-size:10px;color:var(--muted)}
+.zh .zrw-cr{font-size:20px}.zh .zrw-av{font-size:26px}.zh .zrw-nm{font:800 17px/1 var(--f-display)}
+.zh-p{background:linear-gradient(180deg,rgba(209,173,98,.16),rgba(209,173,98,.05));border-color:rgba(209,173,98,.3)}
+.zh-p b{color:#ecd59a}
+.zh.lock{opacity:.5}
+.zh.got{background:rgba(121,216,162,.12);border-color:rgba(121,216,162,.4)}
+button.zh{cursor:pointer}
+.zh.ready{background:linear-gradient(180deg,rgba(209,173,98,.32),rgba(209,173,98,.1));border-color:var(--brass);animation:zglow 1.8s ease-in-out infinite}
+.zh em{font-style:normal}
+.zh .zt-go{font:700 9px/1 var(--f-num);text-transform:uppercase;letter-spacing:.06em;color:var(--brass);margin-top:2px}
+.zh .zt-lock,.zh .zt-ok{position:absolute;top:3px;right:4px;font-size:9px;color:var(--win)}
+@keyframes zglow{50%{box-shadow:0 0 0 2px rgba(209,173,98,.45),0 0 14px rgba(209,173,98,.35)}}
+@media (prefers-reduced-motion:reduce){.zh.ready{animation:none}}
+.zprem-buy{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(209,173,98,.18),rgba(0,0,0,.15));border:1px solid rgba(209,173,98,.45)}
+.zprem-buy .btn{flex:none}
+.zprem-on{align-self:flex-start;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#2a1d05;background:linear-gradient(180deg,#f1d68e,#d1ad62)}
+.zpass.pm{box-shadow:inset 0 0 0 1px rgba(209,173,98,.45)}
+.zvit-c.gold{background:linear-gradient(180deg,rgba(241,214,142,.25),rgba(209,173,98,.12));border-color:rgba(209,173,98,.6)}
+.zgold{display:inline-grid;place-items:center;border-radius:50%;box-shadow:0 0 0 2px #d1ad62,0 0 6px rgba(209,173,98,.6)}
 .zluxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .zlux{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);text-align:center}
 .zlux .ic{font-size:32px;line-height:1.1}.zlux b{font-size:13px}
@@ -9082,6 +9101,14 @@ window.addEventListener('resize', () => { if (st.mode === 'game') layout(); });
 const PASS_N = 30, PASS_XP = 2000;
 const PASS_AV = ['⛄', '🎭', '🌷', '🐰', '🌻', '⚽', '🏖️', '🍉', '🍂', '🎃', '🍁', '🎅'];
 const PASS_CRATE = { 5: 'messing', 10: 'samt', 15: 'samt', 20: 'tresor', 25: 'tresor' };
+const PREM_PRICE = 65000, PREM_LVL = 20, PREM_CRATE = { 10: 'tresor', 20: 'tresor', 30: 'selten' };   // gleiche Werte wie auf dem Server (ziele.js)
+function premReward(t){
+  if (t === PASS_N) return { l: 11500, crate: 'selten', gold: true };
+  if (t === 15) return { l: 0, nm: 'saison' };
+  if (PREM_CRATE[t]) return { l: 0, crate: PREM_CRATE[t] };
+  return { l: 1500 + 50 * t };
+}
+let premConfirm = false;
 function passReward(t, mon){
   if (t === PASS_N) return { l: 25000, av: PASS_AV[+mon.slice(5, 7) - 1] };
   if (PASS_CRATE[t]) return { l: 2000, crate: PASS_CRATE[t] };
@@ -9090,33 +9117,48 @@ function passReward(t, mon){
 const monthId = (t = Date.now()) => new Date(t).toLocaleDateString('sv-SE').slice(0, 7);
 const monthName = (mon, year) => new Date(+mon.slice(0, 4), +mon.slice(5, 7) - 1, 1).toLocaleDateString('de-DE', year ? { month: 'short', year: 'numeric' } : { month: 'long' });
 function passState(p = P){
-  const mon = monthId(), xp = p?.pass?.id === mon ? p.pass.xp || 0 : 0, tier = Math.min(PASS_N, Math.floor(xp / PASS_XP));
-  return { mon, xp, tier, cur: xp - tier * PASS_XP, done: tier >= PASS_N };
+  const mon = monthId(), cur = p?.pass?.id === mon, xp = cur ? p.pass.xp || 0 : 0, tier = Math.min(PASS_N, Math.floor(xp / PASS_XP));
+  const g = cur && Array.isArray(p.pass.g) ? p.pass.g : Array.from({ length: cur ? tier : 0 }, (_, i) => i + 1);   // ohne g: früher automatisch ausgezahlt
+  const pm = cur && !!p.pass.pm, pg = pm ? p.pass.pg || [] : [];
+  const open = Array.from({ length: tier }, (_, i) => i + 1).filter(t => !g.includes(t)), popen = pm ? Array.from({ length: tier }, (_, i) => i + 1).filter(t => !pg.includes(t)) : [];
+  return { mon, xp, tier, g, open, pm, pg, popen, n: open.length + popen.length, cur: xp - tier * PASS_XP, done: tier >= PASS_N };
 }
 function monthLeft(){ const d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 1); return evLeft(end - d); }
 function passRewardH(r, big){
+  if (r.nm) return `<span class="zrw-nm nm-saison">Aa</span><small>Namensdesign</small>`;
+  if (r.gold) return `<span class="zrw-cr">🎁</span><small>${esc(crateName(r.crate))}<br>+ ${fmt(r.l)} ℒ</small>`;
   if (r.av) return `<span class="zrw-av">${avH(r.av)}</span>${big ? `<small>+ ${fmt(r.l)} ℒ</small>` : ''}`;
   if (r.crate) return `<span class="zrw-cr">🎁</span><small>${esc(crateName(r.crate))}</small>`;
   return `<b class="num">${fmt(r.l)}</b><small>ℒ</small>`;
 }
 function passPanelH(){
   const s = passState(), r = passReward(Math.min(PASS_N, s.tier + 1), s.mon), top = passReward(PASS_N, s.mon);
-  return `<div class="panel stack zpass">
+  const lvl = levelOf(P.xp || 0).L, premH = s.pm ? `<span class="zprem-on">⭐ Premium aktiv</span>`
+    : lvl < PREM_LVL ? `<p class="muted small" style="margin:0">⭐ Premium gibt es ab Level ${PREM_LVL}.</p>`
+    : `<div class="zprem-buy"><div class="small"><b>⭐ Premium</b> für diesen Monat: eine goldene Reihe mit ${fmt(70000)} ℒ, 3 Kisten (Tresor, Tresor, Selten) und dem Namensdesign <span class="nm-saison">Saison-Gold</span>.</div>
+      <button class="btn${premConfirm ? ' gold' : ''} sm" data-act="passbuy">${premConfirm ? `Für ${fmt(PREM_PRICE)} ℒ kaufen?` : fmt(PREM_PRICE) + ' ℒ'}</button></div>`;
+  return `<div class="panel stack zpass${s.pm ? ' pm' : ''}">
     <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap">
       <div style="min-width:0"><span class="ztag">Saison-Pass · ${esc(monthName(s.mon))}</span><h3 style="margin:6px 0 0">${s.done ? 'Alle 30 Stufen geschafft' : `Stufe ${s.tier} von ${PASS_N}`}</h3></div>
       <span class="zpass-top" title="Belohnung auf Stufe 30">${avH(top.av)}</span></div>
     <div class="zbar" role="progressbar" aria-valuemin="0" aria-valuemax="${PASS_N}" aria-valuenow="${s.tier}"><i style="width:${(s.done ? 100 : (s.tier + s.cur / PASS_XP) / PASS_N * 100).toFixed(1)}%"></i></div>
-    <p class="muted small" style="margin:0">${s.done ? `Der Saison-Avatar ${avH(top.av)} gehört dir. Am 1. geht es mit einer neuen Saison weiter.` : `Noch <b class="num">${fmt(PASS_XP - s.cur)} XP</b> bis Stufe ${s.tier + 1} (${r.av ? 'Saison-Avatar' : r.crate ? esc(crateName(r.crate)) : fmt(r.l) + ' ℒ'}). Auf Stufe 30 wartet ${avH(top.av)}, den gibt es nur diesen Monat. Noch ${monthLeft()}`}</p>
-    <button class="btn sm" data-act="passopen" style="align-self:flex-start">Alle Stufen ansehen</button></div>`;
+    <p class="muted small" style="margin:0">${s.done && !s.n ? `Der Saison-Avatar ${avH(top.av)} gehört dir. Am 1. geht es mit einer neuen Saison weiter.` : `Noch <b class="num">${fmt(PASS_XP - s.cur)} XP</b> bis Stufe ${s.tier + 1} (${r.av ? 'Saison-Avatar' : r.crate ? esc(crateName(r.crate)) : fmt(r.l) + ' ℒ'}). Auf Stufe 30 wartet ${avH(top.av)}, den gibt es nur diesen Monat. Noch ${monthLeft()}`}</p>
+    <div class="row" style="gap:8px">${s.n ? `<button class="btn gold sm" data-act="passclaim">${s.n === 1 ? 'Belohnung' : s.n + ' Belohnungen'} abholen</button>` : ''}<button class="btn sm" data-act="passopen">Alle Stufen ansehen</button></div>
+    ${premH}</div>`;
 }
 function passHTML(){
   const s = passState();
-  const tiles = Array.from({ length: PASS_N }, (_, i) => { const t = i + 1, r = passReward(t, s.mon), got = t <= s.tier, next = t === s.tier + 1;
-    return `<div class="ztier${got ? ' got' : ''}${next ? ' next' : ''}${t === PASS_N ? ' last' : ''}"><span class="zt-n">${got ? '✓' : t}</span>${passRewardH(r, t === PASS_N)}</div>`; }).join('');
+  const tiles = Array.from({ length: PASS_N }, (_, i) => { const t = i + 1, next = t === s.tier + 1;
+    const half = (pm) => { const r = pm ? premReward(t) : passReward(t, s.mon), got = (pm ? s.pg : s.g).includes(t), ready = t <= s.tier && !got && (!pm || s.pm);
+      const inner = `${passRewardH(r, !pm && t === PASS_N)}${ready ? '<em class="zt-go">Abholen</em>' : pm && !s.pm ? '<em class="zt-lock">🔒</em>' : got ? '<em class="zt-ok">✓</em>' : ''}`, cls = `zh${pm ? ' zh-p' : ''}${got ? ' got' : ''}${ready ? ' ready' : ''}${pm && !s.pm ? ' lock' : ''}`;
+      return ready ? `<button class="${cls}" data-act="passclaim" data-t="${t}"${pm ? ' data-pm="1"' : ''}>${inner}</button>` : `<div class="${cls}">${inner}</div>`; };
+    return `<div class="ztier${t <= s.tier ? ' reached' : ''}${next ? ' next' : ''}${t === PASS_N ? ' last' : ''}"><span class="zt-n">${t}</span>${half(false)}${half(true)}</div>`; }).join('');
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Saison-Pass ${esc(monthName(s.mon))}</h2><button class="btn sm" data-act="closemodal">Schließen</button></div>
-    <p class="muted" style="margin:0">Jedes XP in diesem Monat zählt: aus allen Spielen, Tagesaufgaben und Wochen-Herausforderungen. Alle ${fmt(PASS_XP)} XP gibt es eine Stufe, die Belohnung kommt sofort. Am 1. des Monats beginnt eine neue Saison mit einem neuen Avatar.</p>
+    <p class="muted" style="margin:0">Jedes XP in diesem Monat zählt. Alle ${fmt(PASS_XP)} XP gibt es eine Stufe, die Belohnung holst du hier ab. Am 1. startet eine neue Saison, nicht Abgeholtes verfällt dann.</p>
     <div class="zbar"><i style="width:${(s.done ? 100 : (s.tier + s.cur / PASS_XP) / PASS_N * 100).toFixed(1)}%"></i></div>
     <p class="small" style="margin:0">Stufe <b>${s.tier}</b> von ${PASS_N} · <span class="num">${fmt(s.xp)} XP</span> diesen Monat · noch ${monthLeft()}</p>
+    <p class="small muted" style="margin:0">Oben die Gratis-Reihe, unten in Gold die Premium-Reihe${s.pm ? ' (aktiv)' : ` (${fmt(PREM_PRICE)} ℒ im Shop, ab Level ${PREM_LVL}; schon erreichte Stufen kannst du dann nachträglich abholen)`}.</p>
+    ${s.n ? `<button class="btn gold" data-act="passclaim">Alle abholen (${s.n})</button>` : ''}
     <div class="ztiers">${tiles}</div></div>`;
 }
 
@@ -9186,11 +9228,12 @@ function vitrineH(id, p){
   const chips = [
     ...luxOf(p).map(x => [x[1], x[2]]),
     ...SETS.filter(s => p.sets?.[s[0]]).map(s => [s[1], s[2]]),
-    ...(p.seasons || []).map(m => [avH(PASS_AV[+m.slice(5, 7) - 1]), 'Saison ' + monthName(m, true)]),
+    ...(p.pass?.pm && p.pass.id === monthId() ? [['⭐', 'Premium ' + monthName(monthId())]] : []),
+    ...(p.seasons || []).filter(m => m[0] !== 'P').map(m => (p.seasons || []).includes('P' + m) ? [`<span class="zgold">${avH(PASS_AV[+m.slice(5, 7) - 1])}</span>`, 'Saison Gold ' + monthName(m, true)] : [avH(PASS_AV[+m.slice(5, 7) - 1]), 'Saison ' + monthName(m, true)]),
     ...[1, 2, 3].map(pl_ => [MEDAL[pl_ - 1], ev.filter(r => r.place === pl_).length]).filter(x => x[1]).map(([m, n]) => [m, `${n}× Eventwoche`]),
     ...(tp.length ? [['📋', `${tp.length}× Tipprunde`]] : []),
   ];
-  return chips.length ? `<div class="zvit">${chips.map(([ic, t]) => `<span class="zvit-c"><span class="ic">${ic}</span>${esc(String(t))}</span>`).join('')}</div>` : '';
+  return chips.length ? `<div class="zvit">${chips.map(([ic, t]) => `<span class="zvit-c${String(t).startsWith('Saison Gold') || ic === '⭐' ? ' gold' : ''}"><span class="ic">${ic}</span>${esc(String(t))}</span>`).join('')}</div>` : '';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled || !P) return;
@@ -9205,6 +9248,18 @@ document.addEventListener('click', e => {
       kasse('luxbuy', { k: x[0] }).then(() => { SFX.coins(); toast(`${x[1]} ${x[2]} gehört jetzt dir!`); }).catch(err => toast(err.message));
       break;
     }
+    case 'passclaim':
+      b.disabled = true;
+      kasse('passclaim', b.dataset.t ? { t: +b.dataset.t, ...(b.dataset.pm ? { pm: 1 } : {}) } : {}).then(r => { SFX.coins();
+        const x = [r.amount ? `+${fmt(r.amount)} ℒ` : '', ...(r.crates || []).map(crateName), ...(r.av || []).map(a => 'Avatar ' + avText(a)), ...((r.extra || []).includes('nm') ? ['Namensdesign Saison-Gold'] : [])].filter(Boolean).join(', ');
+        toast(`🎖️ Saison-Pass: ${x}`); if (r.av?.length) ruhmLoad(true); }).catch(err => { b.disabled = false; toast(err.message); });
+      break;
+    case 'passbuy':
+      if (P.balance - hold < PREM_PRICE){ premConfirm = false; toast(`Dafür fehlen dir ${fmt(PREM_PRICE - (P.balance - hold))} ℒ.`); renderAll(); break; }
+      if (!premConfirm){ premConfirm = true; renderAll(); break; }
+      premConfirm = false; b.disabled = true;
+      kasse('passbuy').then(() => { SFX.coins(); toast('⭐ Saison-Pass Premium aktiv. Erreichte Stufen kannst du jetzt abholen.'); }).catch(err => { b.disabled = false; toast(err.message); renderAll(); });
+      break;
     case 'setclaim':
       b.disabled = true;
       kasse('setclaim', { s: b.dataset.s }).then(r => { const s = SETS.find(x => x[0] === b.dataset.s); SFX.coins(); toast(`${s[1]} ${s[2]} komplett: +${fmt(r.amount || 0)} ℒ`); ruhmLoad(true); }).catch(err => { b.disabled = false; toast(err.message); });
@@ -9704,7 +9759,7 @@ function renderShop(){
     <div class="panel stack"><h3>Avatar</h3><div class="shopgrid">${SHOP.av.map(([e,p]) => item('av', e, p, `<span class="big" title="${esc(avText(e))}">${avH(e)}</span>`)).join('')}${(P.owned || []).filter(k => k.startsWith('av:') && PASS_AV.includes(k.slice(3))).map(k => item('av', k.slice(3), 0, `<span class="big">${avH(k.slice(3))}</span>`, 'Saison')).join('')}</div></div>
     <div class="panel stack"><h3>Tischfilz</h3><div class="shopgrid">${SHOP.felt.map(([id,l,p,a,b]) => item('felt', id, p, `<span class="sw" style="background:radial-gradient(circle at 50% 20%,${a},${b})"></span>`, l)).join('')}</div></div>
     <div class="panel stack"><h3>Kartenrücken</h3><div class="shopgrid">${SHOP.back.map(([id,l,p,a,b]) => item('back', id, p, `<span class="bk" style="background:repeating-linear-gradient(45deg,${a} 0 6px,${b} 6px 12px)"></span>`, l)).join('')}</div></div>
-    <div class="panel stack"><h3>Namens-Design<span class="newtag">Neu</span></h3><p class="muted small" style="margin:0">So sehen alle deinen Namen: am Pokertisch, in der Rangliste, im Profil und bei „Heute im Casino“.</p><div class="shopgrid">${SHOP.nm.map(([id,l,p]) => item('nm', id, p, `<span class="nmprev${id === 'plain' ? '' : ' nm-' + id}">${esc(P.name || 'Dein Name')}</span>`, l)).join('')}</div></div>
+    <div class="panel stack"><h3>Namens-Design<span class="newtag">Neu</span></h3><p class="muted small" style="margin:0">So sehen alle deinen Namen: am Pokertisch, in der Rangliste, im Profil und bei „Heute im Casino“.</p><div class="shopgrid">${SHOP.nm.map(([id,l,p]) => item('nm', id, p, `<span class="nmprev${id === 'plain' ? '' : ' nm-' + id}">${esc(P.name || 'Dein Name')}</span>`, l)).join('')}${P.owned.includes('nm:saison') ? item('nm', 'saison', 0, `<span class="nmprev nm-saison">${esc(P.name || 'Dein Name')}</span>`, 'Saison-Gold · Premium') : ''}</div></div>
   </div>`;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
@@ -9780,7 +9835,7 @@ function srvProg(g){
   (g.lvl || []).forEach((L, i) => levelLater(L, 900 + i * 2600));
   if ((g.crates || []).length){ KS.gift.push(...g.crates); if (!KS.busy) kGiftToast(); }
   if ((g.pass || []).length){ const t = Math.max(...g.pass), r = passReward(t, monthId());   // 2.9: Saison-Pass
-    setTimeout(() => { const tx = t === PASS_N ? `Saison-Pass komplett! Der Saison-Avatar ${avText(r.av)} gehört dir` : `Saison-Pass: Stufe ${t} erreicht`; toast('🎖️ ' + tx); notify('🎖️', tx, { tab: 'shop' }); }, 1800); }
+    setTimeout(() => { const tx = t === PASS_N ? `Saison-Pass komplett! Hol dir den Saison-Avatar ${avText(r.av)} im Shop ab` : `Saison-Pass: Stufe ${t} erreicht, Belohnung im Shop abholen`; toast('🎖️ ' + tx); notify('🎖️', tx, { tab: 'shop' }); }, 1800); }
 }
 function applySrv(doc){
   if (!doc || !Object.keys(doc).length) return;   // nothing in the player document changed (e.g. a safe field in Mines)
@@ -10864,7 +10919,7 @@ function pkTableHTML(){
    2.4 – Namens-Designs, „Heute im Casino“ und der Trailer
    ===================================================================== */
 const NMC = {};   // name designs of players outside your friends (from the Eventwoche list)
-const NM_ON = id => { const n = pl(id)?.sel?.nm ?? NMC[id]; return n && n !== 'plain' && SHOP.nm.some(x => x[0] === n) ? n : ''; };
+const NM_ON = id => { const n = pl(id)?.sel?.nm ?? NMC[id]; return n && n !== 'plain' && (SHOP.nm.some(x => x[0] === n) || n === 'saison') ? n : ''; };
 /** a player's name with the name design they wear */
 function nameH(u, text){ const n = NM_ON(u), c = n ? '' : pl(u)?.ncol; return `<span class="pname${n ? ' nm-' + n : ''}"${c ? ` style="color:${esc(c)}"` : ''}>${esc(text ?? nameOf(u))}</span>`; }
 
