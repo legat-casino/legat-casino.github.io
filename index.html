@@ -3199,7 +3199,7 @@ const CHANGELOGS = {
   '2.9': [
     'Neu: Loot Lite, die kleine Version von Advanced Loot. Gleiche Cash Respins und vier Jackpots, schlichtes Design, Einsätze von 250 bis 5.000 ℒ, ab Level 35',
     'Advanced Loot öffnet sich jetzt ab Level 70',
-    'Neu: der Saison-Pass im Spieler-Tab. Jeden Monat 30 Stufen, jedes XP zählt. Belohnungen kommen sofort, auf Stufe 30 gibt es einen Avatar, den es nur in diesem Monat gibt',
+    'Neu: der Saison-Pass im Shop. Jeden Monat 30 Stufen, jedes XP zählt. Belohnungen kommen sofort, auf Stufe 30 gibt es einen Avatar, den es nur in diesem Monat gibt',
     'Neu: Luxus im Shop. Uhr, Sportwagen, Villa, Yacht, Privatjet, eigene Insel und ein eigenes Casino, bezahlt mit Legats. Alle sehen es in deinem Profil',
     'Neu: Sammel-Sets unter Kisten → Sammlung. Wer alle Items eines Sets gleichzeitig hat, bekommt eine Belohnung',
     'Neu: die Ruhmeshalle im Spieler-Tab. Sieger der Eventwochen und der Tipprunde, Saison-Pässe und Sets stehen dort für immer',
@@ -9641,7 +9641,6 @@ function renderPlayers(){
     : '<th class="r">Vermögen</th><th class="r">Legats</th><th class="r">Euro</th><th class="r">Hände</th><th class="r">S / N / U</th>';
   const keep = $('fcode')?.value;
   el.innerHTML = `<div class="stack">
-    ${passPanelH()}
     ${evPanelH()}
     <div class="panel stack">
       <div class="row" style="justify-content:space-between"><h2>Rangliste</h2>
@@ -9700,6 +9699,7 @@ function renderShop(){
   };
   const html = `<div class="stack">
     <div class="panel stack"><h2>Shop</h2><p class="muted">Bezahlt wird mit Euro von deinem Bankkonto (du hast <b class="num">${fmt(P.euro)} €</b>). Filz und Kartenrücken gelten für Tische, die du eröffnest, und alle Spieler daran sehen sie. Käufe zählen nicht in deine Gewinn-Bilanz.</p></div>
+    ${passPanelH()}
     ${luxShopH()}
     <div class="panel stack"><h3>Avatar</h3><div class="shopgrid">${SHOP.av.map(([e,p]) => item('av', e, p, `<span class="big" title="${esc(avText(e))}">${avH(e)}</span>`)).join('')}${(P.owned || []).filter(k => k.startsWith('av:') && PASS_AV.includes(k.slice(3))).map(k => item('av', k.slice(3), 0, `<span class="big">${avH(k.slice(3))}</span>`, 'Saison')).join('')}</div></div>
     <div class="panel stack"><h3>Tischfilz</h3><div class="shopgrid">${SHOP.felt.map(([id,l,p,a,b]) => item('felt', id, p, `<span class="sw" style="background:radial-gradient(circle at 50% 20%,${a},${b})"></span>`, l)).join('')}</div></div>
@@ -9780,7 +9780,7 @@ function srvProg(g){
   (g.lvl || []).forEach((L, i) => levelLater(L, 900 + i * 2600));
   if ((g.crates || []).length){ KS.gift.push(...g.crates); if (!KS.busy) kGiftToast(); }
   if ((g.pass || []).length){ const t = Math.max(...g.pass), r = passReward(t, monthId());   // 2.9: Saison-Pass
-    setTimeout(() => { const tx = t === PASS_N ? `Saison-Pass komplett! Der Saison-Avatar ${avText(r.av)} gehört dir` : `Saison-Pass: Stufe ${t} erreicht`; toast('🎖️ ' + tx); notify('🎖️', tx, { tab: 'players' }); }, 1800); }
+    setTimeout(() => { const tx = t === PASS_N ? `Saison-Pass komplett! Der Saison-Avatar ${avText(r.av)} gehört dir` : `Saison-Pass: Stufe ${t} erreicht`; toast('🎖️ ' + tx); notify('🎖️', tx, { tab: 'shop' }); }, 1800); }
 }
 function applySrv(doc){
   if (!doc || !Object.keys(doc).length) return;   // nothing in the player document changed (e.g. a safe field in Mines)
