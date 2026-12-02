@@ -453,10 +453,10 @@ nav.tabs button{position:relative}
 .tile-hilo{grid-column:span 6;flex-direction:row}
 .tile-hilo .art{height:auto;width:42%;min-height:110px;background:radial-gradient(110% 120% at 50% 0%,#6e541a,#45340f);border-bottom:0;border-right:1px solid var(--line)}
 .tile-hilo .tinfo{justify-content:center}
-.tile-lite .art{background:radial-gradient(90% 120% at 50% 110%,#1f8a68,#14365a 45%,#0e1420 80%)}
+.tile-lite .art{background:radial-gradient(110% 120% at 50% 0%,#175a45,#0f3d2f 55%,#0a2a20)}
 .minilite{display:flex;align-items:center;gap:10px;font:800 15px/1 var(--f-body);color:#eef3fb;letter-spacing:.06em}
 .minilite i{font-style:normal}
-.minilite i.big{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#f6c445;color:#4a3000;box-shadow:inset 0 -5px 0 #c08a12,inset 0 0 0 4px #ffe08a,0 0 18px rgba(62,224,168,.45)}
+.minilite i.big{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#f6c445;color:#4a3000;box-shadow:inset 0 -5px 0 #c08a12,inset 0 0 0 4px #ffe08a,0 0 18px rgba(209,173,98,.45)}
 .tile-loot .art{background:radial-gradient(90% 120% at 50% 110%,#ff7b00,#c21a00 40%,#4a0a14 75%,#1d0638)}
 .miniloot{display:flex;align-items:center;gap:10px;font-family:'Lilita One',system-ui,sans-serif;color:#fff;letter-spacing:.04em}
 .miniloot i{font-style:normal;font-size:15px;text-shadow:0 2px 0 #6a0f00}
@@ -5560,7 +5560,7 @@ function renderCrash(){
   else if (s.phase === 'fly' && mine && mine.out == null) btn = `<button class="btn gold spinbtn crcash" data-act="crcash" id="crbtn">Auszahlen</button>`;
   else if (mine && mine.out > 0) btn = `<button class="btn spinbtn" disabled>Ausgezahlt bei ${crFmt(mine.out)} · +${fmt(mine.pay)} ℒ</button>`;
   else btn = `<button class="btn spinbtn" disabled id="crbtn">${s.phase === 'idle' ? 'Kurze Pause bis zur vollen Stunde' : 'Nächste Runde gleich'}</button>`;
-  const rows = ps.map(([id, c]) => `<div class="crp"><span>${avH(avOf(id))} ${esc(id === uid ? 'Du' : nameOf(id))}</span><span class="num muted">${fmt(c.bet)} ℒ</span>
+  const rows = ps.map(([id, c]) => `<div class="crp"><span>${avH(avOf(id))} ${id === uid ? 'Du' : nameH(id)}</span><span class="num muted">${fmt(c.bet)} ℒ</span>
     <b class="num" style="color:${c.out > 0 ? 'var(--win)' : c.out === 0 ? 'var(--lose)' : 'var(--muted)'}">${c.out > 0 ? `${crFmt(c.out)} · +${fmt(c.pay)}` : c.out === 0 ? '💥' : s.phase === 'fly' ? 'fliegt …' : 'dabei'}</b></div>`).join('');
   const autos = [[0, 'Aus'], [1.5, '1,5×'], [2, '2×'], [3, '3×'], [5, '5×'], [10, '10×'], [100, '100×']];
   el.innerHTML = `${backBar('Crash', '<span class="muted small">Alle fliegen in derselben Runde</span>')}
@@ -5926,7 +5926,7 @@ function renderTipp(){
       return `${head}<div class="tprow${st.st === 'live' ? ' islive' : ''}">
         <div class="tptime">${time}${open && !my ? '<span class="muted small">noch nicht getippt</span>' : ''}</div>
         <div class="tpmatch"><span class="tpteam r"><b>${esc(m.t1)}</b>${m.i1 ? `<img src="${esc(m.i1)}" alt="" onerror="this.remove()">` : ''}</span>${mid}<span class="tpteam">${m.i2 ? `<img src="${esc(m.i2)}" alt="" onerror="this.remove()">` : ''}<b>${esc(m.t2)}</b></span></div>
-        ${others.length ? `<div class="tpfr">${others.map(([id, t]) => { const p = tpPoints(t, sc); return `<span>${avH(avOf(id))} ${esc(nameOf(id))} <b class="num">${t[0]}:${t[1]}</b>${p != null ? ` <i class="pts p${p}">${p}</i>` : ''}</span>`; }).join('')}</div>` : ''}
+        ${others.length ? `<div class="tpfr">${others.map(([id, t]) => { const p = tpPoints(t, sc); return `<span>${avH(avOf(id))} ${nameH(id)} <b class="num">${t[0]}:${t[1]}</b>${p != null ? ` <i class="pts p${p}">${p}</i>` : ''}</span>`; }).join('')}</div>` : ''}
       </div>`;
     }).join('');
   } else {
@@ -5934,7 +5934,7 @@ function renderTipp(){
     const tb = tpTable(list);
     body = `<div class="seg" style="align-self:flex-start"><button data-act="tpscope" data-v="md" aria-pressed="${TP.scope === 'md'}">${TP.md}. Spieltag</button><button data-act="tpscope" data-v="season" aria-pressed="${TP.scope === 'season'}">Saison</button></div>
       <div class="scroll"><table class="board"><thead><tr><th>#</th><th>Spieler</th><th class="r">Punkte</th><th class="r">Exakt</th><th class="r">Tipps</th></tr></thead><tbody>
-      ${tb.map((r, i) => `<tr class="${r.id === uid ? 'me' : ''}" data-act="profile" data-id="${esc(r.id)}"><td class="rank">${i + 1}</td><td><span class="av">${avH(avOf(r.id))}</span><b>${esc(nameOf(r.id))}</b>${r.id === uid ? ' <span class="muted">(du)</span>' : ''}</td><td class="r num"><b style="color:var(--brass)">${r.pts}</b></td><td class="r num">${r.ex}</td><td class="r num">${r.n}</td></tr>`).join('')}
+      ${tb.map((r, i) => `<tr class="${r.id === uid ? 'me' : ''}" data-act="profile" data-id="${esc(r.id)}"><td class="rank">${i + 1}</td><td><span class="av">${avH(avOf(r.id))}</span><b>${nameH(r.id)}</b>${r.id === uid ? ' <span class="muted">(du)</span>' : ''}</td><td class="r num"><b style="color:var(--brass)">${r.pts}</b></td><td class="r num">${r.ex}</td><td class="r num">${r.n}</td></tr>`).join('')}
       </tbody></table></div>
       ${tb.length < 2 ? '<p class="muted small">Sobald Freunde mittippen, erscheinen sie hier.</p>' : ''}`;
   }
@@ -6094,7 +6094,7 @@ function duelListHTML(){
     else if (du.st === 'accepted') right = '<span class="pill">läuft</span>';
     else if (du.st === 'done') right = `<b class="num" style="color:${du.winner === uid ? 'var(--win)' : 'var(--lose)'}">${du.score ? du.score[0] + ':' + du.score[1] + ' · ' : ''}${du.winner === uid ? '+' + fmt(du.stake * 2) : '−' + fmt(du.stake)}</b>`;
     else right = `<span class="muted small">${du.st === 'declined' ? 'abgelehnt' : du.st === 'cancelled' ? 'zurückgezogen' : 'ungültig, Einsatz zurück'}</span>`;
-    return `<div class="lobby-item duitem"><span>${head(du)}<br><span class="small">${du.st === 'open' && !forA ? `${avH(avOf(other))} ${esc(nameOf(other))} tippt ${esc(duSide(du, true))}, du hättest <b>${esc(me)}</b>` : `gegen ${avH(avOf(other))} ${esc(nameOf(other))} · du: <b>${esc(me)}</b>`} · ${fmt(du.stake)} ℒ</span></span>${right}</div>`;
+    return `<div class="lobby-item duitem"><span>${head(du)}<br><span class="small">${du.st === 'open' && !forA ? `${avH(avOf(other))} ${nameH(other)} tippt ${esc(duSide(du, true))}, du hättest <b>${esc(me)}</b>` : `gegen ${avH(avOf(other))} ${esc(nameOf(other))} · du: <b>${esc(me)}</b>`} · ${fmt(du.stake)} ℒ</span></span>${right}</div>`;
   }).join('');
   return `<div class="panel stack" style="gap:6px"><h3>🤝 Gegen Freunde</h3>${rows}</div>`;
 }
@@ -6580,7 +6580,7 @@ function loLobbyHTML(g){
   const host = g.host === uid, seats = g.seats;
   const slots = Array.from({ length: LO_MAX }, (_, i) => {
     const s = seats[i];
-    if (s) return `<div class="loseat${s.id === uid ? ' me' : ''}"><span class="loav">${avH(s.av)}</span><b>${esc(s.name)}</b><span class="muted small">${s.bot ? 'Bot' : s.id === g.host ? '👑 eröffnet' : isOnline(s.id) ? 'bereit' : 'offline'}</span>${host && s.bot ? `<button class="loX" data-act="lokick" data-id="${esc(s.id)}" aria-label="${esc(s.name)} entfernen">✕</button>` : ''}</div>`;
+    if (s) return `<div class="loseat${s.id === uid ? ' me' : ''}"><span class="loav">${avH(s.av)}</span><b>${s.bot ? esc(s.name) : nameH(s.id, s.name)}</b><span class="muted small">${s.bot ? 'Bot' : s.id === g.host ? '👑 eröffnet' : isOnline(s.id) ? 'bereit' : 'offline'}</span>${host && s.bot ? `<button class="loX" data-act="lokick" data-id="${esc(s.id)}" aria-label="${esc(s.name)} entfernen">✕</button>` : ''}</div>`;
     if (i === seats.length && host) return `<button class="loseat empty add" data-act="loaddbot">＋ Bot</button>`;
     return `<div class="loseat empty"><span class="muted small">frei</span></div>`;
   }).join('');
@@ -6619,7 +6619,7 @@ function loTableHTML(g){
   const me = g.seats.findIndex(s => s.id === uid), mine = loSort(g.hands?.[uid] || []), myTurn = loMyTurn(g), cur = g.seats[g.turn];
   const order = me >= 0 ? [...g.seats.slice(me + 1), ...g.seats.slice(0, me)] : g.seats;
   const opps = order.map(s => { const n = (g.hands?.[s.id] || []).length, turn = g.st === 'play' && s.id === cur.id;
-    return `<div class="loopp${turn ? ' turn' : ''}${g.winner === s.id ? ' win' : ''}"><span class="loav">${avH(s.av)}</span><span class="lonm"><b>${esc(s.name)}</b><span class="lofanmini">${Array.from({ length: Math.min(n, 7) }, () => '<i></i>').join('')}</span><span class="num small">${n} ${n === 1 ? 'Karte' : 'Karten'}</span></span>${n === 1 && g.st === 'play' ? `<span class="pill ${g.called?.[s.id] ? 'good' : 'warn'}">${g.called?.[s.id] ? 'Loono!' : '1 Karte'}</span>` : ''}${s.left ? '<span class="muted small">gegangen</span>' : s.afk ? '<span class="muted small">Bot vertritt</span>' : ''}</div>`; }).join('');
+    return `<div class="loopp${turn ? ' turn' : ''}${g.winner === s.id ? ' win' : ''}"><span class="loav">${avH(s.av)}</span><span class="lonm"><b>${s.bot ? esc(s.name) : nameH(s.id, s.name)}</b><span class="lofanmini">${Array.from({ length: Math.min(n, 7) }, () => '<i></i>').join('')}</span><span class="num small">${n} ${n === 1 ? 'Karte' : 'Karten'}</span></span>${n === 1 && g.st === 'play' ? `<span class="pill ${g.called?.[s.id] ? 'good' : 'warn'}">${g.called?.[s.id] ? 'Loono!' : '1 Karte'}</span>` : ''}${s.left ? '<span class="muted small">gegangen</span>' : s.afk ? '<span class="muted small">Bot vertritt</span>' : ''}</div>`; }).join('');
   const isNew = LO.animN !== g.n;
   const prevTop = g.pile.slice(-3, -1).map((c, i) => `<div class="lounder u${i}">${loCard(c)}</div>`).join('');
   const top = loCard(loTop(g), ` big${isNew && g.ev?.a === 'play' ? ' drop' : ''}`);
@@ -7487,7 +7487,7 @@ function renderChatMsgs(){
     const okImg = m.k === 'img' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.img || '');
     const body = m.k === 'e' ? avH(m.x) : okImg ? `<img class="chimg" src="${m.img}" alt="Bild von ${esc(nameOf(m.u))}" data-act="chimgview">` : m.k === 'lo' ? loInviteBubble(m) : esc(m.x);
     const bar = CH.react === m.id ? `<span class="reactbar">${REACTS.map(e => `<button data-act="chreact" data-id="${esc(m.id)}" data-e="${e}" aria-label="mit ${e} reagieren">${e}</button>`).join('')}</span>` : '';
-    return dsep + `<div class="mrow${mine ? ' mine' : ''}"><div class="bub${m.k === 'e' ? ' emo' : ''}${okImg ? ' pic' : ''}" data-id="${esc(m.id || '')}">${showName ? `<span class="who">${avH(avOf(m.u))} ${esc(nameOf(m.u))}</span>` : ''}${quoteHTML(m)}${body}<time>${timeShort(m.t)}${tickHTML(m, c)}</time>${bar}</div>${reactsHTML(m)}</div>`;
+    return dsep + `<div class="mrow${mine ? ' mine' : ''}"><div class="bub${m.k === 'e' ? ' emo' : ''}${okImg ? ' pic' : ''}" data-id="${esc(m.id || '')}">${showName ? `<span class="who">${avH(avOf(m.u))} ${nameH(m.u)}</span>` : ''}${quoteHTML(m)}${body}<time>${timeShort(m.t)}${tickHTML(m, c)}</time>${bar}</div>${reactsHTML(m)}</div>`;
   }).join('') : '<p class="muted small" style="text-align:center">Schreib die erste Nachricht.</p>';
   if (box.innerHTML !== html){ box.innerHTML = html; if (atBottom || box.dataset.first !== CH.open){ box.scrollTop = box.scrollHeight; box.dataset.first = CH.open; } }
 }
@@ -7649,7 +7649,7 @@ function flipModalHTML(){
   const fair = f.forfeit || (f.secretA && sha256(f.secretA) === f.hashA && flipResult(f.secretA, f.secretB) === f.res);
   return `<div class="stack" style="align-items:center;text-align:center">
     <div class="row" style="justify-content:space-between;width:100%"><h2>Coin Flip</h2><button class="btn sm" data-act="closemodal">Schließen</button></div>
-    <p class="muted">Gegen ${avH(avOf(other))} <b>${esc(nameOf(other))}</b> · du hattest <b>${sideName(myPick)}</b>${f.stake ? ` · Einsatz ${fmt(f.stake)} ℒ` : ' · ohne Einsatz'}</p>
+    <p class="muted">Gegen ${avH(avOf(other))} <b>${nameH(other)}</b> · du hattest <b>${sideName(myPick)}</b>${f.stake ? ` · Einsatz ${fmt(f.stake)} ℒ` : ' · ohne Einsatz'}</p>
     <div class="coinstage"><div class="coin" id="coin" style="transform:rotateY(${f.res === 'Z' ? 180 : 0}deg)"><div class="cface ck">👑<small>Kopf</small></div><div class="cface cz">ℒ<small>Zahl</small></div></div></div>
     <p class="net" id="flipres" style="visibility:hidden;color:${won ? 'var(--win)' : 'var(--lose)'}">${f.forfeit ? (won ? 'Gewonnen: Die Münze wurde nicht geworfen' : 'Verloren: nicht rechtzeitig geworfen') : `${sideName(f.res)}! ${won ? 'Gewonnen' : 'Verloren'}${f.stake ? ` ${won ? '+' : '−'}${fmt(f.stake)} ℒ` : ''}`}</p>
     <p class="muted small">${fair ? '✓ Fair: Das Ergebnis entsteht aus zwei Geheimzahlen, eine von jedem von euch.' : '✗ Dieser Wurf lässt sich nicht nachprüfen.'}</p>
@@ -7672,7 +7672,7 @@ function flipPanelHTML(){
   const done = all.filter(([, f]) => f.st === 'done').slice(0, 5);
   const stakeTxt = f => f.stake ? `${fmt(f.stake)} ℒ` : 'ohne Einsatz';
   return `<div class="panel stack flippanel"><h3>🪙 Coin Flip unter Freunden</h3>
-    ${incoming.map(([id, f]) => `<div class="lobby-item"><span>${avH(avOf(f.a))} <b>${esc(nameOf(f.a))}</b> fordert dich heraus · ${stakeTxt(f)} · du hättest <b>${sideName(f.pickA === 'K' ? 'Z' : 'K')}</b></span><span class="row" style="gap:6px"><button class="btn sm gold" data-act="flyes" data-id="${esc(id)}" ${f.stake > P.balance ? 'disabled' : ''}>Annehmen</button><button class="btn sm" data-act="flno" data-id="${esc(id)}">Ablehnen</button></span></div>`).join('')}
+    ${incoming.map(([id, f]) => `<div class="lobby-item"><span>${avH(avOf(f.a))} <b>${nameH(f.a)}</b> fordert dich heraus · ${stakeTxt(f)} · du hättest <b>${sideName(f.pickA === 'K' ? 'Z' : 'K')}</b></span><span class="row" style="gap:6px"><button class="btn sm gold" data-act="flyes" data-id="${esc(id)}" ${f.stake > P.balance ? 'disabled' : ''}>Annehmen</button><button class="btn sm" data-act="flno" data-id="${esc(id)}">Ablehnen</button></span></div>`).join('')}
     ${fr.length ? `<div class="row flform">
       <div class="field" style="flex:1 1 140px"><label for="flfriend">Gegen</label><select id="flfriend">${fr.map(f => `<option value="${esc(f)}">${esc(avText(avOf(f)))} ${esc(nameOf(f))}</option>`).join('')}</select></div>
       <div class="field" style="flex:0 1 120px"><label for="flstake">Einsatz (ℒ)</label><input id="flstake" type="number" min="0" step="50" inputmode="numeric" placeholder="0 = ohne"></div>
@@ -8538,29 +8538,29 @@ let renderLite = () => {}, liteKey = () => {};
 document.addEventListener('keydown', e => liteKey(e));
 {
 const LOOT_CSS = `
-:host{display:block;color-scheme:dark;--bg:#0e1420;--panel:#161e2e;--panel2:#1e283b;--line:#2a364d;--mint:#3ee0a8;--mint2:#1fa57a;--gold:#f6c445;--ink:#eef3fb;--muted:#93a1ba;--red:#ff5d6c;--c:72px}
+:host{display:block;color-scheme:dark;--bg:#17110d;--panel:#231a14;--panel2:#2e231b;--line:rgba(209,173,98,.28);--mint:#d1ad62;--mint2:#8f7643;--gold:#f6c445;--ink:#f2ebdd;--muted:#a3b7ab;--felt:radial-gradient(120% 90% at 50% 0%,#175a45,#0f3d2f 60%,#0a2a20);--disp:'Bodoni Moda',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--red:#ff5d6c;--c:72px}
 *{box-sizing:border-box;min-width:0}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-.app{color:var(--ink);font:14px/1.4 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;border-radius:16px;border:1px solid var(--line);max-width:620px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
+.app{color:var(--ink);font:14px/1.4 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;border-radius:16px;border:1px solid var(--line);max-width:620px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#231a14,#17110d 70%)}
 .top{display:flex;align-items:center;gap:6px;padding:10px max(12px,env(safe-area-inset-left,0px)) 8px;background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:3}
 .back{width:32px;height:32px;border-radius:10px;background:var(--panel2);font:800 20px/1 Manrope;display:grid;place-items:center}
 .lvl{display:flex;align-items:center;gap:4px;background:var(--panel2);border-radius:999px;padding:4px 10px;font:800 12px Manrope;color:var(--mint)}
 .lvl i{font-style:normal}
-.bal{flex:1;display:flex;align-items:center;gap:6px;background:var(--panel2);border-radius:999px;padding:3px 12px 3px 4px;font:800 15px Manrope;color:#fff;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
-.coin{width:22px;height:22px;border-radius:50%;flex:none;background:var(--gold);display:grid;place-items:center;color:#5a3d00;font:800 12px Manrope}
+.bal{flex:1;display:flex;align-items:center;gap:6px;background:var(--panel2);border-radius:999px;padding:3px 12px 3px 4px;font:600 15px var(--mono);color:#fff;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.coin{width:22px;height:22px;border-radius:50%;flex:none;background:linear-gradient(180deg,#e3c47f,#d1ad62);display:grid;place-items:center;color:#5a3d00;font:800 12px Manrope}
 .bal b{font-weight:800;overflow:hidden;text-overflow:ellipsis}
 .pill{display:none}
 .snd,.help{width:32px;height:32px;border-radius:10px;background:var(--panel2);font:800 14px Manrope;color:var(--muted);flex:none;display:grid;place-items:center}
 .sub{display:flex;align-items:center;gap:10px;padding:6px max(12px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
 .xp{flex:1;height:6px;border-radius:9px;background:var(--panel2);overflow:hidden}
 .xp i{display:block;height:100%;width:63%;background:var(--mint)}
-.club{font:800 11px Manrope;color:var(--ink);letter-spacing:.12em;white-space:nowrap}
-.club em{font-style:normal;color:#06281c;background:var(--mint);border-radius:5px;padding:1px 5px;margin-left:5px;letter-spacing:.06em}
+.club{font:700 15px var(--disp);color:var(--mint);letter-spacing:.04em;white-space:nowrap}
+.club em{font:800 10px Manrope;font-style:normal;color:#1b140a;background:var(--mint);border-radius:4px;padding:2px 5px;margin-left:6px;letter-spacing:.1em;vertical-align:2px}
 .jps{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;margin:10px 10px 0}
 .jp{text-align:center;border-radius:10px;padding:5px 2px;background:var(--panel);border:1px solid var(--line);line-height:1.1}
 .jp b{display:block;font:800 10px Manrope;letter-spacing:.12em;color:var(--muted)}
-.jp span{display:block;font:800 14px Manrope;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.jp span{display:block;font:600 14px var(--mono);color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .jp.g span{color:var(--gold)}
 .jp.g b{color:var(--gold)}
 .jp.hit{animation:jphit .5s 6 alternate}
@@ -8570,23 +8570,23 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .respinsbar{position:relative;z-index:2;display:flex;align-items:center;gap:6px;margin-bottom:8px;padding:4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--mint);font:800 11px Manrope;letter-spacing:.1em;color:var(--mint);visibility:hidden}
 .respinsbar.on{visibility:visible}
 .respinsbar span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--muted);font-size:11px}
-.respinsbar span.on{background:var(--mint);color:#06281c}
+.respinsbar span.on{background:var(--mint);color:#1b140a}
 .frameRow{position:relative;z-index:1;display:flex;align-items:center}
-.frame{padding:6px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px #0008}
+.frame{padding:6px;border-radius:16px;background:linear-gradient(180deg,#3a2a1d,#231a14);border:1px solid var(--line);box-shadow:0 12px 30px #0008}
 .grid{position:relative;display:grid;grid-template-columns:repeat(5,var(--c));gap:4px;border-radius:10px;overflow:hidden}
-.col{position:relative;height:calc(var(--c)*3);overflow:hidden;background:var(--panel2);border-radius:10px}
+.col{position:relative;height:calc(var(--c)*3);overflow:hidden;background:var(--felt);border-radius:10px;box-shadow:inset 0 0 14px rgba(0,0,0,.45)}
 .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
 .cell{position:relative;width:var(--c);height:var(--c);display:grid;place-items:center}
 .cell>svg,.cell>.sym{width:80%;height:80%}
 .col.spinning .strip{filter:blur(1px)}
 .cell.win>*{animation:winpulse .55s ease-in-out infinite alternate}
 @keyframes winpulse{to{transform:scale(1.1)}}
-.cell.win{background:#3ee0a81f}
+.cell.win{background:#d1ad6224}
 .cell.dim>*{opacity:.3;transition:opacity .2s}
 .lineSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .letter{font:800 calc(var(--c)*.5)/1 Manrope;display:grid;place-items:center;width:100%;height:100%}
 .l10{color:#7cc4ff;font-size:calc(var(--c)*.4);letter-spacing:-.04em}.lJ{color:#6fe39a}.lQ{color:#f08ad6}.lK{color:#f6c445}.lA{color:#ff7b7b}
-.face{width:80%;height:80%;border-radius:50%;padding:3px;background:var(--mint);position:relative}
+.face{width:80%;height:80%;border-radius:50%;padding:3px;background:linear-gradient(180deg,#e3c47f,#8f7643);position:relative}
 .face img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .face.f2{background:#7cc4ff}.face.f3{background:#f08ad6}
 .fb{width:84%;height:84%;border-radius:50%;position:relative;display:grid;place-items:center;text-align:center;background:var(--gold);box-shadow:inset 0 -4px 0 #c08a12,inset 0 0 0 3px #ffe08a}
@@ -8608,13 +8608,13 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .pm{width:32px;height:32px;border-radius:10px;background:var(--panel2);font:800 18px/1 Manrope;display:grid;place-items:center}
 .pm:disabled{opacity:.35}
 .betv{min-width:70px;text-align:center;line-height:1.1}
-.betv b{display:block;font:800 18px Manrope;color:#fff;font-variant-numeric:tabular-nums}
+.betv b{display:block;font:600 18px var(--mono);color:#fff;font-variant-numeric:tabular-nums}
 .betv small,.winv small{font-size:9px;letter-spacing:.1em;color:var(--muted);font-weight:800}
 .winv{text-align:center;line-height:1.1;overflow:hidden}
-.winv b{display:block;font:800 20px Manrope;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
-.spinbtn{position:relative;width:112px;height:54px;border-radius:16px;background:var(--mint);font:800 19px/1 Manrope;letter-spacing:.04em;color:#06281c;touch-action:manipulation;box-shadow:0 3px 0 var(--mint2)}
+.winv b{display:block;font:600 20px var(--mono);color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.spinbtn{position:relative;width:112px;height:54px;border-radius:999px;background:linear-gradient(180deg,#e3c47f,#d1ad62);font:800 18px/1 Manrope;letter-spacing:.04em;color:#1b140a;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 var(--mint2),0 6px 16px rgba(209,173,98,.2)}
 .spinbtn small{display:block;font:800 8px Manrope;letter-spacing:.06em;margin-top:3px;opacity:.75}
-.spinbtn.auto{background:var(--gold);color:#4a3000;box-shadow:0 3px 0 #c08a12}
+.spinbtn.auto{background:linear-gradient(180deg,#9be0b8,#79d8a2);color:#0a2a20;box-shadow:0 3px 0 #3f8a62}
 .spinbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--mint2)}
 .spinbtn:disabled{opacity:.6}
 .turbo{position:absolute;right:max(12px,env(safe-area-inset-left,0px));bottom:calc(100% + 8px);width:36px;height:36px;border-radius:50%;background:var(--panel);border:1px solid var(--line);font:800 13px Manrope;color:var(--muted)}
@@ -8622,23 +8622,23 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .autopop{position:absolute;right:10px;bottom:calc(100% + 8px);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-columns:repeat(3,48px);gap:6px;box-shadow:0 10px 24px #000a}
 .autopop button{height:38px;border-radius:9px;background:var(--panel2);font:800 15px Manrope}
 .autopop p{grid-column:1/-1;margin:0;text-align:center;font:800 11px Manrope;letter-spacing:.1em;color:var(--muted)}
-.ov{position:absolute;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;background:#0e1420aa}
-.banner{font:800 clamp(20px,6vw,30px)/1.15 Manrope;text-align:center;color:#06281c;padding:14px 24px;border-radius:16px;background:var(--mint);letter-spacing:.04em;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.ov{position:absolute;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;background:#17110daa}
+.banner{font:700 clamp(22px,6.5vw,32px)/1.15 var(--disp);box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center;color:#1b140a;padding:14px 24px;border-radius:16px;background:var(--mint);letter-spacing:.04em;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .flames{display:none}
-.bigwin{position:absolute;inset:0;z-index:11;display:grid;place-items:center;background:#0e1420ee;pointer-events:auto}
+.bigwin{position:absolute;inset:0;z-index:11;display:grid;place-items:center;background:#17110dee;pointer-events:auto}
 .bw{text-align:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-.bw h3{margin:0;font:800 clamp(40px,13vw,64px)/.95 Manrope;letter-spacing:-.01em;color:var(--gold)}
-.bw .amt{margin-top:12px;display:inline-block;font:800 clamp(24px,7vw,34px) Manrope;color:#fff;background:var(--panel2);border-radius:999px;padding:6px 22px;font-variant-numeric:tabular-nums}
+.bw h3{margin:0;font:700 clamp(40px,13vw,64px)/.95 var(--disp);letter-spacing:-.01em;color:var(--gold)}
+.bw .amt{margin-top:12px;display:inline-block;font:600 clamp(24px,7vw,34px) var(--mono);border:1px solid var(--line);color:#fff;background:var(--panel2);border-radius:999px;padding:6px 22px;font-variant-numeric:tabular-nums}
 .bw p{margin:14px 0 0;font-size:12px;color:var(--muted)}
 .rays{display:none}
 @keyframes flame{to{transform:rotate(360deg)}}
 canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12}
-.gate{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:#0e1420f5;padding:24px;text-align:center}
-.gate h2{font:800 26px/1.1 Manrope;color:#fff;margin:12px 0 6px}
+.gate{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:#17110df5;padding:24px;text-align:center}
+.gate h2{font:700 30px/1.1 var(--disp);color:var(--ink);margin:12px 0 6px}
 .gate p{color:var(--muted);max-width:30ch;margin:0 auto 14px;font-size:15px}
 .gate .xp{max-width:260px;margin:0 auto 6px;height:8px}
-.gate button{background:var(--mint);color:#06281c;border-radius:12px;padding:10px 22px;font:800 15px Manrope;margin-top:10px}
+.gate button{background:var(--mint);color:#1b140a;border-radius:12px;padding:10px 22px;font:800 15px Manrope;margin-top:10px}
 /* Regeln */
 .tools{max-width:620px;margin:10px auto 0;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font:13px/1.5 Manrope,system-ui,sans-serif}
 .tools h4{margin:0 0 8px;font:800 13px Manrope;color:#fff}
@@ -8649,11 +8649,11 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .pt{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:10px;padding:4px 8px;--c:40px}
 .pt .cell{flex:none}
 .pt span{font:700 12px Manrope;color:#fff;line-height:1.3}
-.tutov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:14px;background:#0e1420e0;backdrop-filter:blur(3px)}
+.tutov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:14px;background:#17110de0;backdrop-filter:blur(3px)}
 .tcard{width:100%;max-width:440px;border-radius:20px;padding:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 40px #000a;display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
 .thead{display:flex;justify-content:space-between;align-items:center;font:800 11px Manrope;color:var(--mint);letter-spacing:.12em}
 .thead button{font:700 13px Manrope;color:var(--muted);padding:4px 8px}
-.tstage{position:relative;min-height:190px;border-radius:14px;display:grid;place-items:center;padding:12px;overflow:hidden;background:var(--bg);--c:40px}
+.tstage{position:relative;min-height:190px;border-radius:14px;display:grid;place-items:center;padding:12px;overflow:hidden;background:var(--felt);--c:40px}
 .tstage .mg{display:grid;grid-template-columns:repeat(5,var(--c));gap:3px;padding:4px;border-radius:10px;background:var(--panel2);position:relative}
 .tstage .cell{width:var(--c);height:var(--c);transition:opacity .25s}
 .tstage .cell.off>*{opacity:.2}
@@ -8664,12 +8664,12 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .trow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .tctr{display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:8px;font:800 11px Manrope;color:var(--mint);letter-spacing:.1em}
 .tctr span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--muted)}
-.tctr span.on{background:var(--mint);color:#06281c}
+.tctr span.on{background:var(--mint);color:#1b140a}
 .tbadge{font:800 15px Manrope;color:#fff;background:var(--panel2);border-radius:10px;padding:6px 10px;text-align:center;line-height:1.15}
 .tbadge small{display:block;font:800 9px Manrope;color:var(--muted);letter-spacing:.08em}
 .tplus{font:800 26px Manrope;color:var(--mint)}
 .tcap{position:absolute;left:8px;right:8px;bottom:6px;text-align:center;font:800 12px Manrope;color:#fff}
-.ttext h3{margin:0 0 4px;font:800 19px/1.2 Manrope;color:#fff}
+.ttext h3{margin:0 0 4px;font:700 22px/1.2 var(--disp);color:var(--ink)}
 .ttext p{margin:0;font-size:15px;line-height:1.5;color:#c9d3e4}
 .ttext b{color:#fff}
 .tdots{display:flex;gap:6px;justify-content:center}
@@ -8678,9 +8678,9 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .tnav{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tnav button{border-radius:12px;padding:9px 18px;font:800 15px Manrope}
 .tnav .tb{background:var(--panel2)}
-.tnav .tn{background:var(--mint);color:#06281c}
+.tnav .tn{background:var(--mint);color:#1b140a}
 .hint{position:absolute;left:50%;transform:translateX(-50%);z-index:9;width:max-content;max-width:min(92%,360px);background:#fff;color:#1a2233;border-radius:12px;padding:8px 12px;font:700 13px/1.35 Manrope;text-align:center;box-shadow:0 8px 20px #000a;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
-.hint b{color:#0d8a60}
+.hint b{color:#8a5a12}
 @media (max-width:439px){.winv b{font-size:15px}.spinbtn{width:96px}.betv{min-width:58px}.bar{gap:6px}.pm{width:28px}}
 @media (prefers-reduced-motion:reduce){.cell.win>*{animation:none}}
 .tools summary{cursor:pointer;font:800 14px Manrope;color:var(--ink)}
@@ -8742,7 +8742,7 @@ const SVGDEF = `<svg width="0" height="0" style="position:absolute"><defs>
 const KELCH = `<svg viewBox="0 0 100 100"><path d="M50 12c-16 0-26 13-26 30v18l-8 12h68l-8-12V42c0-17-10-30-26-30z" fill="#f6c445"/><path d="M36 30c3-6 8-9 14-9" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/><rect x="14" y="70" width="72" height="8" rx="4" fill="#c08a12"/><circle cx="50" cy="84" r="8" fill="#c08a12"/></svg>`;
 const KRONE = `<svg viewBox="0 0 100 100"><path d="M50 8l11 25 27 3-20 18 6 27-24-14-24 14 6-27L12 36l27-3z" fill="#7cc4ff" stroke-linejoin="round"/><path d="M50 22l6 14" stroke="#d9eeff" stroke-width="5" stroke-linecap="round"/></svg>`;
 const SCHWERT = `<svg viewBox="0 0 100 100"><path d="M28 14h44l18 24-40 50L10 38z" fill="#f08ad6"/><path d="M10 38h80M28 14l12 24 10 50M72 14 60 38 50 88" fill="none" stroke="#a93d93" stroke-width="3" stroke-linejoin="round"/><path d="M28 14l12 24H10z" fill="#ffc7ef"/></svg>`;
-const WILD = `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="16" fill="#3ee0a8"/><text x="50" y="62" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-weight="800" font-size="27" fill="#06281c" letter-spacing="1">WILD</text></svg>`;
+const WILD = `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="16" fill="#d1ad62"/><text x="50" y="62" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-weight="800" font-size="27" fill="#1b140a" letter-spacing="1">WILD</text></svg>`;
 const LETTERS = ['10','J','Q','K','A'];
 function symHTML(s, v){
   if (s < 5) return `<div class="letter l${LETTERS[s]}">${LETTERS[s]}</div>`;
@@ -8835,7 +8835,7 @@ const cellAt = (c, y) => grid.querySelectorAll('.col')[c].querySelector('.strip'
 /* ---------- Gewinnlinien ---------- */
 let lineTimer = null;
 function clearWins(){ clearInterval(lineTimer); lineTimer = null; grid.querySelectorAll('.cell').forEach(x => x.classList.remove('win', 'dim')); const s = $('lineSvg'); if (s) s.innerHTML = ''; }
-const LCOL = ['#3ee0a8','#f6c445','#7cc4ff','#f08ad6','#ff7b7b','#b8a6ff','#6fe39a','#ffd27c'];
+const LCOL = ['#d1ad62','#f6c445','#7cc4ff','#f08ad6','#ff7b7b','#b8a6ff','#6fe39a','#ffd27c'];
 function showLine(w, k){
   const svg = $('lineSvg'), c = grid.querySelector('.cell').offsetWidth, gap = 2;
   const ln = LOOT.LINES[w.l], pts = ln.map((y, i) => `${i * (c + gap) + c / 2},${y * c + c / 2}`).join(' ');
@@ -8866,7 +8866,7 @@ function coinRain(ms){
     x.clearRect(0, 0, W, H);
     ps.forEach(p => { p.y += p.v; p.a += p.s; if (p.y > H + 40 && t - t0 < ms - 800) { p.y = -30; p.x = Math.random() * W; }
       const w = Math.abs(Math.cos(p.a)) * p.r;
-      x.fillStyle = p.k ? '#3ee0a8' : '#f6c445'; x.strokeStyle = p.k ? '#1fa57a' : '#c08a12'; x.lineWidth = 3;
+      x.fillStyle = p.k ? '#79d8a2' : '#f6c445'; x.strokeStyle = p.k ? '#3f8a62' : '#c08a12'; x.lineWidth = 3;
       x.beginPath(); p.k ? x.rect(p.x - w / 2, p.y - p.r / 2, w, p.r) : x.ellipse(p.x, p.y, w + 1, p.r, 0, 0, 7); x.fill(); x.stroke(); });
     if (t - t0 < ms) fxRun = requestAnimationFrame(loop); else cv.remove();
   };
@@ -8966,7 +8966,7 @@ const mini = (cells, extra = '') => `<div class="mg">${[0,1,2,3,4].map(c => `<di
 const F = v => ({ v });
 const TSTEPS = [
   { h: 'Willkommen bei Loot Lite', p: () => `Loot Lite ist die kleine Version von Advanced Loot, ab <b>Level 35</b>. Stell mit <b>−</b> und <b>+</b> deinen Einsatz ein, von 250 bis 5.000 ℒ, und tipp auf <b>DREH!</b>`,
-    v: () => `<div class="trow"><div class="tbadge">−</div><div class="tbadge">${short(bet())}<small>GESAMTEINSATZ</small></div><div class="tbadge">+</div><div class="tbadge" style="background:#3ee0a8;color:#06281c">DREH!</div></div>` },
+    v: () => `<div class="trow"><div class="tbadge">−</div><div class="tbadge">${short(bet())}<small>GESAMTEINSATZ</small></div><div class="tbadge">+</div><div class="tbadge" style="background:#d1ad62;color:#1b140a">DREH!</div></div>` },
   { h: 'So gewinnst du', p: () => `Es gibt <b>20 Gewinnlinien</b>. Mindestens <b>3 gleiche Symbole</b> auf einer Linie gewinnen, immer von der <b>ganz linken Walze</b> aus. Die drei Gesichter zahlen am meisten: 5 gleiche bringen bis zu ×125 deines Einsatzes.`,
     v: () => mini([[0,5,1,4,2],[10,10,10,3,6],[3,7,2,1,4]], '<div class="tline"></div>'),
     a: el => { const ln = el.querySelector('.tline'); let on = false;
@@ -9043,7 +9043,7 @@ function closeAuto(){ $('autopop')?.remove(); }
 function refreshFbValues(){ grid.querySelectorAll('.col').forEach((col, c) => [...col.querySelector('.strip').children].forEach((el, y) => { if (st.grid[c][y] === 12) el.innerHTML = fbHTML(st.fv[c][y]); })); }
 const goHome = () => { const b = document.createElement('button'); b.dataset.act = 'home'; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
 const liteOpen = () => ADMIN || levelOf(P?.xp || 0).L >= LITE_LVL;
-const GATE_LOCK = `<svg width="70" height="80" viewBox="0 0 70 80" aria-hidden="true"><path d="M18 36V24a17 17 0 0 1 34 0v12" fill="none" stroke="#3ee0a8" stroke-width="7"/><rect x="8" y="34" width="54" height="42" rx="8" fill="#3ee0a8"/><circle cx="35" cy="52" r="6" fill="#06281c"/><rect x="32" y="54" width="6" height="12" rx="2" fill="#06281c"/></svg>`;
+const GATE_LOCK = `<svg width="70" height="80" viewBox="0 0 70 80" aria-hidden="true"><path d="M18 36V24a17 17 0 0 1 34 0v12" fill="none" stroke="#d1ad62" stroke-width="7"/><rect x="8" y="34" width="54" height="42" rx="8" fill="#d1ad62"/><circle cx="35" cy="52" r="6" fill="#1b140a"/><rect x="32" y="54" width="6" height="12" rx="2" fill="#1b140a"/></svg>`;
 function mountGate(){
   const L = levelOf(P?.xp || 0).L;
   st.root.innerHTML = `<style>${LOOT_CSS}</style>${SVGDEF}<div class="gate"><div>${GATE_LOCK}
@@ -9161,7 +9161,7 @@ async function ruhmLoad(force){
 }
 const MEDAL = ['🥇', '🥈', '🥉'];
 function ruhmLine(r){
-  const who = `<b>${esc(r.name || 'Spieler')}</b>`;
+  const who = `<b>${nameH(r.uid, r.name || 'Spieler')}</b>`;
   if (r.kind === 'ev') return [MEDAL[r.place - 1] || '🏅', `${who} · Platz ${r.place} in der Eventwoche (${esc(GAME_NAMES[r.g] || r.g)})`, `<span class="num">${sgn(r.net || 0)}</span>`];
   if (r.kind === 'tipp') return ['📋', `${who} · Spieltagssieger in der Tipprunde (${r.k}. Spieltag)`, `<span class="num">${r.pts} P.</span>`];
   if (r.kind === 'pass') return [avH(PASS_AV[+String(r.mon).slice(5, 7) - 1] || '🎖️'), `${who} · Saison-Pass ${esc(monthName(String(r.mon), true))} komplett`, ''];
@@ -9412,7 +9412,7 @@ function renderLobby(){
   const tables = {};
   for (const id of fr) (tables[players[id].table] ||= []).push(id);
   const list = Object.entries(tables).map(([t, ids]) => `
-    <div class="lobby-item"><div><b>${ids.map(i=>avH(avOf(i))+' '+esc(nameOf(i))).join(', ')}</b> <span class="muted">am Tisch</span> <span class="num">${esc(t)}</span></div>
+    <div class="lobby-item"><div><b>${ids.map(i=>avH(avOf(i))+' '+nameH(i)).join(', ')}</b> <span class="muted">am Tisch</span> <span class="num">${esc(t)}</span></div>
     <button class="btn sm gold" data-act="join" data-id="${esc(t)}">Mitspielen</button></div>`).join('');
   return `${backBar('Blackjack')}<div class="stack">
     <div class="felt" style="${feltStyle(uid)}"><div class="arc">Blackjack zahlt <em>3 zu 2</em> · Dealer steht auf allen <em>17</em></div>
@@ -9459,7 +9459,7 @@ function renderTableView(){
   let status = '';
   if (T.phase==='betting') status = T.betUntil ? `Karten kommen in <span class="num" data-until="${T.betUntil}"></span> s` : 'Einsätze bitte';
   else if (T.phase==='insurance') status = `Dealer zeigt ein Ass · Versicherung? <span class="num" data-until="${T.insUntil}"></span> s`;
-  else if (T.phase==='playing' && T.turn) status = T.turn.u===uid ? 'Du bist dran' : `${esc(nameOf(T.turn.u))} ist dran`;
+  else if (T.phase==='playing' && T.turn) status = T.turn.u===uid ? 'Du bist dran' : `${nameH(T.turn.u)} ist dran`;
   else if (T.phase==='dealer') status = showHole ? 'Dealer zieht …' : 'Dealer deckt auf …';
   else if (T.phase==='done'){ const d = score(T.dealer).t; status = d>21 ? 'Dealer überkauft' : (T.dealer.length===2&&d===21 ? 'Dealer hat Blackjack' : 'Dealer hat '+d); }
 
@@ -9473,7 +9473,7 @@ function renderTableView(){
     else if (!T.hands?.[u]) sub = 'Wartet auf die nächste Runde';
     const t = turn ? `<span class="timer">noch <span data-until="${T.turn.until}"></span> s</span>` : '';
     const bb = bubbles[u] && Date.now() - bubbles[u].at < 5000 ? `<div class="bubble${bubbles[u].k==='e'?' emo':''}">${bubbles[u].k==='e' ? avH(bubbles[u].x) : esc(bubbles[u].x)}</div>` : '';
-    return `<div class="seat${me?' me':''}${turn?' turn':''}">${bb}<div class="nm"><span class="dot${isOnline(u)?' on':''}"></span>${avH(avOf(u))} ${esc(nameOf(u))}${me?' (du)':''}</div>
+    return `<div class="seat${me?' me':''}${turn?' turn':''}">${bb}<div class="nm"><span class="dot${isOnline(u)?' on':''}"></span>${avH(avOf(u))} ${nameH(u)}${me?' (du)':''}</div>
       ${handsHTML(u)}<div class="sub">${sub}</div>${t}</div>`;
   }).join('');
 
@@ -9543,7 +9543,7 @@ function renderTable(){
 function renderChat(){
   const log = $('chatlog'); if (!log) return;
   const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 30;
-  log.innerHTML = msgs.length ? msgs.map(m => `<div class="m"><b>${avH(avOf(m.u))} ${esc(nameOf(m.u))}</b>${m.k==='e' ? avH(m.x) : esc(m.x)}</div>`).join('') : '<p class="muted small">Noch keine Nachrichten. Sag Hallo!</p>';
+  log.innerHTML = msgs.length ? msgs.map(m => `<div class="m"><b>${avH(avOf(m.u))} ${nameH(m.u)}</b>${m.k==='e' ? avH(m.x) : esc(m.x)}</div>`).join('') : '<p class="muted small">Noch keine Nachrichten. Sag Hallo!</p>';
   if (atBottom) log.scrollTop = log.scrollHeight;
 }
 $('emojis').innerHTML = EMOJIS.map(e => `<button type="button" data-act="emoji" data-e="${esc(e)}" aria-label="${esc(avText(e))} senden">${avH(e)}</button>`).join('');
@@ -9579,7 +9579,7 @@ async function evLoad(){
     const [q, l] = await Promise.all([
       evGame() ? getDocs(query(collection(fs, 'players'), where('ev.id', '==', wk))) : null,
       EV.lastWk === prev ? null : getDoc(doc(fs, 'events', prev)).catch(() => null)]);
-    EV.rows = q ? q.docs.map(x => ({ ...x.data().ev, id: x.id, name: x.data().name, avatar: x.data().avatar, ban: x.data().ban })) : [];
+    EV.rows = q ? q.docs.map(x => { const v = x.data(); if (v.sel?.nm) NMC[x.id] = v.sel.nm; return { ...v.ev, id: x.id, name: v.name, avatar: v.avatar, ban: v.ban }; }) : [];
     if (EV.lastWk !== prev){ EV.lastWk = prev; EV.last = l && l.exists() ? l.data() : null; }
     EV.wk = wk; EV.at = Date.now();
   } catch (e){ quotaHit(e); console.warn(e); EV.at = Date.now(); }
@@ -9593,13 +9593,13 @@ function evRows(){
 function evPanelH(){
   const g = evGame(), left = evLeft(evEnd() - Date.now()), gn = g ? GAME_NAMES[g] : '';
   const prizes = `<div class="evprizes">${EV_PRIZE.map((p, i) => `<div class="evp p${i + 1}"><span>${['🥇', '🥈', '🥉'][i]}</span><b class="num">${fmt(p.l)} ℒ</b><small>+ ${esc(crateName(p.crate))}</small></div>`).join('')}</div>`;
-  const L = EV.last, lastH = L && L.top && L.top.length ? `<p class="muted small" style="margin:0">Letzte Woche (${esc(GAME_NAMES[L.g] || L.g)}): ${L.top.length ? L.top.map(t => `${['🥇', '🥈', '🥉'][t.place - 1]} ${esc(t.name)} <span class="num">${sgn(t.net)}</span>`).join(' · ') : ''}</p>` : '';
+  const L = EV.last, lastH = L && L.top && L.top.length ? `<p class="muted small" style="margin:0">Letzte Woche (${esc(GAME_NAMES[L.g] || L.g)}): ${L.top.length ? L.top.map(t => `${['🥇', '🥈', '🥉'][t.place - 1]} ${nameH(t.uid, t.name)} <span class="num">${sgn(t.net)}</span>`).join(' · ') : ''}</p>` : '';
   if (!g) return `<div class="panel stack evbox"><div class="evhead"><span class="evtag">Eventwoche</span><span class="muted small">startet in ${left}</span></div>
     <h2 style="margin:0">${EV_ICON[EV_GAMES[0]]} Ab Montag: ${esc(GAME_NAMES[EV_GAMES[0]])}</h2>
     <p class="muted" style="margin:0">Jede Woche ein anderes Spiel. Wer darin von Montag bis Sonntag am meisten gewinnt, holt sich die großen Preise. Dazu gibt es doppelte XP im Wochenspiel.</p>${prizes}</div>`;
   const rows = evRows(), me = rows.findIndex(r => r.id === uid);
   const tr = rows.map((r, i) => `<tr class="${r.id === uid ? 'me' : ''}"${r.id !== uid && players[r.id] ? ` data-act="profile" data-id="${esc(r.id)}"` : ''}><td class="rank">${i < 3 && r.n >= EV_MIN && r.net > 0 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td>
-    <td><span class="av">${avH(r.avatar || '🙂')}</span><b>${esc(r.name || 'Spieler')}</b>${r.id === uid ? ' <span class="muted">(du)</span>' : ''}</td>
+    <td><span class="av">${avH(r.avatar || '🙂')}</span><b>${nameH(r.id, r.name || 'Spieler')}</b>${r.id === uid ? ' <span class="muted">(du)</span>' : ''}</td>
     <td class="r num" style="color:${r.net >= 0 ? 'var(--win)' : 'var(--lose)'}"><b>${sgn(r.net)}</b></td><td class="r num">${r.n}${r.n < EV_MIN ? `<small class="muted">/${EV_MIN}</small>` : ''}</td><td class="r num evbest">${sgn(r.best || 0)}</td></tr>`).join('');
   const mine = me < 0 ? `Du stehst noch nicht in der Rangliste. Spiel eine Runde ${esc(gn)}, dann bist du dabei.`
     : rows[me].n < EV_MIN ? `Noch ${EV_MIN - rows[me].n} ${EV_MIN - rows[me].n === 1 ? 'Runde' : 'Runden'}, dann kannst du einen Preis gewinnen.` : rows[me].net <= 0 ? `Du bist auf Platz ${me + 1}. Für einen Preis musst du diese Woche im Plus sein.` : `Du bist auf Platz ${me + 1}.`;
@@ -9630,7 +9630,7 @@ function renderPlayers(){
       ? `<td class="r num" style="color:${w.net>=0?'var(--win)':'var(--lose)'}"><b>${sgn(w.net)}</b></td><td class="r num">${w.hands}</td><td class="r num">${sgn(w.best)}</td>`
       : `<td class="r num"><b style="color:var(--brass)">${fmt(wealth(p))}</b></td><td class="r num">${fmt(p.balance)}</td><td class="r num">${fmt(euroOf(p))}</td><td class="r num">${s.hands||0}</td><td class="r num">${s.wins||0} / ${s.losses||0} / ${s.pushes||0}</td>`;
     return `<tr class="${id===uid?'me':''}" data-act="profile" data-id="${esc(id)}"><td class="rank">${i+1}</td>
-      <td><span class="dot${isOnline(id)?' on':''}"></span><span class="av">${avH(p.avatar||'🙂')}</span><b${nameStyle(id)}>${esc(p.name)}</b> ${lvlPill(p)}${luxTop(p)}${suspicious(p) ? ' <span class="pill warn" title="Kontostand passt nicht zum Kontobuch">⚠️</span>' : ''}${p.ban ? ' <span class="pill bad">🚫 gesperrt</span>' : ''}${id===uid?' <span class="muted">(du)</span>':''}${p.table && isOnline(id)?` <span class="pill">am Tisch</span>`:''}</td>
+      <td><span class="dot${isOnline(id)?' on':''}"></span><span class="av">${avH(p.avatar||'🙂')}</span><b>${nameH(id, p.name)}</b> ${lvlPill(p)}${luxTop(p)}${suspicious(p) ? ' <span class="pill warn" title="Kontostand passt nicht zum Kontobuch">⚠️</span>' : ''}${p.ban ? ' <span class="pill bad">🚫 gesperrt</span>' : ''}${id===uid?' <span class="muted">(du)</span>':''}${p.table && isOnline(id)?` <span class="pill">am Tisch</span>`:''}</td>
       ${main}
       <td class="r num">${s.bankrupts ? `<span class="pill bad">${s.bankrupts}× pleite</span>` : '0'}</td>
       <td class="r num">${owed ? `<span class="pill bad">${fmt(owed)}</span>` : '–'}</td>
@@ -9849,8 +9849,8 @@ function renderAccount(){
     <div class="panel stack"><h3>Erfolge · ${Object.keys(P.ach).length} von ${ACH.length}</h3>${badgesHTML(P.ach, false)}
       ${ACH.some(a => !P.ach[a[0]]) ? `<details class="zmore"><summary>Noch offen · ${ACH.filter(a => !P.ach[a[0]]).length}</summary><div style="margin-top:10px">${`<div class="badges">${ACH.filter(a => !P.ach[a[0]]).map(a => `<div class="badge locked${a[4]?' shame':''}" title="${esc(a[3])}"><span class="ic">${a[1]}</span><div><b>${esc(a[2])}</b><span>${esc(a[3])}</span></div></div>`).join('')}</div>`}</div></details>` : ''}</div>
     ${iOwe.length || owedToMe.length ? `<div class="panel stack"><h3>Schulden</h3>
-      ${iOwe.map(([c,v]) => `<div class="lobby-item"><span>Du schuldest <b>${avH(avOf(c))+' '+esc(nameOf(c))}</b> <b class="num">${fmt(v)} ℒ</b></span><button class="btn sm gold" data-act="repay" data-id="${esc(c)}" data-v="${v}" ${P.balance<100?'disabled':''}>Zurückzahlen</button></div>`).join('')}
-      ${owedToMe.map(([a,v]) => `<div class="lobby-item"><span><b>${avH(avOf(a))+' '+esc(nameOf(a))}</b> schuldet dir <b class="num">${fmt(v)} ℒ</b></span></div>`).join('')}
+      ${iOwe.map(([c,v]) => `<div class="lobby-item"><span>Du schuldest <b>${avH(avOf(c))+' '+nameH(c)}</b> <b class="num">${fmt(v)} ℒ</b></span><button class="btn sm gold" data-act="repay" data-id="${esc(c)}" data-v="${v}" ${P.balance<100?'disabled':''}>Zurückzahlen</button></div>`).join('')}
+      ${owedToMe.map(([a,v]) => `<div class="lobby-item"><span><b>${avH(avOf(a))+' '+nameH(a)}</b> schuldet dir <b class="num">${fmt(v)} ℒ</b></span></div>`).join('')}
     </div>` : ''}
     <div class="grid2">
       <div class="panel stack"><h3>Spielername</h3>
@@ -10764,7 +10764,7 @@ function pkLobbyHTML(){
   const tables = Object.entries(PK.lobby).filter(([, t]) => t.n > 0).sort((a, b) => (b[1].created || 0) - (a[1].created || 0));
   const fr = new Set(friendIds());
   const row = ([id, t]) => { const who = Object.entries(t.seats || {}).filter(([, s]) => !s.left); const full = who.length >= 6;
-    return `<div class="lobby-item"><span><b>${esc(t.name || 'Pokertisch')}</b> <span class="muted small">· ${id}</span><br><span class="small">${who.map(([u, s]) => `${s.bot ? '🤖 ' : fr.has(u) || u === uid ? '★ ' : ''}${esc(s.name)}`).join(', ') || 'leer'} · ${who.length}/6 · ${t.phase === 'play' ? 'Hand läuft' : 'wartet'}</span></span>
+    return `<div class="lobby-item"><span><b>${esc(t.name || 'Pokertisch')}</b> <span class="muted small">· ${id}</span><br><span class="small">${who.map(([u, s]) => `${s.bot ? '🤖 ' : fr.has(u) || u === uid ? '★ ' : ''}${s.bot ? esc(s.name) : nameH(u, s.name)}`).join(', ') || 'leer'} · ${who.length}/6 · ${t.phase === 'play' ? 'Hand läuft' : 'wartet'}</span></span>
       <button class="btn sm gold" data-act="pkjoin" data-id="${esc(id)}" ${full || PK.busy || !P ? 'disabled' : ''}>${full ? 'Voll' : 'Hinsetzen'}</button></div>`; };
   return `${backBar('Poker', '<button class="btn sm" data-act="pkrules">Regeln</button>')}<div class="stack">
     <div class="felt pkfelt-lobby" style="${feltStyle(uid)}"><div class="arc">Texas Hold'em · Blinds ${PK_SB} / ${PK_BB} · bis zu 6 Spieler</div>
@@ -10863,9 +10863,10 @@ function pkTableHTML(){
 /* =====================================================================
    2.4 – Namens-Designs, „Heute im Casino“ und der Trailer
    ===================================================================== */
-const NM_ON = id => { const n = pl(id)?.sel?.nm; return n && n !== 'plain' && SHOP.nm.some(x => x[0] === n) ? n : ''; };
+const NMC = {};   // name designs of players outside your friends (from the Eventwoche list)
+const NM_ON = id => { const n = pl(id)?.sel?.nm ?? NMC[id]; return n && n !== 'plain' && SHOP.nm.some(x => x[0] === n) ? n : ''; };
 /** a player's name with the name design they wear */
-function nameH(u, text){ const n = NM_ON(u); return `<span class="pname${n ? ' nm-' + n : ''}">${esc(text ?? nameOf(u))}</span>`; }
+function nameH(u, text){ const n = NM_ON(u), c = n ? '' : pl(u)?.ncol; return `<span class="pname${n ? ' nm-' + n : ''}"${c ? ` style="color:${esc(c)}"` : ''}>${esc(text ?? nameOf(u))}</span>`; }
 
 /* ---------- today in the casino: the server adds every round to meta/heute ---------- */
 const HT = { d: null, at: 0, busy: false };
