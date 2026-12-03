@@ -10326,6 +10326,8 @@ function iosTick(){
     hapEl.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
     const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
     hapEl.appendChild(i); document.body.appendChild(hapEl);
+    // the tick is a real click: keep it away from the app's click handlers (it ate the click that ends a long press on the Dynamic Island)
+    hapEl.addEventListener('click', e => e.stopPropagation());
   }
   try { hapEl.click(); } catch {}
 }
