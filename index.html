@@ -2795,23 +2795,39 @@ function unBet(){
 /** 2.3.1: send a Blackjack move. If the server says it isn't my turn, the table on this device may be out of date:
     load it fresh from the server, and if it really is still my turn, send the move once more */
 const ACT = { busy: false };
+/** 03.12.: on iPad/iPhone the live connection to Firebase can get stuck while it still looks fine. The table on the screen then
+    stays old (e.g. "Du bist dran" although the server is already at the dealer), and getDocFromServer doesn't help either:
+    it answers from the same stuck connection. So: drop the connection, connect again and read the table only then */
+async function bjReconnect(){
+  if (Date.now() - (BJ.recAt || 0) < 4000) return; BJ.recAt = Date.now();
+  console.warn('Blackjack: Verbindung zum Tisch neu aufbauen');
+  try { await disableNetwork(fs); } catch (e){ console.warn(e); }
+  try { await enableNetwork(fs); } catch (e){ console.warn(e); }
+}
+async function bjFresh(t0){
+  await bjReconnect();
+  const s = await Promise.race([getDocFromServer(doc(fs, 'tables', t0)), secs(8000).then(() => null)]);
+  return s?.exists() ? s.data() : null;
+}
 async function bjActK(type, at, retry = false){
   const t0 = tid; ACT.busy = true;
   try { await kasse('bjact', { tid: t0, type, h: at.h, round: at.round }); }
   catch (e){
     if (retry && /nicht dran/.test(e.message || '')){   // 2.3.0.3: still refused although the server's table says it's my turn: show what both sides see
       let f = null; try { const s = await getDocFromServer(doc(fs, 'tables', t0)); f = s.data() || null; } catch (x){ console.warn(x); }
-      const info = `Tisch ${t0} · Server: ${f ? `${f.phase}, Runde ${f.round}, dran ${f.turn ? (f.turn.u === uid ? 'du' : nameOf(f.turn.u)) + ' Hand ' + f.turn.h : 'niemand'}` : 'nicht lesbar'} · gesendet: Runde ${at.round}, Hand ${at.h}`;
+      const info = `Tisch ${t0} · Server: ${f ? `${f.phase}, Runde ${f.round}, dran ${f.turn ? (f.turn.u === uid ? 'du' : nameOf(f.turn.u)) + ' Hand ' + f.turn.h : 'niemand'}` : 'nicht lesbar'} · gesendet: Runde ${at.round}, Hand ${at.h} · neu verbunden`;
       console.warn('bjact refused', info, f); toast(`${e.message} (${info})`);
     }
     else if (!/nicht dran/.test(e.message || '') || retry || tid !== t0){ toast(e.message); }
     else {
       let fresh = null;
-      try { const s = await getDocFromServer(doc(fs, 'tables', t0)); if (s.exists() && tid === t0) fresh = s.data(); } catch (x){ console.warn(x); }
-      if (fresh){ T = fresh; reconcile(); afterTable(); }
+      try { fresh = await bjFresh(t0); } catch (x){ console.warn(x); }
+      if (tid !== t0) fresh = null;
+      if (fresh){ T = fresh; HOST.progress = Date.now(); reconcile(); afterTable(); }
       const mine = fresh && fresh.phase === 'playing' && fresh.turn?.u === uid;
-      if (mine && (fresh.turn.h !== at.h || fresh.round !== at.round)){ /* the table moved on: just show the new state */ }
-      else if (mine){ return await bjActK(type, { h: fresh.turn.h, round: fresh.round }, true); }
+      if (mine && fresh.turn.h === at.h && fresh.round === at.round){ return await bjActK(type, { h: fresh.turn.h, round: fresh.round }, true); }
+      if (mine) toast('Dein Tisch war nicht aktuell und ist jetzt neu geladen. Du bist weiter dran.');
+      else toast(fresh ? 'Dein Tisch war nicht aktuell und ist jetzt neu geladen.' : 'Verbindung zum Tisch wird neu aufgebaut. Kurz warten.');
     }
   } finally { ACT.busy = false; pendingAct = false; renderAll(); }
 }
@@ -2906,8 +2922,10 @@ function bjTick(){
     || (ph === 'playing' && T.turn?.until && now >= T.turn.until) || (ph === 'dealer' && now >= (T.dAt || 0) + 800)
     || (ph === 'done' && now >= (T.doneAt || 0) + (allIn ? DONE_FAST : DONE_MS));
   if (!due || Date.now() - BJ.tickAt < 700) return;
-  BJ.tickAt = Date.now(); BJ.ticking = true;
-  srvCall('tisch', { tid }).catch(e => console.warn(e)).finally(() => { BJ.ticking = false; });
+  BJ.tickAt = Date.now(); BJ.ticking = true; const sent = Date.now(), t0 = tid;
+  srvCall('tisch', { tid }).then(r => {   // 03.12.: the server is somewhere else and no new table arrives: the connection is stuck
+    if (r?.phase && r.phase !== ph) setTimeout(() => { if (tid === t0 && T && T.phase === ph && HOST.progress < sent) bjReconnect(); }, 2500);
+  }).catch(e => console.warn(e)).finally(() => { BJ.ticking = false; });
 }
 function reconcile(){
   if (KASSE_ON) return bjClaim();
