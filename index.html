@@ -533,6 +533,8 @@ nav.tabs button{position:relative}
 .imin{color:#ffcf6b;font-size:12px}
 .imore{flex:none;font-size:11px;color:#bbb;background:#1c1c1c;border-radius:999px;padding:3px 7px;margin-left:2px}
 .ilg{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+/* long press on the island must not start the iPad text selection, which cancels our own long press */
+#island,#islandpanel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .islandpanel{position:fixed;z-index:25;top:calc(env(safe-area-inset-top,0px) + 56px);left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:#0b0908;border:1px solid #2b2420;border-radius:22px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.7);animation:up .2s ease-out both;display:flex;flex-direction:column;gap:4px}
 .iphead{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 6px}
 .iprow{display:flex;align-items:center;gap:8px;width:100%;background:#151210;border:1px solid #241e1a;border-radius:14px;padding:10px 12px;color:#fff;text-align:left}
@@ -4519,14 +4521,17 @@ const openSlotsFromIsland = () => goTo('table', 'slots');
 function islandNotice(n){ ISL.msg = { t: Date.now(), until: Date.now() + (n.kind === 'chat' ? 8000 : 12000), ...n }; ISL.open = false; ISL.big = false; ISL.pkey = ''; renderIsland(); }
 // long press makes the island bigger (like on the iPhone), a tap opens what it shows
 (() => {
-  let t = 0;
+  let t = 0, x0 = 0, y0 = 0;
   document.addEventListener('pointerdown', e => {
     ISL.lp = false;
     if (!e.target.closest('#island')) return;
-    clearTimeout(t);
+    clearTimeout(t); x0 = e.clientX; y0 = e.clientY;
     t = setTimeout(() => { const m = islandMode(), b = m === 'msg' ? (ISL.msg.kind !== 'chat' ? 'ask' : null) : m; if (ISL_BIG.has(b)){ ISL.lp = true; ISL.big = true; ISL.pkey = ''; buzz(12); renderIsland(); } }, 420);
   });
-  for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => clearTimeout(t));
+  // iPadOS sends pointercancel while the finger is still down (e.g. when the island redraws during an auto spin),
+  // so only lifting the finger or really moving it stops the long press
+  for (const ev of ['pointerup', 'touchend']) document.addEventListener(ev, () => clearTimeout(t));
+  document.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x0) > 12 || Math.abs(e.clientY - y0) > 12) clearTimeout(t); }, { passive: true });
   document.addEventListener('contextmenu', e => { if (e.target.closest('#island')) e.preventDefault(); });
 })();
 document.addEventListener('click', e => {
