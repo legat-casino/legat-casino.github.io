@@ -97,6 +97,13 @@ p{margin:0}
 .login{max-width:440px;margin:6vh auto 0;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center}
 .login h1{font-family:var(--f-display);font-size:40px;font-weight:700;margin:0;line-height:1.05}
 .login h1 span{color:var(--brass)}
+.lgames{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;text-align:left}
+.lgames>div{background:linear-gradient(180deg,rgba(209,173,98,.10),rgba(209,173,98,.03));border:1px solid var(--brass-dim);border-radius:10px;padding:8px 10px}
+.lgames h4{margin:0 0 3px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.lgames p{margin:0;font-size:13px;line-height:1.45}
+.lgames p span{white-space:nowrap}
+.login .lmore{margin-top:-6px;max-width:40ch}
+@media (max-width:360px){.lgames{grid-template-columns:1fr}}
 .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:999px;padding:12px 22px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .gbtn svg{width:20px;height:20px}
 .fan{display:flex;justify-content:center;height:110px;position:relative;width:200px}
@@ -1763,7 +1770,16 @@ button.zh{cursor:pointer}
       <div class="c red" style="transform:rotate(14deg) translateX(34px)"><div class="ci"><div class="cf"><span class="r">K</span><span class="s">♥</span><span class="big">♥</span></div><div class="cb"></div></div></div>
     </div>
     <h1>Legat <span>Casino</span></h1>
-    <p class="muted" id="loginsub">Blackjack mit deinen Freunden. Du startest mit 2.000 Legats.</p>
+    <p class="muted" id="loginsub">Dein Casino mit Freunden: 15 Spiele, ein Konto. Du startest mit <b style="color:var(--brass)">2.000 Legats</b>.</p>
+    <div class="lgames" aria-label="Was dich erwartet">
+      <div><h4>Mit Freunden am Tisch</h4><p><span>🃏 Blackjack</span> · <span>♠️ Poker</span> · <span>🌈 Loono</span></p></div>
+      <div><h4>Automaten</h4><p><span>🎰 Automat</span> · <span>💰 Loot Lite</span> · <span>👑 Advanced Loot</span></p></div>
+      <div><h4>Schnell und spannend</h4><p><span>🚀 Crash</span> · <span>💎 Mines</span> · <span>🔼 Higher Lower</span></p></div>
+      <div><h4>Klassiker</h4><p><span>🎡 Roulette</span> · <span>🏇 Pferderennen</span></p></div>
+      <div><h4>Wetten</h4><p><span>⚽ Sportwetten</span> · <span>📋 Tipprunde</span></p></div>
+      <div><h4>Jeden Tag</h4><p><span>🔤 Tegel</span> · <span>🎁 Glücksrad</span></p></div>
+    </div>
+    <p class="muted small lmore">Dazu Kisten zum Sammeln und Handeln, Saison&#8209;Pass, Eventwoche, Erfolge, Ruhmeshalle und Chat.</p>
     <button class="gbtn" id="glogin" type="button">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
       Mit Google anmelden
