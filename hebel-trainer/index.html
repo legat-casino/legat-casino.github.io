@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Hebel">
+<meta name="apple-mobile-web-app-title" content="Lever Republic">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Hebel-Trainer</title>
+<title>Lever Republic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ small{font-size:13px;color:var(--mut)}.up{color:var(--up)!important}.dn{color:va
 </style>
 <header class="top"><div class="top-in">
   <div class="r1">
-    <div class="brand">Hebel-Trainer</div>
+    <div class="brand">Lever Republic</div>
     <div class="acc" id="accSw" role="group" aria-label="Konto"><button data-slot="main">Echtzeit</button><button data-slot="sim">Übung</button></div>
     <div class="clk"><span class="dot" id="dot"></span><span id="clkT"></span><span>·</span><span id="clkS"></span><button class="lnk" data-act="skip" id="skipB" hidden>Zur Eröffnung</button></div>
   </div>
@@ -88,7 +88,7 @@ h4{font-size:15px;margin:22px 0 8px}
 <main class="wrap">
 
 <section id="vm">
-  <small id="accL">Spielgeld-Konto</small>
+  <small id="accL">Konto</small>
   <div class="big" data-f="tot"></div>
   <small data-f="perf"></small>
   <div class="stats">
@@ -598,7 +598,7 @@ function calc(p){
   const a=ask(p),b=bid(p),S=S_(p.a),tv=total(),amt=+$('#iA').value||0,n=Math.max(0,Math.floor((amt+1e-9)/a)),kw=n*a,fee=n?st.fee:0,tot=kw+fee;
   const sl=+$('#iS').value||0,tp=+$('#iT').value||0;
   let block='';
-  if(!canTrade())block='Handel geschlossen';else if(n<1)block='Betrag zu klein';else if(tot>st.cash+1e-9)block='Nicht genug Spielgeld';
+  if(!canTrade())block='Handel geschlossen';else if(n<1)block='Betrag zu klein';else if(tot>st.cash+1e-9)block='Nicht genug Guthaben';
   else if(sl&&sl>=b)block='Stop muss unter dem Geldkurs liegen';else if(tp&&tp<=a)block='Ziel muss über dem Kaufkurs liegen';
   return{a,b,S,tv,n,kw,fee,tot,sl,tp,block};
 }
@@ -684,7 +684,7 @@ function openSh(){$('#sh').hidden=false;$('#sbox').scrollTop=0;document.body.sty
 function closeSh(){$('#sh').hidden=true;shP=shQ=null;document.body.style.overflow='';draw()}
 
 /* ---------- Ereignisse ---------- */
-function rAcc(){document.querySelectorAll('[data-slot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.slot===SLOT));const l=$('#accL');if(l)l.textContent=SLOT==='sim'?'Übungskonto':isLive()?'Echtzeit-Konto':'Spielgeld-Konto'}
+function rAcc(){document.querySelectorAll('[data-slot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.slot===SLOT));const l=$('#accL');if(l)l.textContent=SLOT==='sim'?'Übungskonto':isLive()?'Echtzeit-Konto':'Konto'}
 function switchSlot(n){
   if(n===SLOT)return;save();closeSh();SLOT=n;try{localStorage.setItem(SKEY,n)}catch(e){}
   if(n==='sim'&&!ACC.sim){ACC.sim=newSim(ACC.main);ACC.sim.fresh=0}
