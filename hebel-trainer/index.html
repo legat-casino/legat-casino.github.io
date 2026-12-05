@@ -317,14 +317,16 @@ function fresh(start,keep){
 }
 function fixup(s){if(!s.fav)s.fav=FAV0.slice();
   for(const a of AS){const A=s.a[a.id];if(!A){const na=s.src==='news'&&NEWS&&NEWS.assets[a.id];s.a[a.id]=mkA(a,na?na.px:a.p0,na?na.px/(1+na.chg):a.p0,s.t,na?na.vol:1)}else if(!A.h||A.h.length<2){Object.assign(A,mkA(a,A.p,A.o||A.p,s.t,1),{p:A.p,o:A.o||A.p})}}
-if(!s.src)s.src='sim';if(!s.nsrc)s.nsrc='news';if(!s.evDone)s.evDone=[];if(!s.boost)s.boost={};if(!s.lastRec)s.lastRec=s.t;if(!s.t0)s.t0=s.t;if(s.saved===undefined)s.saved=0;return s}
+if(!s.src)s.src='sim';if(!s.nsrc)s.nsrc='news';if(!s.evDone)s.evDone=[];if(!s.boost)s.boost={};if(!s.lastRec)s.lastRec=s.t;if(!s.t0)s.t0=s.t;if(s.saved===undefined)s.saved=0;anchor(s);return s}
 const KEYS={main:KEY,sim:'hebeltrainer-sim-v1'},SKEY='hebeltrainer-slot';
-function loadK(k){try{const s=JSON.parse(localStorage.getItem(k));if(s&&s.v===1&&s.a&&s.a.dax)return fixup(s)}catch(e){}return null}
+function loadK(k){try{const s=JSON.parse(localStorage.getItem(k));if(s&&s.v===1&&s.a&&s.a.dax){for(const id in s.a){const A=s.a[id];if(A.ts&&A.ts.z)A.ts=UZ(A.ts.z);if(A.HT&&A.HT.z)A.HT=UZ(A.HT.z)}return fixup(s)}}catch(e){}return null}
 const ACC={main:loadK(KEYS.main)||fresh(1000),sim:loadK(KEYS.sim)};
 let SLOT='main';try{if(localStorage.getItem(SKEY)==='sim'&&ACC.sim)SLOT='sim'}catch(e){}
 function load(){return ACC[SLOT]}
 function newSim(b){return fresh(b.ns||1000,{nsrc:'sim',speed:600,fee:b.fee,hours:b.hours,fin:b.fin,mode:b.mode,ns:b.ns||1000,fav:b.fav})}
-function saveK(slot,x){try{localStorage.setItem(KEYS[slot],JSON.stringify(x))}catch(e){}}
+const ZK=(k,v)=>(k==='ts'||k==='HT')&&Array.isArray(v)&&v.length>1?{z:v.map((x,i)=>i?Math.round(x/1e3)-Math.round(v[i-1]/1e3):Math.round(x/1e3))}:v;
+const UZ=z=>{const o=[];let c=0;for(const d of z){c+=d;o.push(c*1e3)}return o};
+function saveK(slot,x){try{localStorage.setItem(KEYS[slot],JSON.stringify(x,ZK))}catch(e){}}
 function save(){ACC[SLOT]=st;if(!st.fresh)st.saved=Date.now();saveK(SLOT,st)}
 const touch=()=>{st.fresh=0};
 const isLive=()=>st.src==='news';
@@ -395,23 +397,71 @@ function sub(h){
   }
 }
 function adv(sec){while(sec>0){const c=Math.min(sec,900);step(c);sec-=c;rec()}}
+function thin(A){const n=A.HT.length,now=A.HT[n-1],H=[],T=[];let last=-Infinity;for(let i=0;i<n;i++){const age=now-A.HT[i],gap=age>40*864e5?864e5:age>10*864e5?216e5:0;if(i===n-1||A.HT[i]-last>=gap*.95){H.push(A.H[i]);T.push(A.HT[i]);last=A.HT[i]}}A.H=H;A.HT=T}
 function rec(){if(st.t-(st.lastRec||0)<6e4)return;st.lastRec=st.t;for(const a of AS){const A=st.a[a.id];A.h.push(+A.p.toPrecision(8));A.ts.push(st.t);if(A.h.length>500){A.h.shift();A.ts.shift()}}
-  if(st.t-(st.lastH||0)>=36e5){st.lastH=st.t;for(const a of AS){const A=st.a[a.id];if(!A.H){A.H=[];A.HT=[]}A.H.push(+A.p.toPrecision(7));A.HT.push(st.t);if(A.H.length>800){A.H.shift();A.HT.shift()}}}}
+  if(st.t-(st.lastH||0)>=36e5){st.lastH=st.t;for(const a of AS){const A=st.a[a.id];if(!A.H){A.H=[];A.HT=[]}A.H.push(+A.p.toPrecision(7));A.HT.push(st.t);if(A.H.length>900)thin(A)}}}
 /* ---------- Zeiträume: echte Tageskurse (history.json) + eigener Stunden- und Minutenverlauf ---------- */
 let rng='1T',HIST={};
 const RMS={'1T':864e5,'1W':6048e5,'1M':2592e6,'1J':31536e6},RLB={'1T':'heute','1W':'in 1 Woche','1M':'in 1 Monat','1J':'in 1 Jahr'};
 function series(id){
-  const A=st.a[id],now=st.t,cut=now-RMS[rng],v=[],t=[];
-  const add=(tt,vv)=>{if(tt>=cut&&tt<=now&&(!t.length||tt>t[t.length-1])){t.push(tt);v.push(vv)}};
+  const A=st.a[id],now=st.t,cut=now-RMS[rng],P=[];
   const HT=A.HT||[],H=A.H||[],m0=A.ts.length?A.ts[0]:now,own0=Math.min(HT.length?HT[0]:Infinity,m0);
-  if(rng!=='1T'&&isLive()&&HIST[id]){const R=HIST[id];for(let i=0;i<R.t.length;i++)if(R.t[i]<own0)add(R.t[i],R.c[i])}
-  for(let i=0;i<HT.length;i++)if(rng!=='1T'||HT[i]<m0)add(HT[i],H[i]);
-  const step=rng==='1T'?1:rng==='1W'?15:1e9;
-  for(let i=0;i<A.ts.length;i+=1)if(i%step===0||i===A.ts.length-1)add(A.ts[i],A.h[i]);
-  add(now,A.p);
+  if(rng!=='1T'){
+    let pre=null;if(isLive()&&HIST[id]){const R=HIST[id];pre=[];for(let i=0;i<R.t.length;i++)if(R.t[i]<own0)pre.push([R.t[i],R.c[i]])}
+    if(!pre||!pre.length||pre[0][0]>cut){const B=back(id);if(B){const L=rng==='1J'?B.d:B.f;pre=[];for(const q of L)if(q[0]<own0)pre.push(q);
+      const p0=HT.length&&HT[0]<=m0?H[0]:A.h[0];if(own0-B.t0>72e5)for(const q of gapB(id,B.t0,A.bp,own0,p0))pre.push(q)}}
+    if(pre)for(const q of pre)P.push(q);
+  }
+  for(let i=0;i<HT.length;i++)if(rng!=='1T'||HT[i]<m0)P.push([HT[i],H[i]]);
+  for(let i=0;i<A.ts.length;i++)P.push([A.ts[i],A.h[i]]);
+  P.push([now,A.p]);
+  const bk=RBK[rng],v=[],t=[];let full=false;
+  for(const[tt,vv]of P){if(tt<cut){full=true;continue}if(tt>now||(t.length&&tt<=t[t.length-1]))continue;
+    if(bk&&t.length&&Math.floor(tt/bk)===Math.floor(t[t.length-1]/bk)&&tt!==now){v[v.length-1]=vv;t[t.length-1]=tt;continue}t.push(tt);v.push(vv)}
   if(v.length<2){return{v:A.h.concat([A.p]),t:A.ts.concat([now])}}
-  return{v,t};
+  return{v,t,full};
 }
+/* ---------- Ausgedachte, aber realistische Vorgeschichte (1 Jahr), fest je Konto und Wert ---------- */
+const RBK={'1T':0,'1W':36e5,'1M':108e5,'1J':864e5},BS={},FAC={};
+function hs(x){let h=1779033703^x.length;for(let i=0;i<x.length;i++){h=Math.imul(h^x.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function prng(seed){let a=seed>>>0;const u=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const n=()=>{let x=0;while(!x)x=u();return Math.sqrt(-2*Math.log(x))*Math.cos(2*Math.PI*u())};return{u,n}}
+const mktOf=a=>a.g==='de'||a.id==='dax'||a.id==='mdax'?'de':a.g==='us'||a.id==='spx'||a.id==='ndq'?'us':null;
+const ND=372;
+function dayStart(t){const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
+function dayAt(d0,k){const d=new Date(d0);d.setDate(d.getDate()+k);return d}
+function isTD(d,a){if(a.c)return true;const w=d.getDay(),m=d.getMonth(),dd=d.getDate();if(w===0||w===6)return false;if(m===0&&dd===1)return false;if(m===11&&(dd===25||(dd===26&&mktOf(a)!=='us')))return false;return true}
+function factor(m,T0){const k=m+'|'+dayStart(T0);if(FAC[k])return FAC[k];const R=prng(hs('mkt|'+k)),f=[];let lg=0;
+  for(let i=0;i<=ND;i++){lg=.97*lg+.06*R.n();let z=R.n();if(R.u()<.03)z*=2.2;f.push(Math.exp(lg-.03)*z)}return FAC[k]=f}
+function sess(a){const m=mktOf(a);if(a.c)return{o:0,c:23.99,s:2};if(a.g==='rk')return{o:8,c:22.5,s:2};if(m==='us')return{o:15.5,c:22,s:1};return{o:9,c:17.5,s:1}}
+function back(id){
+  const a=AM[id],A=st.a[id];if(a&&A&&!A.bp)anchor(st);if(!a||!A||!A.bt||!A.bp)return null;const key=A.bt+'|'+A.bp;if(BS[id]&&BS[id].k===key)return BS[id];
+  const T0=A.bt,R=prng(hs(id+'|'+dayStart(T0))),m=mktOf(a),F=m?factor(m,T0):null,sm=.17,isIdx=a.g==='idx',stock=a.g==='de'||a.g==='us';
+  const N=a.c?365:252,v=a.v,beta=isIdx?(id==='ndq'?1.25:id==='mdax'?1.1:1):m?.7+R.u()*.7:0,si=Math.sqrt(Math.max(isIdx?.0016:.01,v*v-beta*beta*sm*sm));
+  const segs=[0,90+R.u()*80|0,210+R.u()*90|0,ND+1],mus=[];for(let i=0;i<3;i++)mus.push(isIdx?.08+R.n()*.14:.07+R.n()*.6*v);
+  const earn=new Set();if(stock){let e=R.u()*60|0;while(e<ND){earn.add(e);e+=88+(R.u()*10|0)}}
+  const S=sess(a),d0=dayAt(dayStart(T0),-ND).getTime(),D=[],Fn=[];let x=0,lg=0,td=0;const fine0=T0-46*864e5;
+  for(let k=0;k<=ND;k++){const d=dayAt(d0,k);lg=.96*lg+.05*R.n();const zi=R.n()*(R.u()<.035?2.3:1);if(!isTD(d,a))continue;td++;
+    const sg=k<segs[1]?0:k<segs[2]?1:2,dt=1/N,sd=Math.sqrt(dt);
+    let r=(mus[sg]-.5*v*v)*dt+(beta?beta*sm*sd*F[k]:0)+si*sd*Math.exp(lg-.02)*zi;
+    if(earn.has(k)&&isTD(d,a))r+=R.n()*2.6*v*sd;
+    const ct=d.getTime()+S.c*36e5,x0=x;x+=r;
+    if(ct>=T0){D.push([T0,x]);if(T0>fine0)bsub(Fn,d,x0,x,S,v*sd,R,T0);break}
+    D.push([ct,x]);if(ct>fine0)bsub(Fn,d,x0,x,S,v*sd,R,T0);}
+  const tS=D[0][0],tE=D[D.length-1][0],tot=D[D.length-1][1],lim=(isIdx?.9:1.1)*v,cor=Math.abs(tot)>lim?tot-Math.sign(tot)*lim:0;
+  if(cor)for(const L of [D,Fn])for(const q of L)q[1]-=cor*Math.max(0,Math.min(1,(q[0]-tS)/(tE-tS)));
+  const off=Math.log(A.bp)-D[D.length-1][1],ex=q=>[q[0],+Math.exp(q[1]+off).toPrecision(7)];
+  const d2=D.map(ex),f2=d2.filter(q=>q[0]<=fine0).concat(Fn.map(ex));
+  return BS[id]={k:key,t0:T0,d:d2,f:f2};
+}
+function bsub(out,d,x0,x1,S,sd,R,T0){const pts=[];for(let h=S.o;h<S.c-1e-6;h+=S.s)pts.push(h);pts.push(S.c);
+  const n=pts.length,o=x0+R.n()*.25*sd,W=[0];for(let i=1;i<n;i++)W.push(W[i-1]+R.n());const s=sd*.75/Math.sqrt(n);
+  for(let i=0;i<n;i++){const t=d.getTime()+pts[i]*36e5;if(t>=T0)break;const f=n>1?i/(n-1):1;out.push([t,o+(x1-o)*f+s*(W[i]-f*W[n-1])])}}
+function gapB(id,t0,p0,t1,p1){const a=AM[id],R=prng(hs(id+'|gap|'+dayStart(t0))),out=[],n=Math.max(2,Math.round((t1-t0)/864e5)),sd=a.v/Math.sqrt(252)*.8,W=[0];
+  for(let i=1;i<=n;i++)W.push(W[i-1]+R.n());const x0=Math.log(p0),x1=Math.log(p1);
+  for(let i=1;i<n;i++){const f=i/n;out.push([t0+(t1-t0)*f,+Math.exp(x0+(x1-x0)*f+sd*(W[i]-f*W[n])).toPrecision(7)])}return out}
+function anchor(s){for(const a of AS){const A=s.a[a.id];if(!A||A.bt&&A.bp)continue;const HT=A.HT||[];
+  if(HT.length&&(!A.ts.length||HT[0]<A.ts[0])){A.bt=HT[0];A.bp=A.H[0]}else if(A.ts.length){A.bt=A.ts[0];A.bp=A.h[0]}else{A.bt=s.t;A.bp=A.p}}}
 function setHist(d){if(!d||!d.d)return;const o={};for(const id in d.d){const x=d.d[id];if(!AM[id]||!x||!Array.isArray(x.t)||!Array.isArray(x.c))continue;const t=[],c=[];for(let i=0;i<x.t.length;i++){const tt=+x.t[i]*1000,cc=+x.c[i];if(tt>0&&cc>0){t.push(tt);c.push(cc)}}if(t.length)o[id]={t,c}}HIST=o;if(view=='a'){draw();live()}}
 function rRng(){$('#rng').innerHTML=Object.keys(RMS).map(k=>`<button data-rng="${k}" aria-pressed="${k===rng}">${k}</button>`).join('');$('#aCl').textContent=' '+RLB[rng]}
 function knock(p){
@@ -433,7 +483,7 @@ function skip(){let k=0;while(!isOpen(st.t)&&k<3000){adv(900);k++}toast('Vorgesp
 const F={
   ap:d=>[nf(S_(d.a))],
   ac:d=>{const A=st.a[d.a],c=A.p/A.o-1;return[sP(c),c]},
-  ar:d=>{if(rng==='1T')return F.ac(d);const S=series(d.a),c=S.v[S.v.length-1]/S.v[0]-1;const lb=st.t-S.t[0]<RMS[rng]*.8?' seit '+fd(S.t[0]):' '+RLB[rng];const l=$('#aCl');if(l&&l.textContent!==lb)l.textContent=lb;return[sP(c),c]},
+  ar:d=>{if(rng==='1T')return F.ac(d);const S=series(d.a),c=S.v[S.v.length-1]/S.v[0]-1;const lb=!S.full&&st.t-S.t[0]<RMS[rng]*.8?' seit '+fd(S.t[0]):' '+RLB[rng];const l=$('#aCl');if(l&&l.textContent!==lb)l.textContent=lb;return[sP(c),c]},
   tot:()=>[eur(total())],
   perf:()=>{const g=total()-st.start;return[sE(g)+' ('+sP(g/st.start)+') seit Start',g]},
   cash:()=>[eur(st.cash)],
