@@ -118,6 +118,9 @@ h4{font-size:15px;margin:22px 0 8px}
 .back{display:block;border:0;background:none;padding:0;min-height:44px;font-weight:600;color:var(--mut)}
 .fig{position:relative;height:270px;margin:10px 0 0}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.rng{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.rng button{min-height:36px;border:0;border-radius:10px;background:none;font-size:14px;font-weight:700;color:var(--mut)}
+.rng button[aria-pressed=true]{background:var(--card);color:var(--ink)}
 .lg{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
 .lg i{display:inline-block;width:14px;border-top:2px dashed;vertical-align:4px;margin-right:5px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;margin-top:10px}
@@ -144,8 +147,9 @@ h4{font-size:15px;margin:22px 0 8px}
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><small id="aK"></small>
   <h3 id="aN"></h3></div><button class="star" id="favB" data-act="fav" aria-label="Zur Merkliste">★</button></div>
   <div class="big" data-f="ap" id="aP"></div>
-  <small data-f="ac" id="aC"></small><small> heute</small>
+  <small data-f="ar" id="aC"></small><small id="aCl"> heute</small>
   <div class="fig" id="fig"><canvas id="ch" role="img" aria-label="Kursverlauf mit KO-Schwellen"></canvas></div>
+  <div class="rng" id="rng" role="group" aria-label="Zeitraum"></div>
   <div class="lg"><span><i style="color:var(--dn)"></i>KO-Schwelle</span><span><i style="color:var(--warn)"></i>Stop-Loss</span><span><i style="color:var(--up)"></i>Ziel</span><span><i style="color:var(--mut)"></i>Einstieg</span></div>
   <div id="anews"></div>
   <h2>Knock-Out-Zertifikate</h2>
@@ -271,6 +275,7 @@ const sP=v=>(v>-.00005?'+':'−')+nf(Math.abs(v*100))+' %';
 const lx=l=>isFinite(l)?nf(l,l<10?2:1)+'x':'—';
 const ns=v=>v>=1000?nf(v,0):nf(v);
 const p2=n=>String(n).padStart(2,'0');
+const fd=t=>{const d=new Date(t);return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)};
 const ft=t=>{const d=new Date(t);return WD[d.getDay()]+' '+p2(d.getDate())+'.'+p2(d.getMonth()+1)+'. '+p2(d.getHours())+':'+p2(d.getMinutes())};
 const dur=ms=>{const m=Math.floor(ms/6e4);if(m<60)return m+' Min';const h=Math.floor(m/60);if(h<24)return h+' Std '+(m%60)+' Min';return Math.floor(h/24)+' Tg '+(h%24)+' Std'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -390,7 +395,25 @@ function sub(h){
   }
 }
 function adv(sec){while(sec>0){const c=Math.min(sec,900);step(c);sec-=c;rec()}}
-function rec(){if(st.t-(st.lastRec||0)<6e4)return;st.lastRec=st.t;for(const a of AS){const A=st.a[a.id];A.h.push(+A.p.toPrecision(8));A.ts.push(st.t);if(A.h.length>500){A.h.shift();A.ts.shift()}}}
+function rec(){if(st.t-(st.lastRec||0)<6e4)return;st.lastRec=st.t;for(const a of AS){const A=st.a[a.id];A.h.push(+A.p.toPrecision(8));A.ts.push(st.t);if(A.h.length>500){A.h.shift();A.ts.shift()}}
+  if(st.t-(st.lastH||0)>=36e5){st.lastH=st.t;for(const a of AS){const A=st.a[a.id];if(!A.H){A.H=[];A.HT=[]}A.H.push(+A.p.toPrecision(7));A.HT.push(st.t);if(A.H.length>800){A.H.shift();A.HT.shift()}}}}
+/* ---------- Zeiträume: echte Tageskurse (history.json) + eigener Stunden- und Minutenverlauf ---------- */
+let rng='1T',HIST={};
+const RMS={'1T':864e5,'1W':6048e5,'1M':2592e6,'1J':31536e6},RLB={'1T':'heute','1W':'in 1 Woche','1M':'in 1 Monat','1J':'in 1 Jahr'};
+function series(id){
+  const A=st.a[id],now=st.t,cut=now-RMS[rng],v=[],t=[];
+  const add=(tt,vv)=>{if(tt>=cut&&tt<=now&&(!t.length||tt>t[t.length-1])){t.push(tt);v.push(vv)}};
+  const HT=A.HT||[],H=A.H||[],m0=A.ts.length?A.ts[0]:now,own0=Math.min(HT.length?HT[0]:Infinity,m0);
+  if(rng!=='1T'&&isLive()&&HIST[id]){const R=HIST[id];for(let i=0;i<R.t.length;i++)if(R.t[i]<own0)add(R.t[i],R.c[i])}
+  for(let i=0;i<HT.length;i++)if(rng!=='1T'||HT[i]<m0)add(HT[i],H[i]);
+  const step=rng==='1T'?1:rng==='1W'?15:1e9;
+  for(let i=0;i<A.ts.length;i+=1)if(i%step===0||i===A.ts.length-1)add(A.ts[i],A.h[i]);
+  add(now,A.p);
+  if(v.length<2){return{v:A.h.concat([A.p]),t:A.ts.concat([now])}}
+  return{v,t};
+}
+function setHist(d){if(!d||!d.d)return;const o={};for(const id in d.d){const x=d.d[id];if(!AM[id]||!x||!Array.isArray(x.t)||!Array.isArray(x.c))continue;const t=[],c=[];for(let i=0;i<x.t.length;i++){const tt=+x.t[i]*1000,cc=+x.c[i];if(tt>0&&cc>0){t.push(tt);c.push(cc)}}if(t.length)o[id]={t,c}}HIST=o;if(view=='a'){draw();live()}}
+function rRng(){$('#rng').innerHTML=Object.keys(RMS).map(k=>`<button data-rng="${k}" aria-pressed="${k===rng}">${k}</button>`).join('');$('#aCl').textContent=' '+RLB[rng]}
 function knock(p){
   p.ko=st.t;
   for(const q of st.pos.filter(q=>q.pid==p.id))close(q,'Knock-Out');
@@ -410,6 +433,7 @@ function skip(){let k=0;while(!isOpen(st.t)&&k<3000){adv(900);k++}toast('Vorgesp
 const F={
   ap:d=>[nf(S_(d.a))],
   ac:d=>{const A=st.a[d.a],c=A.p/A.o-1;return[sP(c),c]},
+  ar:d=>{if(rng==='1T')return F.ac(d);const S=series(d.a),c=S.v[S.v.length-1]/S.v[0]-1;const lb=st.t-S.t[0]<RMS[rng]*.8?' seit '+fd(S.t[0]):' '+RLB[rng];const l=$('#aCl');if(l&&l.textContent!==lb)l.textContent=lb;return[sP(c),c]},
   tot:()=>[eur(total())],
   perf:()=>{const g=total()-st.start;return[sE(g)+' ('+sP(g/st.start)+') seit Start',g]},
   cash:()=>[eur(st.cash)],
@@ -468,7 +492,7 @@ function rList(){
 function spark(){for(const el of document.querySelectorAll('#mlist .sp')){const a=AM[el.id.slice(3)];if(!a)continue;const A=st.a[a.id],h=A.h.slice(-140);let mn=Math.min(...h),mx=Math.max(...h),rg=mx-mn||1;
   el.innerHTML=`<polyline points="${h.map((v,i)=>(i/(h.length-1)*100).toFixed(1)+','+(31-(v-mn)/rg*30).toFixed(1)).join(' ')}" style="fill:none;stroke:var(${A.p>=A.o?'--up':'--dn'});stroke-width:1.6" vector-effect="non-scaling-stroke"/>`}}
 function rA(){
-  const a=AM[cur];$('#aN').textContent=a.n;$('#aK').textContent=a.k+' · simulierter Kurs';$('#favB').setAttribute('aria-pressed',st.fav.includes(cur));
+  rRng();const a=AM[cur];$('#aN').textContent=a.n;$('#aK').textContent=a.k+' · simulierter Kurs';$('#favB').setAttribute('aria-pressed',st.fav.includes(cur));
   $('#aP').dataset.a=cur;$('#aC').dataset.a=cur;
   document.querySelectorAll('[data-dir]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.dir===dir));
   $('#lfc').innerHTML=LF.map((x,i)=>`<button class="chip" data-lf="${i}" aria-pressed="${i===lf}">${x[2]}</button>`).join('');
@@ -526,7 +550,7 @@ function draw(){
   const dpr=window.devicePixelRatio||1,cw=Math.round(W*dpr),chh=Math.round(H*dpr);
   if(c.width!==cw||c.height!==chh){c.width=cw;c.height=chh}
   const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  const A=st.a[cur],h=A.h.concat([A.p]),n=h.length;let mn=Infinity,mx=-Infinity;for(const v of h){if(v<mn)mn=v;if(v>mx)mx=v}
+  const A=st.a[cur],S=series(cur),h=S.v,n=h.length;let mn=Infinity,mx=-Infinity;for(const v of h){if(v<mn)mn=v;if(v>mx)mx=v}
   const pd=(mx-mn)*.15||mx*.002;mn-=pd;mx+=pd;
   const L=0,R=W<420?78:92,T=8,B=24,pw=W-L-R,ph=H-T-B,X=i=>L+i/(n-1)*pw,Y=v=>T+(mx-v)/(mx-mn)*ph;
   g.font='12px Inter,system-ui,sans-serif';g.textBaseline='middle';
@@ -553,7 +577,7 @@ function draw(){
     g.beginPath();g.roundRect?g.roundRect(x,y,w,18,6):g.rect(x,y,w,18);
     g.fillStyle=t.f?t.col:CO.bg;g.fill();if(!t.f){g.strokeStyle=t.col;g.lineWidth=1;g.stroke()}
     g.fillStyle=t.f?CO.bg:t.col;g.fillText(t.txt,x+6,t.y)}
-  g.fillStyle=CO.mut;g.textAlign='left';g.fillText(ft(A.ts[0]),L,H-9);g.textAlign='right';g.fillText(ft(st.t),L+pw,H-9);
+  const fx=rng==='1T'?ft:fd;g.fillStyle=CO.mut;g.textAlign='left';g.fillText(fx(S.t[0]),L,H-9);g.textAlign='right';g.fillText(fx(st.t),L+pw,H-9);
 }
 new ResizeObserver(()=>draw()).observe($('#fig'));
 /* Positions-Chart: Basiswert mit Ziel-, Stop- und KO-Zone, Ergebnis an jeder Marke */
@@ -711,6 +735,7 @@ function act(a,t){
 }
 document.addEventListener('click',e=>{
   if(e.target.id==='sh')return closeSh();
+  const rb=e.target.closest('[data-rng]');if(rb){rng=rb.dataset.rng;rRng();draw();live();return}
   const sl=e.target.closest('[data-slot]');if(sl){switchSlot(sl.dataset.slot);return}
   const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;qq='';$('#q').value='';rList();return}
   const t=e.target.closest('[data-asset],[data-buy],[data-pos],[data-nav],[data-spd],[data-dir],[data-lf],[data-act],[data-amt],[data-sl],[data-tp]');if(!t)return;const d=t.dataset;
@@ -758,7 +783,7 @@ function setNews(d){const n=cleanNews(d);if(!n)return;const first=!NEWS;NEWS=n;
   clkKey='';if(view=='m')rNews();if(view=='a')rA();if(first&&!isLive()&&view=='m')rM()}
 let lastKey='',remoteCache=null;
 const sKey=()=>{const m=ACC.main,x=ACC.sim;return (m&&!m.fresh?m.saved:0)+'|'+(x?x.saved:0)};
-function packed(x){const c=JSON.parse(JSON.stringify(x));for(const id in c.a){const A=c.a[id];A.h=[];A.ts=[]}c.cl=c.cl.slice(0,150);return JSON.stringify(c)}
+function packed(x){const c=JSON.parse(JSON.stringify(x));for(const id in c.a){const A=c.a[id];A.h=[];A.ts=[];delete A.H;delete A.HT}c.cl=c.cl.slice(0,150);return JSON.stringify(c)}
 async function push(){
   const m=ACC.main,x=ACC.sim,k=sKey();
   if(!REM||pushing||k===lastKey||((!m||m.fresh||!m.saved)&&!(x&&x.saved)))return;pushing=1;
@@ -773,7 +798,7 @@ async function pull(){
     for(const [slot,sk,jk] of [['main','saved','json'],['sim','savedSim','jsonSim']]){
       const r=+d[sk]||0,loc=ACC[slot];if(!r||!d[jk])continue;
       if(!loc||r>(loc.saved||0)+1500||(loc.fresh&&r>0)){const n=JSON.parse(String(d[jk]));
-        if(n&&n.v===1&&n.a&&n.a.dax){const f=fixup(n);f.saved=r;ACC[slot]=f;saveK(slot,f);if(slot===SLOT)ch=1}}}
+        if(n&&n.v===1&&n.a&&n.a.dax){const f=fixup(n);f.saved=r;const old=ACC[slot];if(old)for(const id in f.a)if(old.a[id]&&old.a[id].H){f.a[id].H=old.a[id].H;f.a[id].HT=old.a[id].HT}ACC[slot]=f;saveK(slot,f);if(slot===SLOT)ch=1}}}
     lastKey=sKey();
     if(ch){closeSh();st=ACC[SLOT];cur=st.sel||'dax';plSig='';clkKey='';dDirty=jDirty=1;rSpd();rAcc();go(view);toast('Spielstand vom anderen Gerät übernommen')}
   }catch(e){}
@@ -781,7 +806,9 @@ async function pull(){
 /* ---------- Web-Version (GitHub Pages): News aus news.json, Login und Sync über Firebase ---------- */
 async function webInit(){
   const loadNews=async()=>{try{const r=await fetch('news.json?t='+Date.now(),{cache:'no-store'});if(r.ok)setNews(await r.json())}catch(e){}};
-  loadNews();setInterval(loadNews,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadNews()});
+  loadNews();setInterval(loadNews,6e5);
+  const loadHist=async()=>{try{const r=await fetch('history.json?h='+Math.floor(Date.now()/36e5));if(r.ok)setHist(await r.json())}catch(e){}};
+  loadHist();setInterval(loadHist,36e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadNews()});
   try{
     const GS='https://www.gstatic.com/firebasejs/10.12.2/';
     const [cfg,A,Au,F]=await Promise.all([import('../firebase-config.js'),import(GS+'firebase-app.js'),import(GS+'firebase-auth.js'),import(GS+'firebase-firestore.js')]);
