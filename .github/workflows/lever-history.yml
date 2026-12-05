@@ -1,15 +1,9 @@
 name: Lever Republic Kursverlauf
 
-# Lädt einmal morgens und einmal nach US-Börsenschluss die echten Tageskurse des letzten Jahres
-# für alle Basiswerte von Lever Republic und legt sie als hebel-trainer/history.json ab.
+# Lädt die echten Tageskurse des letzten Jahres nach hebel-trainer/history.json.
+# Pausiert: Yahoo (HTTP 429) und Stooq (Timeout) sperren GitHub-Server. Nur manuell startbar.
 on:
-  schedule:
-    - cron: "15 5 * * *"
-    - cron: "40 21 * * 1-5"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["hebel-trainer/tools/**", ".github/workflows/lever-history.yml"]
 
 permissions:
   contents: write
