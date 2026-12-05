@@ -1,0 +1,37 @@
+name: Lever Republic Kursverlauf
+
+# Lädt einmal morgens und einmal nach US-Börsenschluss die echten Tageskurse des letzten Jahres
+# für alle Basiswerte von Lever Republic und legt sie als hebel-trainer/history.json ab.
+on:
+  schedule:
+    - cron: "15 5 * * *"
+    - cron: "40 21 * * 1-5"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["hebel-trainer/tools/**", ".github/workflows/lever-history.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lever-history
+  cancel-in-progress: false
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kurse laden
+        run: python3 hebel-trainer/tools/fetch_history.py hebel-trainer/history.json
+      - name: Speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add hebel-trainer/history.json
+          if git diff --cached --quiet; then echo "Keine Änderung"; exit 0; fi
+          git commit -m "Lever Republic: Kursverlauf aktualisiert"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done
+          exit 1
