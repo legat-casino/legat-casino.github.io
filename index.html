@@ -10055,7 +10055,7 @@ function chartHTML(hist){
 const BST = {
   games: ['slots', 'roulette', 'horses', 'mines', 'hilo', 'crash', 'bj', 'lite', 'loot'],
   r: { c: { n: 'Gewöhnlich', b: .25, v: 10000 }, s: { n: 'Selten', b: .30, v: 25000 }, e: { n: 'Episch', b: .40, v: 60000 }, l: { n: 'Legendär', b: .50, v: 200000 }, x: { n: 'Legat', b: .75, v: 500000 } },
-  spr: { 1: { pct: .10, b: .30, m: 12 }, 2: { pct: .20, b: .40, m: 10 }, 3: { pct: .35, b: .50, m: 8 } },
+  spr: { 1: { pct: .10, b: .30, m: 12, max: 50000 }, 2: { pct: .20, b: .40, m: 10, max: 100000 }, 3: { pct: .35, b: .50, m: 8, max: 200000 } },
   sprMin: 5000, sprMax: 100000, help: 25000, max: 10, ttl: 7 * 864e5,
 };
 const PASS_BOOST = { 5: 's', 10: 'e', 15: 's', 20: 'e', 25: 'l', 30: 'l' };
@@ -10067,7 +10067,7 @@ function bstNow(p = P){
   return { inv: (b.inv || []).filter(x => x && now - x.t < BST.ttl).sort((x, y) => x.t - y.t), act: Object.fromEntries(Object.entries(b.act || {}).filter(([, a]) => a && a.left > 0)),
     spr: b.spr && b.spr.end > now && b.spr.left > 0 ? b.spr : null, sd: b.sd || null, help: b.help || null };
 }
-const sprPrice = lv => Math.min(BST.sprMax, Math.max(BST.sprMin, Math.round((P?.balance || 0) * BST.spr[lv].pct)));
+const sprPrice = lv => Math.min(BST.spr[lv].max, Math.max(BST.sprMin, Math.round((P?.balance || 0) * BST.spr[lv].pct)));
 const bLeftT = ms => { const m = Math.max(0, Math.ceil(ms / 60e3)); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h` : `${m} min`; };
 const bDaysT = it => { const d = Math.ceil((it.t + BST.ttl - Date.now()) / 864e5); return d <= 1 ? 'verfällt heute' : `noch ${d} Tage`; };
 /** the booster that counts in a game right now: the higher bonus of game booster and Spritze */
@@ -10119,7 +10119,7 @@ function spritzePanelH(){
       <span class="small muted">für ${fmt(pr * S.m)} ℒ Einsatz, 2 Stunden</span>
       <button class="btn${conf ? ' gold' : ''} sm" data-act="spritze" data-lv="${lv}"${done || b.spr ? ' disabled' : ''}>${b.spr ? 'Läuft' : done ? 'Morgen wieder' : conf ? `Für ${fmt(pr)} ℒ kaufen?` : `${fmt(pr)} ℒ`}</button></div>`; };
   return `<div class="panel stack zspr"><h3 style="margin:0">💉 Max Spezial Spritze</h3>
-    <p class="muted small" style="margin:0">Gilt 2 Stunden für alle Spiele. Kostet einen Teil deines Kontostands (${Math.round(BST.spr[1].pct * 100)}, ${Math.round(BST.spr[2].pct * 100)} oder ${Math.round(BST.spr[3].pct * 100)} %, höchstens ${fmt(BST.sprMax)} ℒ), also für alle gleich teuer. Im Schnitt bringt sie mehr zurück, als sie kostet. Einmal am Tag.</p>
+    <p class="muted small" style="margin:0">Gilt 2 Stunden für alle Spiele. Kostet einen Teil deines Kontostands (${Math.round(BST.spr[1].pct * 100)}, ${Math.round(BST.spr[2].pct * 100)} oder ${Math.round(BST.spr[3].pct * 100)} %, höchstens ${fmt(BST.spr[1].max)}, ${fmt(BST.spr[2].max)} oder ${fmt(BST.spr[3].max)} ℒ), also für alle gleich teuer. Im Schnitt bringt sie mehr zurück, als sie kostet. Einmal am Tag.</p>
     <div class="sprgrid">${[1, 2, 3].map(card).join('')}</div></div>`;
 }
 /** the little bar above a game: booster running, or one waiting in the inventory */
