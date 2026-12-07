@@ -201,7 +201,8 @@ details p{margin:0 0 14px;font-size:15px}
   <h2>Geräte</h2>
   <p class="hint" id="syncS" style="font-size:15px"></p>
   <button class="btn g" id="acctB" data-act="acct" hidden style="margin-top:10px"></button>
-  <div id="bakW" hidden><p class="hint" id="bakS" style="font-size:15px;margin-top:14px"></p><button class="btn g" data-act="bak" style="margin-top:10px">Sicherung wiederherstellen</button></div>
+  <div id="bakW" hidden><h2>Gesicherte Spielstände</h2><div id="bakL"></div></div>
+  <details style="margin-top:18px"><summary class="hint" style="font-size:14px">Sync-Protokoll</summary><pre id="logP" style="font-size:11px;white-space:pre-wrap;color:var(--mut);margin:8px 0 0"></pre></details>
 
   <h2>Neu starten</h2>
   <label class="fl">Startkapital beim Zurücksetzen<select data-set="ns"><option value="500">500 €</option><option value="1000">1.000 €</option><option value="2500">2.500 €</option><option value="5000">5.000 €</option><option value="10000">10.000 €</option></select></label>
@@ -323,7 +324,15 @@ function fixup(s){if(!s.fav)s.fav=FAV0.slice();
 if(!s.src)s.src='sim';if(!s.nsrc)s.nsrc='news';if(!s.evDone)s.evDone=[];if(!s.boost)s.boost={};if(!s.lastRec)s.lastRec=s.t;if(!s.t0)s.t0=s.t;if(s.saved===undefined)s.saved=0;if(!s.id)s.id='a'+s.t0;if(s.mt===undefined)s.mt=0;anchor(s);return s}
 const KEYS={main:KEY,sim:'hebeltrainer-sim-v1'},SKEY='hebeltrainer-slot';
 function loadK(k){try{const s=JSON.parse(localStorage.getItem(k));if(s&&s.v===1&&s.a&&s.a.dax){for(const id in s.a){const A=s.a[id];if(A.ts&&A.ts.z)A.ts=UZ(A.ts.z);if(A.HT&&A.HT.z)A.HT=UZ(A.HT.z)}return fixup(s)}}catch(e){}return null}
-const ACC={main:loadK(KEYS.main)||fresh(1000),sim:loadK(KEYS.sim)};
+const VER='2026-12-07c',LOGK='hebeltrainer-log',LBK='hebeltrainer-bak';
+function slog(m){try{const l=JSON.parse(localStorage.getItem(LOGK)||'[]');l.unshift(ft(Date.now())+' '+m);localStorage.setItem(LOGK,JSON.stringify(l.slice(0,40)))}catch(e){}}
+const sid=x=>x&&x.id?String(x.id).slice(-5):'-';
+const brief=x=>sid(x)+'/'+(x?x.pos.length+'p'+x.cl.length+'t':'');
+function lbak(slot,x,why){if(!x||(!x.pos.length&&!x.cl.length))return;try{let l=JSON.parse(localStorage.getItem(LBK)||'[]');l=l.filter(e=>!(e.slot===slot&&e.id===x.id&&e.mt>=(x.mt||0)));
+  if(l.some(e=>e.slot===slot&&e.id===x.id&&e.mt>(x.mt||0)))return;l.unshift({slot,id:x.id,mt:x.mt||0,saved:x.saved||Date.now(),json:packed(x)});localStorage.setItem(LBK,JSON.stringify(l.slice(0,6)));slog('Sicherung lokal '+brief(x)+' ('+why+')')}catch(e){}}
+const ACC={main:loadK(KEYS.main),sim:loadK(KEYS.sim)};
+if(!ACC.main){ACC.main=fresh(1000);slog('Start ohne gespeicherten Stand, neues Konto '+sid(ACC.main))}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let SLOT='main';try{if(localStorage.getItem(SKEY)==='sim'&&ACC.sim)SLOT='sim'}catch(e){}
 function load(){return ACC[SLOT]}
 function newSim(b){return fresh(b.ns||1000,{nsrc:'sim',speed:600,fee:b.fee,hours:b.hours,fin:b.fin,mode:b.mode,ns:b.ns||1000,fav:b.fav})}
@@ -591,8 +600,9 @@ function rS(){
   const ab=$('#acctB');ab.hidden=!WEB||FBERR||!FB;ab.textContent=UID?'Abmelden':'Mit Google anmelden';
   $('#syncS').textContent=WEB?(FBERR?'Anmeldung gerade nicht verfügbar. Gespeichert wird nur auf diesem Gerät.':!UID?'Melde dich mit Google an, damit iPhone und iPad denselben Spielstand nutzen.':(syncErr==='rules'?'Angemeldet, aber Firebase lehnt das Speichern ab (Regel für „hebel“ fehlt).':syncErr?'Angemeldet, Speichern gerade fehlgeschlagen.':'Angemeldet als '+(FBU&&FBU.email||'Google-Konto')+' · Sync aktiv'+(lastSync?' · zuletzt '+ft(lastSync):'')))
    :!DB?'Nur auf diesem Gerät gespeichert.':!UID?'Nicht angemeldet, kein Sync.':'Sync über dein Claude-Konto aktiv'+(lastSync?' · zuletzt '+ft(lastSync):'');
-  {const d=remoteCache||{},[sk,jk,ik,bk,bsk]=SL[SLOT],i=d[bk]&&UID?remInfo(d[bk],d[bsk]):null,w=$('#bakW');w.hidden=!i;
-   if(i)$('#bakS').textContent='Gesicherter älterer Stand'+(i.mt?' (zuletzt gehandelt '+ft(i.mt)+')':'')+': Barbestand '+eur(i.cash)+', '+i.pos+' offen, '+i.tr+' Trades. Beim Wiederherstellen wird der jetzige Stand zur neuen Sicherung.'}
+  {const L=baks(),w=$('#bakW');w.hidden=!L.length;
+   $('#bakL').innerHTML=L.map(e=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><small>${e.src==='online'?'Online':'Auf diesem Gerät'}${e.i.mt?' · zuletzt gehandelt '+ft(e.i.mt):''}</small><br>Barbestand ${eur(e.i.cash)} · ${e.i.pos} offen · ${e.i.tr} Trades · Ergebnis ${sE(e.i.pl)}<br><button class="btn g" data-act="bak" data-id="${esc(e.id)}" style="margin-top:8px">Wiederherstellen</button></div>`).join('');
+   try{$('#logP').textContent='Version '+VER+'\n'+JSON.parse(localStorage.getItem(LOGK)||'[]').join('\n')}catch(e){}}
   document.querySelectorAll('[data-set]').forEach(el=>{const v=st[el.dataset.set];if(el.type=='checkbox')el.checked=!!v;else el.value=String(v)});
 }
 
@@ -783,12 +793,12 @@ function act(a,t){
   else if(a=='intro'){st.intro=0;$('#intro').hidden=true;save()}
   else if(a=='confR'){resolveConf(true)}
   else if(a=='confL'){resolveConf(false)}
-  else if(a=='bak'){if(t.dataset.arm){delete t.dataset.arm;restoreBak();return}t.dataset.arm=1;t.textContent='Sicher? Der jetzige Stand wird zur Sicherung';setTimeout(()=>{delete t.dataset.arm;t.textContent='Sicherung wiederherstellen'},4000)}
+  else if(a=='bak'){if(t.dataset.arm){delete t.dataset.arm;restoreBak(t.dataset.id);return}t.dataset.arm=1;t.textContent='Sicher? Der jetzige Stand wird gesichert';setTimeout(()=>{delete t.dataset.arm;t.textContent='Wiederherstellen'},4000)}
   else if(a=='gonews'){
-    if(t.dataset.arm){const k=Object.assign({},st,{nsrc:'news'});st=fresh(st.ns||1000,k);st.fresh=0;st.mt=Date.now();cur='dax';dir=1;lf=0;plSig='';dDirty=jDirty=1;clkKey='';save();rSpd();go('m');toast('Echtzeit-Konto mit '+eur(st.start)+' gestartet');return}
+    if(t.dataset.arm){lbak(SLOT,st,'Neustart');const k=Object.assign({},st,{nsrc:'news'});st=fresh(st.ns||1000,k);st.fresh=0;st.mt=Date.now();cur='dax';dir=1;lf=0;plSig='';dDirty=jDirty=1;clkKey='';save();rSpd();go('m');toast('Echtzeit-Konto mit '+eur(st.start)+' gestartet');return}
     t.dataset.arm=1;t.textContent='Sicher? Das Übungskonto wird ersetzt';setTimeout(()=>{delete t.dataset.arm;t.textContent='Echtzeit-Konto starten'},4000)}
   else if(a=='reset'){
-    if(t.dataset.arm){st=SLOT==='sim'?newSim(st):fresh(st.ns||1000,Object.assign({},st,{nsrc:'news'}));st.fresh=0;st.mt=Date.now();cur='dax';dir=1;lf=0;plSig='';dDirty=jDirty=1;clkKey='';save();rSpd();go('m');toast('Neues Konto mit '+eur(st.start));return}
+    if(t.dataset.arm){lbak(SLOT,st,'zurückgesetzt');st=SLOT==='sim'?newSim(st):fresh(st.ns||1000,Object.assign({},st,{nsrc:'news'}));st.fresh=0;st.mt=Date.now();cur='dax';dir=1;lf=0;plSig='';dDirty=jDirty=1;clkKey='';save();rSpd();go('m');toast('Neues Konto mit '+eur(st.start));return}
     t.dataset.arm=1;t.textContent='Wirklich? Alle Trades werden gelöscht';setTimeout(()=>{delete t.dataset.arm;t.textContent='Konto zurücksetzen'},4000)}
 }
 document.addEventListener('click',e=>{
@@ -848,17 +858,23 @@ let CONF=null;
 function remId(d,slot){const[sk,jk,ik]=SL[slot];if(d[ik])return d[ik];if(!d[jk])return null;try{const n=JSON.parse(String(d[jk]));return n.id||('a'+n.t0)}catch(e){return null}}
 function remInfo(json,saved){try{const n=JSON.parse(String(json));if(!n||!n.a)return null;const pl=(n.cl||[]).reduce((a,c)=>a+(+c.pnl||0),0);
   return{cash:+n.cash||0,start:+n.start||0,pos:(n.pos||[]).length,tr:(n.cl||[]).length,pl,saved:+saved||0,mt:+n.mt||0,src:n.src}}catch(e){return null}}
+function rhist(d,slot,json,saved){const i=remInfo(json,saved);if(!i||!(i.tr||i.pos))return;let id;try{const n=JSON.parse(String(json));id=n.id||('a'+n.t0)}catch(e){return}
+  let h=Array.isArray(d.hist)?d.hist.slice():[];if(h.some(e=>e.slot===slot&&e.id===id&&e.mt>i.mt))return;h=h.filter(e=>!(e.slot===slot&&e.id===id));
+  h.unshift({slot,id,mt:i.mt,saved:+saved||0,json:String(json)});d.hist=h.slice(0,5);slog('Sicherung online '+id.slice(-5)+'/'+i.pos+'p'+i.tr+'t')}
 async function push(){
   const m=ACC.main,x=ACC.sim,k=sKey();
   if(!REM||pushing||CONF||k===lastKey||((!m||m.fresh||!m.saved)&&!(x&&x.saved)))return;pushing=1;
-  const d=Object.assign({},remoteCache||{});
+  const d=Object.assign({},remoteCache||{});let did=0;
   for(const[slot,acc] of [['main',m&&!m.fresh&&m.saved?m:null],['sim',x&&x.saved?x:null]]){if(!acc)continue;const[sk,jk,ik,bk,bsk]=SL[slot];
     if(d[ik]===acc.id&&(+d['mt_'+slot]||0)>(acc.mt||0))continue;
-    const old=remId(d,slot);if(d[jk]&&old&&old!==acc.id){const oi=remInfo(d[jk],d[sk]);if(oi&&(oi.tr||oi.pos)){d[bk]=d[jk];d[bsk]=d[sk]}}
-    d[sk]=acc.saved;d[jk]=packed(acc);d[ik]=acc.id;d['mt_'+slot]=acc.mt||0}
-  try{await REM.set(d);remoteCache=d;lastKey=k;lastSync=Date.now();if(syncErr){syncErr='';}if(view=='s')rS()}catch(e){syncErr=e&&e.code==='permission-denied'?'rules':'net';if(view=='s')rS()}finally{pushing=0}
+    const old=remId(d,slot);if(d[jk]&&old&&old!==acc.id)rhist(d,slot,d[jk],d[sk]);
+    if(d[bk]){rhist(d,slot,d[bk],d[bsk]);delete d[bk];delete d[bsk]}
+    d[sk]=acc.saved;d[jk]=packed(acc);d[ik]=acc.id;d['mt_'+slot]=acc.mt||0;did=1}
+  if(!did){pushing=0;lastKey=k;return}
+  const to=setTimeout(()=>{pushing=0},15000);
+  try{await REM.set(d);remoteCache=d;lastKey=k;lastSync=Date.now();if(syncErr){syncErr='';slog('Speichern wieder ok')}if(view=='s')rS()}catch(e){const was=syncErr;syncErr=e&&e.code==='permission-denied'?'rules':'net';if(was!==syncErr)slog('Speichern fehlgeschlagen: '+(e&&e.code||e));if(view=='s')rS()}finally{clearTimeout(to);pushing=0}
 }
-function adopt(slot,f){const old=ACC[slot];if(old)for(const id in f.a)if(old.a[id]&&old.a[id].H){f.a[id].H=old.a[id].H;f.a[id].HT=old.a[id].HT}ACC[slot]=f;saveK(slot,f)}
+function adopt(slot,f){const old=ACC[slot];if(old&&(old.id!==f.id||(old.mt||0)>(f.mt||0)))lbak(slot,old,'ersetzt');if(old)for(const id in f.a)if(old.a[id]&&old.a[id].H){f.a[id].H=old.a[id].H;f.a[id].HT=old.a[id].HT}ACC[slot]=f;saveK(slot,f)}
 function reloadSt(msg){closeSh();st=ACC[SLOT];cur=st.sel||'dax';plSig='';clkKey='';dDirty=jDirty=1;rSpd();rAcc();go(view);if(msg)toast(msg)}
 async function pull(login){
   if(!REM||CONF)return;
@@ -868,9 +884,10 @@ async function pull(login){
       let n;try{n=JSON.parse(String(d[jk]))}catch(e){continue}if(!(n&&n.v===1&&n.a&&n.a.dax))continue;
       const f=fixup(n);f.saved=r;let take;
       if(!loc||loc.fresh||(empty(loc)&&!empty(f)))take=true;
-      else if(f.id!==loc.id){if(empty(f))take=false;else{conf.push(slot);continue}}
+      else if(f.id!==loc.id){if(empty(f))take=false;else{conf.push(slot);slog('Konflikt '+slot+': lokal '+brief(loc)+', online '+brief(f));continue}}
       else take=f.mt>loc.mt||(login&&f.mt===loc.mt&&r>(loc.saved||0)+1500);
-      if(take){adopt(slot,f);ad=1;if(slot===SLOT)ch=1}}
+      if(take){slog((login?'Anmeldung':'Abgleich')+': '+slot+' online '+brief(f)+' übernommen, lokal war '+brief(loc));adopt(slot,f);ad=1;if(slot===SLOT)ch=1}
+      else if(login)slog('Anmeldung: '+slot+' lokal '+brief(loc)+' behalten, online '+brief(f))}
     if(ad)lastKey=sKey();
     if(ch)reloadSt('Spielstand vom anderen Gerät übernommen');
     if(conf.length){CONF=conf;showConf()}
@@ -884,15 +901,19 @@ function showConf(){if(!CONF||!CONF.length)return;const slot=CONF[0],d=remoteCac
   ${infoLine(ri,'Online gespeichert')}${infoLine(li,'Auf diesem Gerät')}
   <button class="btn" style="margin-top:16px" data-act="confR">Online-Stand nehmen</button>
   <button class="btn g" style="margin-top:10px" data-act="confL">Diesen Stand behalten</button>`;openSh()}
-function resolveConf(useRemote){const slot=CONF.shift();const d=remoteCache||{},[sk,jk,ik,bk,bsk]=SL[slot];
-  if(useRemote){const loc=ACC[slot];const f=fixup(JSON.parse(String(d[jk])));f.saved=Date.now();f.mt=Math.max(f.mt||0,1);
-    if(loc&&!empty(loc)){d[bk]=packed(loc);d[bsk]=loc.saved||Date.now()}adopt(slot,f);remoteCache=d}
+function resolveConf(useRemote){const slot=CONF.shift();const d=remoteCache||{},[sk,jk]=SL[slot];
+  if(useRemote){if(ACC[slot])rhist(d,slot,packed(ACC[slot]),ACC[slot].saved);remoteCache=d;const f=fixup(JSON.parse(String(d[jk])));f.saved=Date.now();f.mt=Math.max(f.mt||0,1);adopt(slot,f)}
   else{const loc=ACC[slot];loc.mt=Date.now();loc.saved=Date.now();saveK(slot,loc)}
+  slog('Konflikt '+slot+' gelöst: '+(useRemote?'online':'lokal')+' behalten');
   if(!CONF.length){CONF=null;lastKey='';reloadSt(useRemote?'Online-Stand übernommen':'Stand von diesem Gerät behalten');push()}else showConf()}
-function restoreBak(){const d=remoteCache||{},[sk,jk,ik,bk,bsk]=SL[SLOT];if(!d[bk])return;
-  const f=fixup(JSON.parse(String(d[bk])));f.saved=Date.now();f.mt=Date.now();f.fresh=0;const cur0=ACC[SLOT];
-  if(cur0&&!empty(cur0)){d[bk]=packed(cur0);d[bsk]=cur0.saved||Date.now()}else{delete d[bk];delete d[bsk]}
-  d[jk]=packed(f);d[sk]=f.saved;d[ik]=f.id;d['mt_'+SLOT]=f.mt;remoteCache=d;adopt(SLOT,f);lastKey='';reloadSt('Sicherung wiederhergestellt');push()}
+function baks(){const out=[],seen={};const add=(e,src)=>{if(e.slot!==SLOT)return;const i=remInfo(e.json,e.saved);if(!i||!(i.tr||i.pos))return;
+    if(ACC[SLOT]&&e.id===ACC[SLOT].id&&(e.mt||0)<=(ACC[SLOT].mt||0))return;const k=e.id;if(seen[k]&&seen[k].mt>=(e.mt||0))return;seen[k]={mt:e.mt||0};
+    const j=out.findIndex(o=>o.id===k);const o={id:k,mt:e.mt||0,saved:e.saved,json:e.json,i,src};if(j>=0)out[j]=o;else out.push(o)};
+  const d=remoteCache||{};if(UID){(d.hist||[]).forEach(e=>add(e,'online'));const[sk,jk,ik,bk,bsk]=SL[SLOT];if(d[bk])add({slot:SLOT,id:(()=>{try{const n=JSON.parse(d[bk]);return n.id||'a'+n.t0}catch(e){return 'x'}})(),mt:remInfo(d[bk],d[bsk]).mt,saved:d[bsk],json:d[bk]},'online')}
+  try{JSON.parse(localStorage.getItem(LBK)||'[]').forEach(e=>add(e,'Gerät'))}catch(e){}
+  return out.sort((a,b)=>(b.mt||b.saved)-(a.mt||a.saved)).slice(0,5)}
+function restoreBak(id){const e=baks().find(o=>o.id===id);if(!e)return;const f=fixup(JSON.parse(String(e.json)));f.saved=Date.now();f.mt=Date.now();f.fresh=0;
+  slog('Sicherung '+sid(f)+' wiederhergestellt');adopt(SLOT,f);lastKey='';reloadSt('Sicherung wiederhergestellt');push()}
 /* ---------- Web-Version (GitHub Pages): News aus news.json, Login und Sync über Firebase ---------- */
 async function webInit(){
   const loadNews=async()=>{try{const r=await fetch('news.json?t='+Date.now(),{cache:'no-store'});if(r.ok)setNews(await r.json())}catch(e){}};
@@ -910,12 +931,16 @@ async function webInit(){
           toast('Anmeldung fehlgeschlagen: '+(e.code||e.message),'tdn')}},
       logout:()=>Au.signOut(auth)};
     Au.getRedirectResult(auth).catch(()=>{});
-    Au.onAuthStateChanged(auth,u=>{FBU=u;UID=u?u.uid:null;lastSync=0;syncErr='';lastKey='';remoteCache=null;
+    Au.onAuthStateChanged(auth,u=>{if((u?u.uid:null)!==UID)slog(u?'Angemeldet '+(u.email||u.uid.slice(0,6)):'Abgemeldet');FBU=u;UID=u?u.uid:null;lastSync=0;syncErr='';lastKey='';remoteCache=null;
       REM=u?{get:async()=>{const s=await F.getDoc(F.doc(fs,'hebel',u.uid));return s.exists()?s.data():null},set:d=>F.setDoc(F.doc(fs,'hebel',u.uid),d)}:null;
       if(u)pull(true).then(push);if(view=='s')rS()});
   }catch(e){FBERR=1;if(view=='s')rS()}
 }
-if(WEB)webInit();
+if(WEB){webInit();
+  const vchk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
+    if(v&&v!==VER&&/^[0-9a-z-]{6,30}$/.test(v)){const k='hebeltrainer-rl',last=+sessionStorage.getItem(k)||0;if(Date.now()-last<6e5)return;sessionStorage.setItem(k,Date.now());
+      slog('Neue Version '+v+', lade neu');save();location.replace(location.pathname+'?v='+v)}}catch(e){}};
+  setTimeout(vchk,3000);setInterval(vchk,3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vchk()})}
 (async()=>{try{
   const c=window.claude;if(!c||!c.use)return;
   DB=await c.use('db');if(!DB)return;
@@ -925,7 +950,7 @@ if(WEB)webInit();
   if(UID)await pull(true);
   if(view=='s')rS();
 }catch(e){}})();
-setInterval(()=>{advance();tick++;ui();if(tick%32==0)save();if(tick%80==0&&REM&&!pushing)pull(false).then(push);if(view=='m'&&tick%240==0)rNews()},250);
+setInterval(()=>{advance();tick++;ui();if(CONF&&$('#sh').hidden&&tick%8==0)showConf();if(tick%32==0)save();if(tick%80==0&&REM&&!pushing)pull(false).then(push);if(view=='m'&&tick%240==0)rNews()},250);
 }
 </script>
 </body>
