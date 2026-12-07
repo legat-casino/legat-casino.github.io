@@ -201,6 +201,7 @@ details p{margin:0 0 14px;font-size:15px}
   <h2>Geräte</h2>
   <p class="hint" id="syncS" style="font-size:15px"></p>
   <button class="btn g" id="acctB" data-act="acct" hidden style="margin-top:10px"></button>
+  <div id="bakW" hidden><p class="hint" id="bakS" style="font-size:15px;margin-top:14px"></p><button class="btn g" data-act="bak" style="margin-top:10px">Sicherung wiederherstellen</button></div>
 
   <h2>Neu starten</h2>
   <label class="fl">Startkapital beim Zurücksetzen<select data-set="ns"><option value="500">500 €</option><option value="1000">1.000 €</option><option value="2500">2.500 €</option><option value="5000">5.000 €</option><option value="10000">10.000 €</option></select></label>
@@ -313,11 +314,13 @@ function fresh(start,keep){
   if(keep)for(const k of ['fee','speed','hours','fin','mode','ns'])if(keep[k]!==undefined)s[k]=keep[k];
   for(const a of AS){const na=live&&NEWS.assets[a.id];s.a[a.id]=mkA(a,na?na.px:a.p0,na?na.px/(1+na.chg):a.p0,t0,na?na.vol:1)}
   if(live&&NEWS)for(const e of NEWS.events)if(e.t<=t0)s.evDone.push(e.id);
+  s.id=rid();s.mt=0;
   return s;
 }
+function rid(){return 'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function fixup(s){if(!s.fav)s.fav=FAV0.slice();
   for(const a of AS){const A=s.a[a.id];if(!A){const na=s.src==='news'&&NEWS&&NEWS.assets[a.id];s.a[a.id]=mkA(a,na?na.px:a.p0,na?na.px/(1+na.chg):a.p0,s.t,na?na.vol:1)}else if(!A.h||A.h.length<2){Object.assign(A,mkA(a,A.p,A.o||A.p,s.t,1),{p:A.p,o:A.o||A.p})}}
-if(!s.src)s.src='sim';if(!s.nsrc)s.nsrc='news';if(!s.evDone)s.evDone=[];if(!s.boost)s.boost={};if(!s.lastRec)s.lastRec=s.t;if(!s.t0)s.t0=s.t;if(s.saved===undefined)s.saved=0;anchor(s);return s}
+if(!s.src)s.src='sim';if(!s.nsrc)s.nsrc='news';if(!s.evDone)s.evDone=[];if(!s.boost)s.boost={};if(!s.lastRec)s.lastRec=s.t;if(!s.t0)s.t0=s.t;if(s.saved===undefined)s.saved=0;if(!s.id)s.id='a'+s.t0;if(s.mt===undefined)s.mt=0;anchor(s);return s}
 const KEYS={main:KEY,sim:'hebeltrainer-sim-v1'},SKEY='hebeltrainer-slot';
 function loadK(k){try{const s=JSON.parse(localStorage.getItem(k));if(s&&s.v===1&&s.a&&s.a.dax){for(const id in s.a){const A=s.a[id];if(A.ts&&A.ts.z)A.ts=UZ(A.ts.z);if(A.HT&&A.HT.z)A.HT=UZ(A.HT.z)}return fixup(s)}}catch(e){}return null}
 const ACC={main:loadK(KEYS.main)||fresh(1000),sim:loadK(KEYS.sim)};
@@ -328,7 +331,7 @@ const ZK=(k,v)=>(k==='ts'||k==='HT')&&Array.isArray(v)&&v.length>1?{z:v.map((x,i
 const UZ=z=>{const o=[];let c=0;for(const d of z){c+=d;o.push(c*1e3)}return o};
 function saveK(slot,x){try{localStorage.setItem(KEYS[slot],JSON.stringify(x,ZK))}catch(e){}}
 function save(){ACC[SLOT]=st;if(!st.fresh)st.saved=Date.now();saveK(SLOT,st)}
-const touch=()=>{st.fresh=0};
+const touch=()=>{st.fresh=0;st.mt=Date.now()};
 const isLive=()=>st.src==='news';
 
 let st=load(),cur=st.sel||'dax',dir=1,lf=0,view='m',shP=null,shQ=null,plSig='',tick=0,dDirty=1,jDirty=1,clkKey='';
@@ -471,7 +474,7 @@ function knock(p){
 }
 function close(q,why){
   const p=st.pr[q.pid],b=why=='Knock-Out'?0:bid(p),f2=b>0?st.fee:0,val=q.n*b,cost=q.n*q.px+q.fee,pnl=val-f2-cost;
-  st.cash+=val-f2;st.pos=st.pos.filter(x=>x!==q);
+  st.cash+=val-f2;st.pos=st.pos.filter(x=>x!==q);st.mt=Date.now();
   st.cl.unshift({nm:pname(p),dir:p.dir,a:p.a,n:q.n,px:q.px,sell:b,fee:q.fee+f2,pnl,cost,t0:q.t0,t1:st.t,why,note:q.note,l0:q.l0,sl:!!q.sl});
   if(st.cl.length>300)st.cl.pop();
   dDirty=jDirty=1;
@@ -588,6 +591,8 @@ function rS(){
   const ab=$('#acctB');ab.hidden=!WEB||FBERR||!FB;ab.textContent=UID?'Abmelden':'Mit Google anmelden';
   $('#syncS').textContent=WEB?(FBERR?'Anmeldung gerade nicht verfügbar. Gespeichert wird nur auf diesem Gerät.':!UID?'Melde dich mit Google an, damit iPhone und iPad denselben Spielstand nutzen.':(syncErr==='rules'?'Angemeldet, aber Firebase lehnt das Speichern ab (Regel für „hebel“ fehlt).':syncErr?'Angemeldet, Speichern gerade fehlgeschlagen.':'Angemeldet als '+(FBU&&FBU.email||'Google-Konto')+' · Sync aktiv'+(lastSync?' · zuletzt '+ft(lastSync):'')))
    :!DB?'Nur auf diesem Gerät gespeichert.':!UID?'Nicht angemeldet, kein Sync.':'Sync über dein Claude-Konto aktiv'+(lastSync?' · zuletzt '+ft(lastSync):'');
+  {const d=remoteCache||{},[sk,jk,ik,bk,bsk]=SL[SLOT],i=d[bk]&&UID?remInfo(d[bk],d[bsk]):null,w=$('#bakW');w.hidden=!i;
+   if(i)$('#bakS').textContent='Gesicherter älterer Stand'+(i.mt?' (zuletzt gehandelt '+ft(i.mt)+')':'')+': Barbestand '+eur(i.cash)+', '+i.pos+' offen, '+i.tr+' Trades. Beim Wiederherstellen wird der jetzige Stand zur neuen Sicherung.'}
   document.querySelectorAll('[data-set]').forEach(el=>{const v=st[el.dataset.set];if(el.type=='checkbox')el.checked=!!v;else el.value=String(v)});
 }
 
@@ -776,15 +781,18 @@ function act(a,t){
   else if(a=='acct'){if(!FB)return;if(UID){FB.logout();toast('Abgemeldet')}else FB.login()}
   else if(a=='fav'){const i=st.fav.indexOf(cur);if(i>=0)st.fav.splice(i,1);else st.fav.push(cur);touch();save();$('#favB').setAttribute('aria-pressed',st.fav.includes(cur));toast(i>=0?AM[cur].n+' von der Merkliste entfernt':AM[cur].n+' zur Merkliste hinzugefügt')}
   else if(a=='intro'){st.intro=0;$('#intro').hidden=true;save()}
+  else if(a=='confR'){resolveConf(true)}
+  else if(a=='confL'){resolveConf(false)}
+  else if(a=='bak'){if(t.dataset.arm){delete t.dataset.arm;restoreBak();return}t.dataset.arm=1;t.textContent='Sicher? Der jetzige Stand wird zur Sicherung';setTimeout(()=>{delete t.dataset.arm;t.textContent='Sicherung wiederherstellen'},4000)}
   else if(a=='gonews'){
-    if(t.dataset.arm){const k=Object.assign({},st,{nsrc:'news'});st=fresh(st.ns||1000,k);st.fresh=0;cur='dax';dir=1;lf=0;plSig='';dDirty=jDirty=1;clkKey='';save();rSpd();go('m');toast('Echtzeit-Konto mit '+eur(st.start)+' gestartet');return}
+    if(t.dataset.arm){const k=Object.assign({},st,{nsrc:'news'});st=fresh(st.ns||1000,k);st.fresh=0;st.mt=Date.now();cur='dax';dir=1;lf=0;plSig='';dDirty=jDirty=1;clkKey='';save();rSpd();go('m');toast('Echtzeit-Konto mit '+eur(st.start)+' gestartet');return}
     t.dataset.arm=1;t.textContent='Sicher? Das Übungskonto wird ersetzt';setTimeout(()=>{delete t.dataset.arm;t.textContent='Echtzeit-Konto starten'},4000)}
   else if(a=='reset'){
-    if(t.dataset.arm){st=SLOT==='sim'?newSim(st):fresh(st.ns||1000,Object.assign({},st,{nsrc:'news'}));st.fresh=0;cur='dax';dir=1;lf=0;plSig='';dDirty=jDirty=1;clkKey='';save();rSpd();go('m');toast('Neues Konto mit '+eur(st.start));return}
+    if(t.dataset.arm){st=SLOT==='sim'?newSim(st):fresh(st.ns||1000,Object.assign({},st,{nsrc:'news'}));st.fresh=0;st.mt=Date.now();cur='dax';dir=1;lf=0;plSig='';dDirty=jDirty=1;clkKey='';save();rSpd();go('m');toast('Neues Konto mit '+eur(st.start));return}
     t.dataset.arm=1;t.textContent='Wirklich? Alle Trades werden gelöscht';setTimeout(()=>{delete t.dataset.arm;t.textContent='Konto zurücksetzen'},4000)}
 }
 document.addEventListener('click',e=>{
-  if(e.target.id==='sh')return closeSh();
+  if(e.target.id==='sh')return CONF?0:closeSh();
   const rb=e.target.closest('[data-rng]');if(rb){rng=rb.dataset.rng;rRng();draw();live();return}
   const sl=e.target.closest('[data-slot]');if(sl){switchSlot(sl.dataset.slot);return}
   const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;qq='';$('#q').value='';rList();return}
@@ -802,7 +810,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){qq=e.target.value;rList();return}if(!e.target.closest('#sbox'))return;if(shP){updBuy();draw()}else if(shQ)updPos()});
 document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;st[k]=e.target.type=='checkbox'?e.target.checked:k=='nsrc'?e.target.value:+e.target.value;touch();clkKey='';save()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sh').hidden)closeSh()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sh').hidden&&!CONF)closeSh()});
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();push()}else pull()});
 
@@ -834,25 +842,57 @@ function setNews(d){const n=cleanNews(d);if(!n)return;const first=!NEWS;NEWS=n;
 let lastKey='',remoteCache=null;
 const sKey=()=>{const m=ACC.main,x=ACC.sim;return (m&&!m.fresh?m.saved:0)+'|'+(x?x.saved:0)};
 function packed(x){const c=JSON.parse(JSON.stringify(x));for(const id in c.a){const A=c.a[id];A.h=[];A.ts=[];delete A.H;delete A.HT}c.cl=c.cl.slice(0,150);return JSON.stringify(c)}
+const SL={main:['saved','json','idMain','bak','savedBak'],sim:['savedSim','jsonSim','idSim','bakSim','savedBakSim']};
+const empty=x=>!x||(!x.pos.length&&!x.cl.length);
+let CONF=null;
+function remId(d,slot){const[sk,jk,ik]=SL[slot];if(d[ik])return d[ik];if(!d[jk])return null;try{const n=JSON.parse(String(d[jk]));return n.id||('a'+n.t0)}catch(e){return null}}
+function remInfo(json,saved){try{const n=JSON.parse(String(json));if(!n||!n.a)return null;const pl=(n.cl||[]).reduce((a,c)=>a+(+c.pnl||0),0);
+  return{cash:+n.cash||0,start:+n.start||0,pos:(n.pos||[]).length,tr:(n.cl||[]).length,pl,saved:+saved||0,mt:+n.mt||0,src:n.src}}catch(e){return null}}
 async function push(){
   const m=ACC.main,x=ACC.sim,k=sKey();
-  if(!REM||pushing||k===lastKey||((!m||m.fresh||!m.saved)&&!(x&&x.saved)))return;pushing=1;
+  if(!REM||pushing||CONF||k===lastKey||((!m||m.fresh||!m.saved)&&!(x&&x.saved)))return;pushing=1;
   const d=Object.assign({},remoteCache||{});
-  if(m&&!m.fresh&&m.saved){d.saved=m.saved;d.json=packed(m)}
-  if(x&&x.saved){d.savedSim=x.saved;d.jsonSim=packed(x)}
-  try{await REM.set(d);remoteCache=d;lastKey=k;lastSync=Date.now();if(syncErr){syncErr='';if(view=='s')rS()}}catch(e){syncErr=e&&e.code==='permission-denied'?'rules':'net';if(view=='s')rS()}finally{pushing=0}
+  for(const[slot,acc] of [['main',m&&!m.fresh&&m.saved?m:null],['sim',x&&x.saved?x:null]]){if(!acc)continue;const[sk,jk,ik,bk,bsk]=SL[slot];
+    if(d[ik]===acc.id&&(+d['mt_'+slot]||0)>(acc.mt||0))continue;
+    const old=remId(d,slot);if(d[jk]&&old&&old!==acc.id){const oi=remInfo(d[jk],d[sk]);if(oi&&(oi.tr||oi.pos)){d[bk]=d[jk];d[bsk]=d[sk]}}
+    d[sk]=acc.saved;d[jk]=packed(acc);d[ik]=acc.id;d['mt_'+slot]=acc.mt||0}
+  try{await REM.set(d);remoteCache=d;lastKey=k;lastSync=Date.now();if(syncErr){syncErr='';}if(view=='s')rS()}catch(e){syncErr=e&&e.code==='permission-denied'?'rules':'net';if(view=='s')rS()}finally{pushing=0}
 }
-async function pull(){
-  if(!REM)return;
-  try{const d=await REM.get();if(!d)return;remoteCache=d;let ch=0;
-    for(const [slot,sk,jk] of [['main','saved','json'],['sim','savedSim','jsonSim']]){
+function adopt(slot,f){const old=ACC[slot];if(old)for(const id in f.a)if(old.a[id]&&old.a[id].H){f.a[id].H=old.a[id].H;f.a[id].HT=old.a[id].HT}ACC[slot]=f;saveK(slot,f)}
+function reloadSt(msg){closeSh();st=ACC[SLOT];cur=st.sel||'dax';plSig='';clkKey='';dDirty=jDirty=1;rSpd();rAcc();go(view);if(msg)toast(msg)}
+async function pull(login){
+  if(!REM||CONF)return;
+  try{const d=await REM.get();if(!d)return;remoteCache=d;let ch=0,ad=0;const conf=[];
+    for(const slot of ['main','sim']){const[sk,jk]=SL[slot];
       const r=+d[sk]||0,loc=ACC[slot];if(!r||!d[jk])continue;
-      if(!loc||r>(loc.saved||0)+1500||(loc.fresh&&r>0)){const n=JSON.parse(String(d[jk]));
-        if(n&&n.v===1&&n.a&&n.a.dax){const f=fixup(n);f.saved=r;const old=ACC[slot];if(old)for(const id in f.a)if(old.a[id]&&old.a[id].H){f.a[id].H=old.a[id].H;f.a[id].HT=old.a[id].HT}ACC[slot]=f;saveK(slot,f);if(slot===SLOT)ch=1}}}
-    lastKey=sKey();
-    if(ch){closeSh();st=ACC[SLOT];cur=st.sel||'dax';plSig='';clkKey='';dDirty=jDirty=1;rSpd();rAcc();go(view);toast('Spielstand vom anderen Gerät übernommen')}
+      let n;try{n=JSON.parse(String(d[jk]))}catch(e){continue}if(!(n&&n.v===1&&n.a&&n.a.dax))continue;
+      const f=fixup(n);f.saved=r;let take;
+      if(!loc||loc.fresh||(empty(loc)&&!empty(f)))take=true;
+      else if(f.id!==loc.id){if(empty(f))take=false;else{conf.push(slot);continue}}
+      else take=f.mt>loc.mt||(login&&f.mt===loc.mt&&r>(loc.saved||0)+1500);
+      if(take){adopt(slot,f);ad=1;if(slot===SLOT)ch=1}}
+    if(ad)lastKey=sKey();
+    if(ch)reloadSt('Spielstand vom anderen Gerät übernommen');
+    if(conf.length){CONF=conf;showConf()}
   }catch(e){}
 }
+function infoLine(i,lab){return `<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)"><div><b>${lab}</b><br><small>Barbestand ${eur(i.cash)} · ${i.pos} offen · ${i.tr} Trades · Ergebnis ${sE(i.pl)}</small><br><small>Startkapital ${eur(i.start)}${i.mt?' · zuletzt gehandelt '+ft(i.mt):''}</small></div></div>`}
+function showConf(){if(!CONF||!CONF.length)return;const slot=CONF[0],d=remoteCache||{},[sk,jk]=SL[slot],loc=ACC[slot];
+  const ri=remInfo(d[jk],d[sk]),li=remInfo(JSON.stringify({a:1,cash:loc.cash,start:loc.start,pos:loc.pos,cl:loc.cl,mt:loc.mt}),loc.saved);
+  $('#sbox').innerHTML=`<div class="sh-h"><div><small>${slot==='sim'?'Übungskonto':'Echtzeit-Konto'}</small><h3>Zwei verschiedene Spielstände</h3></div></div>
+  <p>Auf diesem Gerät liegt ein anderes Konto als in deinem Google-Konto gespeichert ist. Welches willst du behalten? Das andere bleibt als Sicherung in den Einstellungen.</p>
+  ${infoLine(ri,'Online gespeichert')}${infoLine(li,'Auf diesem Gerät')}
+  <button class="btn" style="margin-top:16px" data-act="confR">Online-Stand nehmen</button>
+  <button class="btn g" style="margin-top:10px" data-act="confL">Diesen Stand behalten</button>`;openSh()}
+function resolveConf(useRemote){const slot=CONF.shift();const d=remoteCache||{},[sk,jk,ik,bk,bsk]=SL[slot];
+  if(useRemote){const loc=ACC[slot];const f=fixup(JSON.parse(String(d[jk])));f.saved=Date.now();f.mt=Math.max(f.mt||0,1);
+    if(loc&&!empty(loc)){d[bk]=packed(loc);d[bsk]=loc.saved||Date.now()}adopt(slot,f);remoteCache=d}
+  else{const loc=ACC[slot];loc.mt=Date.now();loc.saved=Date.now();saveK(slot,loc)}
+  if(!CONF.length){CONF=null;lastKey='';reloadSt(useRemote?'Online-Stand übernommen':'Stand von diesem Gerät behalten');push()}else showConf()}
+function restoreBak(){const d=remoteCache||{},[sk,jk,ik,bk,bsk]=SL[SLOT];if(!d[bk])return;
+  const f=fixup(JSON.parse(String(d[bk])));f.saved=Date.now();f.mt=Date.now();f.fresh=0;const cur0=ACC[SLOT];
+  if(cur0&&!empty(cur0)){d[bk]=packed(cur0);d[bsk]=cur0.saved||Date.now()}else{delete d[bk];delete d[bsk]}
+  d[jk]=packed(f);d[sk]=f.saved;d[ik]=f.id;d['mt_'+SLOT]=f.mt;remoteCache=d;adopt(SLOT,f);lastKey='';reloadSt('Sicherung wiederhergestellt');push()}
 /* ---------- Web-Version (GitHub Pages): News aus news.json, Login und Sync über Firebase ---------- */
 async function webInit(){
   const loadNews=async()=>{try{const r=await fetch('news.json?t='+Date.now(),{cache:'no-store'});if(r.ok)setNews(await r.json())}catch(e){}};
@@ -872,7 +912,7 @@ async function webInit(){
     Au.getRedirectResult(auth).catch(()=>{});
     Au.onAuthStateChanged(auth,u=>{FBU=u;UID=u?u.uid:null;lastSync=0;syncErr='';lastKey='';remoteCache=null;
       REM=u?{get:async()=>{const s=await F.getDoc(F.doc(fs,'hebel',u.uid));return s.exists()?s.data():null},set:d=>F.setDoc(F.doc(fs,'hebel',u.uid),d)}:null;
-      if(u)pull().then(push);if(view=='s')rS()});
+      if(u)pull(true).then(push);if(view=='s')rS()});
   }catch(e){FBERR=1;if(view=='s')rS()}
 }
 if(WEB)webInit();
@@ -882,10 +922,10 @@ if(WEB)webInit();
   const u=await c.use('user');UID=u&&u.id?await u.id():null;
   if(UID)REM={get:async()=>{const s=await DB.doc(spath()).get();return s.exists?s.data():null},set:d=>DB.doc(spath()).set(d)};
   DB.doc('market/news').onSnapshot(s=>{if(s.exists)setNews(s.data())},()=>{});
-  if(UID)await pull();
+  if(UID)await pull(true);
   if(view=='s')rS();
 }catch(e){}})();
-setInterval(()=>{advance();tick++;ui();if(tick%32==0)save();if(tick%80==0)push();if(view=='m'&&tick%240==0)rNews()},250);
+setInterval(()=>{advance();tick++;ui();if(tick%32==0)save();if(tick%80==0&&REM&&!pushing)pull(false).then(push);if(view=='m'&&tick%240==0)rNews()},250);
 }
 </script>
 </body>
