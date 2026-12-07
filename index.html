@@ -1648,6 +1648,35 @@ html.stkopen body{overflow:hidden}
 details.zmore summary,details.zfold summary{cursor:pointer;color:var(--muted);font-weight:700;font-size:13px}
 details.zfold summary h3{margin:0}
 .ztag{display:inline-block;font:800 11px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+/* 3.1 Luck Booster */
+.zboost{background:linear-gradient(135deg,rgba(121,216,162,.12),rgba(0,0,0,0) 60%),var(--rail-2)}
+.zspr{background:linear-gradient(135deg,rgba(224,90,122,.14),rgba(0,0,0,0) 60%),var(--rail-2)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bcard{--rc:#9aa4ad;display:flex;flex-direction:column;gap:5px;padding:10px;border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 22%,transparent),rgba(0,0,0,.25));border:1px solid color-mix(in srgb,var(--rc) 65%,transparent)}
+.bcard .bc-top{display:flex;justify-content:space-between;gap:6px;font-size:11px}
+.bcard .bc-r{font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rc)}
+.bcard .bc-d{color:var(--muted)}
+.bcard .bc-g{font-size:16px}
+.bcard .bc-x{font-size:12px;color:var(--muted)}
+.bcard .bc-x b{color:var(--text,#fff)}
+.r-c{--rc:#9aa4ad}.r-s{--rc:#4f9be0}.r-e{--rc:#a46be0}.r-l{--rc:#e0a23a}.r-x{--rc:#e05a7a}
+.bact{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid color-mix(in srgb,var(--rc,#79d8a2) 70%,transparent)}
+.bact .small{white-space:nowrap}
+.bact.spr{--rc:#e05a7a}
+.bact .zbar i{background:var(--rc,#79d8a2)}
+.bhelp{padding:10px 12px;border-radius:12px;background:rgba(121,216,162,.10);border:1px dashed rgba(121,216,162,.5)}
+.bgames{display:flex;flex-wrap:wrap;gap:6px}
+.btab{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;font-size:13px;margin-top:8px}
+.sprgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sprc{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(224,90,122,.45);text-align:center;align-items:center}
+.sprc>b{font-size:22px;color:#ff8fa8}
+.sprc.lv3{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
+.sprc .btn{width:100%;margin-top:auto}
+.bchip{--rc:#79d8a2;display:block;width:100%;margin:0 0 8px;padding:8px 12px;border-radius:999px;font:700 13px/1.2 var(--f-body);color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 45%,transparent),rgba(0,0,0,.3));border:1px solid var(--rc);cursor:pointer;text-align:center}
+.bchip.spr{--rc:#e05a7a}
+.bchip.idle{background:rgba(0,0,0,.3);border-style:dashed}
+.zt-b{position:absolute;top:2px;right:4px;font-style:normal;font-size:11px}
+@media (max-width:420px){.sprgrid{grid-template-columns:1fr}}
 .zpass{background:linear-gradient(135deg,rgba(121,216,162,.10),rgba(0,0,0,0) 55%),var(--rail-2)}
 .zpass-top{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:rgba(209,173,98,.14);box-shadow:inset 0 0 0 1px rgba(209,173,98,.5)}
 .zbar{height:10px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
@@ -1808,6 +1837,7 @@ body.nicomode .wallet>div:first-child b{color:#cfa8ff}
   <section id="view-setup" hidden></section>
   <section id="view-table" hidden>
     <div id="home"></div>
+    <div id="bchip" hidden></div>
     <div id="tv" hidden></div>
     <div id="g-roulette" hidden></div>
     <div id="g-slots" hidden></div>
@@ -3351,9 +3381,16 @@ function animateCards(root){
 /* =====================================================================
    v1.1 – Casino home, Glücksrad, Roulette, Automat, Pferderennen, Sportwetten
    ===================================================================== */
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2' };
 const CHANGELOGS = {
+  '3.1': [
+    'Neu: Luck Booster. Jeder Booster gilt für ein Spiel und legt auf jeden Gewinn etwas drauf, von +25 % (Gewöhnlich) bis +75 % (Legat), bis sein Einsatz-Guthaben verbraucht ist',
+    'Booster gibt es nur durch Spielen: Tegel, alle Tagesaufgaben, Level-Ups, Saison-Pass und Gratis-Kisten. Wer wenig hat, bekommt jeden Tag einen seltenen Booster geschenkt',
+    'Ein Booster ist für alle gleich viel wert: Mit kleinen Einsätzen hält er länger, mit großen ist er schneller weg',
+    'Neu im Shop: die Max Spezial Spritze in 3 Stufen. Sie gilt 2 Stunden für alle Spiele, kostet einen Teil deines Kontostands und bringt im Schnitt mehr zurück, als sie kostet',
+    'Inventar und Spritze findest du im Shop. Läuft ein Booster, siehst du ihn oben im Spiel',
+  ],
   '3.0': [
     'Neu: das Nico-Event bis Mittwoch, 23:59 Uhr. Im Spieler-Tab holst du dir einmal 100.000 Nicos und spielst damit Blackjack, Automat, Roulette, Pferderennen, Mines, Higher Lower, Crash, Loot Lite und Advanced Loot',
     'Alles, was du mit Nicos dazugewinnst, kommt nach dem Event als Legats auf dein Konto. Verlieren kannst du nichts',
@@ -9306,7 +9343,7 @@ function passHTML(){
     const half = (pm) => { const r = pm ? premReward(t) : passReward(t, s.mon), got = (pm ? s.pg : s.g).includes(t), ready = t <= s.tier && !got && (!pm || s.pm);
       const inner = `${passRewardH(r, !pm && t === PASS_N)}${ready ? '<em class="zt-go">Abholen</em>' : pm && !s.pm ? '<em class="zt-lock">🔒</em>' : got ? '<em class="zt-ok">✓</em>' : ''}`, cls = `zh${pm ? ' zh-p' : ''}${got ? ' got' : ''}${ready ? ' ready' : ''}${pm && !s.pm ? ' lock' : ''}`;
       return ready ? `<button class="${cls}" data-act="passclaim" data-t="${t}"${pm ? ' data-pm="1"' : ''}>${inner}</button>` : `<div class="${cls}">${inner}</div>`; };
-    return `<div class="ztier${t <= s.tier ? ' reached' : ''}${next ? ' next' : ''}${t === PASS_N ? ' last' : ''}"><span class="zt-n">${t}</span>${half(false)}${half(true)}</div>`; }).join('');
+    return `<div class="ztier${t <= s.tier ? ' reached' : ''}${next ? ' next' : ''}${t === PASS_N ? ' last' : ''}"><span class="zt-n">${t}</span>${PASS_BOOST[t] ? `<i class="zt-b" title="Luck Booster ${BST.r[PASS_BOOST[t]].n}">🍀</i>` : ''}${half(false)}${half(true)}</div>`; }).join('');
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Saison-Pass ${esc(monthName(s.mon))}</h2><button class="btn sm" data-act="closemodal">Schließen</button></div>
     <p class="muted" style="margin:0">Jedes XP in diesem Monat zählt. Alle ${fmt(PASS_XP)} XP gibt es eine Stufe, die Belohnung holst du hier ab. Am 1. startet eine neue Saison, nicht Abgeholtes verfällt dann.</p>
     <div class="zbar"><i style="width:${(s.done ? 100 : (s.tier + s.cur / PASS_XP) / PASS_N * 100).toFixed(1)}%"></i></div>
@@ -9530,6 +9567,7 @@ function openGame(g){
 function renderCasino(){
   const views = { home: game===null, tv: game==='bj', 'g-roulette': game==='roulette', 'g-slots': game==='slots', 'g-loot': game==='loot', 'g-lite': game==='lite', 'g-horses': game==='horses', 'g-sports': game==='sports', 'g-hilo': game==='hilo', 'g-crash': game==='crash', 'g-mines': game==='mines', 'g-tipp': game==='tipp', 'g-loono': game==='loono', 'g-kisten': game==='kisten', 'g-poker': game==='poker', 'g-tegel': game==='tegel' };
   for (const [id, show] of Object.entries(views)) $(id).hidden = !show;
+  { const h = game ? bchipH(game) : '', c = $('bchip'); c.hidden = !h; if (c.innerHTML !== h) c.innerHTML = h; }   // 3.1: Luck Booster
   $('chat').hidden = !(game==='bj' && tid && T);
   const typing = el => { const a=document.activeElement; return a && (a.tagName==='INPUT' || a.tagName==='SELECT' || a.tagName==='TEXTAREA') && a.type!=='checkbox' && el.contains(a); };
   if (game===null) renderHome();
@@ -10013,6 +10051,107 @@ function chartHTML(hist){
     <text x="${pl_}" y="${H-5}" fill="#a3b7ab" font-size="11">vor ${vals.length} Runden</text><text x="${W-pr}" y="${H-5}" text-anchor="end" fill="#a3b7ab" font-size="11">jetzt</text>
   </svg></div>`;
 }
+/* ---------- 3.1: Luck Booster und Max Spezial Spritze (Server: boost.js, gleiche Zahlen) ---------- */
+const BST = {
+  games: ['slots', 'roulette', 'horses', 'mines', 'hilo', 'crash', 'bj', 'lite', 'loot'],
+  r: { c: { n: 'Gewöhnlich', b: .25, v: 10000 }, s: { n: 'Selten', b: .30, v: 25000 }, e: { n: 'Episch', b: .40, v: 60000 }, l: { n: 'Legendär', b: .50, v: 200000 }, x: { n: 'Legat', b: .75, v: 500000 } },
+  spr: { 1: { pct: .10, b: .30, m: 12 }, 2: { pct: .20, b: .40, m: 10 }, 3: { pct: .35, b: .50, m: 8 } },
+  sprMin: 5000, sprMax: 100000, help: 25000, max: 10, ttl: 7 * 864e5,
+};
+const PASS_BOOST = { 5: 's', 10: 'e', 15: 's', 20: 'e', 25: 'l', 30: 'l' };
+const bDayB = (t = Date.now()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date(t));
+const pctT = b => '+' + Math.round(b * 100) + '\u00a0%';
+let bConfirm = null;   // two taps: 'drop:<id>' or 'spr:<lv>'
+function bstNow(p = P){
+  const b = p?.bst || {}, now = Date.now();
+  return { inv: (b.inv || []).filter(x => x && now - x.t < BST.ttl).sort((x, y) => x.t - y.t), act: Object.fromEntries(Object.entries(b.act || {}).filter(([, a]) => a && a.left > 0)),
+    spr: b.spr && b.spr.end > now && b.spr.left > 0 ? b.spr : null, sd: b.sd || null, help: b.help || null };
+}
+const sprPrice = lv => Math.min(BST.sprMax, Math.max(BST.sprMin, Math.round((P?.balance || 0) * BST.spr[lv].pct)));
+const bLeftT = ms => { const m = Math.max(0, Math.ceil(ms / 60e3)); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h` : `${m} min`; };
+const bDaysT = it => { const d = Math.ceil((it.t + BST.ttl - Date.now()) / 864e5); return d <= 1 ? 'verfällt heute' : `noch ${d} Tage`; };
+/** the booster that counts in a game right now: the higher bonus of game booster and Spritze */
+function bstFor(g){
+  const b = bstNow(), a = b.act[g], s = BST.games.includes(g) ? b.spr : null;
+  if (a && (!s || a.b >= s.b)) return { kind: 'act', r: a.r, b: a.b, left: a.left, of: BST.r[a.r].v };
+  if (s) return { kind: 'spr', lv: s.lv, b: s.b, left: s.left, end: s.end };
+  return null;
+}
+function bCardH(it){
+  const R = BST.r[it.r], drop = bConfirm === 'drop:' + it.id;
+  return `<div class="bcard r-${it.r}"><div class="bc-top"><span class="bc-r">${R.n}</span><span class="bc-d">${bDaysT(it)}</span></div>
+    <b class="bc-g">${esc(GAME_NAMES[it.g] || it.g)}</b><span class="bc-x"><b class="num">${pctT(R.b)}</b> auf Gewinne · für ${fmt(R.v)} ℒ Einsatz</span>
+    <div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn gold sm" data-act="bact" data-id="${esc(it.id)}">Aktivieren</button><button class="btn sm${drop ? ' danger' : ''}" data-act="bdrop" data-id="${esc(it.id)}" aria-label="Wegwerfen">${drop ? 'Wegwerfen?' : '✕'}</button></div></div>`;
+}
+function bActH(g, a){
+  const R = BST.r[a.r];
+  return `<div class="bact r-${a.r}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span><b>${esc(GAME_NAMES[g] || g)}</b> · ${R.n} <b class="num">${pctT(a.b)}</b></span><span class="small num">noch ${fmt(a.left)} ℒ</span></div>
+    <div class="zbar"><i style="width:${(a.left / R.v * 100).toFixed(1)}%"></i></div></div>`;
+}
+function boostPanelH(){
+  if (!P) return '';
+  const b = bstNow(), acts = Object.entries(b.act), w = (P.balance || 0) + (P.euro || 0), today = bDayB();
+  const helpH = w >= BST.help ? '' : b.help === today ? `<p class="muted small" style="margin:0">🤝 Aufholhilfe für heute abgeholt. Morgen gibt es den nächsten seltenen Booster.</p>`
+    : `<div class="bhelp stack"><b>🤝 Aufholhilfe: ein seltener Booster geschenkt</b><span class="muted small">Du hast mit Konto und Bank unter ${fmt(BST.help)}. Such dir aus, für welches Spiel:</span>
+      <div class="bgames">${BST.games.map(g => `<button class="btn sm" data-act="bhelp" data-g="${g}">${esc(GAME_NAMES[g])}</button>`).join('')}</div></div>`;
+  const s = b.spr;
+  return `<div class="panel stack zboost" id="boostpanel">
+    <div class="row" style="justify-content:space-between;align-items:center"><div><span class="ztag">Neu</span><h3 style="margin:6px 0 0">🍀 Luck Booster</h3></div><span class="muted small">${b.inv.length} / ${BST.max}</span></div>
+    <p class="muted small" style="margin:0">Ein Booster gilt für ein Spiel und legt auf jeden Gewinn etwas drauf: auf den Reingewinn, höchstens so viel wie dein Einsatz. Er läuft, bis sein Einsatz-Guthaben verbraucht ist. Pro Spiel ist einer aktiv. Booster bekommst du nur durch Spielen, nicht mit Legats.</p>
+    ${s ? `<div class="bact spr"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span><b>💉 Max Spezial Spritze</b> · Stufe ${s.lv} <b class="num">${pctT(s.b)}</b> in allen Spielen</span><span class="small num">${bLeftT(s.end - Date.now())}</span></div><span class="small muted">noch ${fmt(s.left)} ℒ Einsatz</span></div>` : ''}
+    ${acts.map(([g, a]) => bActH(g, a)).join('')}
+    ${b.inv.length ? `<div class="bgrid">${b.inv.map(bCardH).join('')}</div>` : `<p class="muted small" style="margin:0">Dein Inventar ist leer.</p>`}
+    ${helpH}
+    <details class="zmore"><summary>So bekommst du Booster</summary><ul class="news small">
+      <li>Tegel gelöst: Gewöhnlich, mit höchstens 3 Versuchen Selten. Jeder 7. Tag am Stück: Legat</li>
+      <li>Alle Tagesaufgaben geschafft: Selten</li><li>Jedes Level: Gewöhnlich, jedes 10. Level: Episch</li>
+      <li>Saison-Pass (gratis): Stufe 5 und 15 Selten, 10 und 20 Episch, 25 und 30 Legendär</li>
+      <li>Gratis-Kisten: manchmal ein Booster obendrauf</li><li>Unter ${fmt(BST.help)} (Konto und Bank): jeden Tag ein seltener Booster</li>
+      <li>Für welches Spiel ein Booster gilt, wird ausgelost. Booster verfallen nach 7 Tagen, höchstens ${BST.max} im Inventar</li></ul>
+      <div class="btab">${Object.values(BST.r).map(R => `<span>${R.n}</span><b class="num">${pctT(R.b)}</b><span class="num">${fmt(R.v)} ℒ</span>`).join('')}</div></details>
+  </div>`;
+}
+function spritzePanelH(){
+  if (!P) return '';
+  const b = bstNow(), done = b.sd === bDayB();
+  const card = lv => { const S = BST.spr[lv], pr = sprPrice(lv), conf = bConfirm === 'spr:' + lv;
+    return `<div class="sprc lv${lv}"><span class="ztag">Stufe ${lv}</span><b class="num">${pctT(S.b)}</b><span class="small">auf Gewinne in allen Spielen</span>
+      <span class="small muted">für ${fmt(pr * S.m)} ℒ Einsatz, 2 Stunden</span>
+      <button class="btn${conf ? ' gold' : ''} sm" data-act="spritze" data-lv="${lv}"${done || b.spr ? ' disabled' : ''}>${b.spr ? 'Läuft' : done ? 'Morgen wieder' : conf ? `Für ${fmt(pr)} ℒ kaufen?` : `${fmt(pr)} ℒ`}</button></div>`; };
+  return `<div class="panel stack zspr"><h3 style="margin:0">💉 Max Spezial Spritze</h3>
+    <p class="muted small" style="margin:0">Gilt 2 Stunden für alle Spiele. Kostet einen Teil deines Kontostands (${Math.round(BST.spr[1].pct * 100)}, ${Math.round(BST.spr[2].pct * 100)} oder ${Math.round(BST.spr[3].pct * 100)} %, höchstens ${fmt(BST.sprMax)} ℒ), also für alle gleich teuer. Im Schnitt bringt sie mehr zurück, als sie kostet. Einmal am Tag.</p>
+    <div class="sprgrid">${[1, 2, 3].map(card).join('')}</div></div>`;
+}
+/** the little bar above a game: booster running, or one waiting in the inventory */
+function bchipH(g){
+  if (!P || NICO.on || !BST.games.includes(g)) return '';
+  const f = bstFor(g);
+  if (f) return `<button class="bchip ${f.kind === 'spr' ? 'spr' : 'r-' + f.r}" data-act="bshop">${f.kind === 'spr' ? `💉 Spritze ${pctT(f.b)} · noch ${fmt(f.left)} ℒ · ${bLeftT(f.end - Date.now())}` : `🍀 ${BST.r[f.r].n} ${pctT(f.b)} · noch ${fmt(f.left)} ℒ`}</button>`;
+  const it = bstNow().inv.find(x => x.g === g);
+  return it ? `<button class="bchip idle r-${it.r}" data-act="bact" data-id="${esc(it.id)}">🍀 ${BST.r[it.r].n}-Booster für ${esc(GAME_NAMES[g])} aktivieren</button>` : '';
+}
+function boostWonToast(n){ setTimeout(() => { toast(`🍀 Booster-Bonus +${fmt(n)} ℒ`); }, 1600); }
+function boostGotToast(list){
+  list.forEach((x, i) => setTimeout(() => { const tx = `Neuer Luck Booster: ${BST.r[x.r]?.n || ''} für ${GAME_NAMES[x.g] || x.g}`; toast('🍀 ' + tx); notify('🍀', tx, { tab: 'shop' }); }, 2400 + i * 2200));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled || !P) return;
+  const a = b.dataset.act; if (!['bact', 'bdrop', 'bhelp', 'spritze', 'bshop'].includes(a)) return;
+  if (a === 'bshop'){ setTab('shop'); setTimeout(() => $('boostpanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); return; }
+  if (a === 'bact'){ b.disabled = true;
+    kasse('bact', { id: b.dataset.id }).then(r => { SFX.coins?.(); toast(`🍀 ${BST.r[r.r].n}-Booster läuft jetzt bei ${GAME_NAMES[r.g]}`); }).catch(err => { b.disabled = false; toast(err.message); }); return; }
+  if (a === 'bdrop'){ const k = 'drop:' + b.dataset.id; if (bConfirm !== k){ bConfirm = k; renderAll(); return; } bConfirm = null; b.disabled = true;
+    kasse('bdrop', { id: b.dataset.id }).catch(err => { b.disabled = false; toast(err.message); }); return; }
+  if (a === 'bhelp'){ b.disabled = true;
+    kasse('bhelp', { g: b.dataset.g }).then(r => toast(`🤝 Seltener Booster für ${GAME_NAMES[r.g]} liegt im Inventar`)).catch(err => { b.disabled = false; toast(err.message); }); return; }
+  if (a === 'spritze'){ const lv = +b.dataset.lv, pr = sprPrice(lv);
+    if ((P.balance || 0) - hold < pr){ bConfirm = null; toast(`Dafür fehlen dir ${fmt(pr - ((P.balance || 0) - hold))} ℒ.`); renderAll(); return; }
+    if (bConfirm !== 'spr:' + lv){ bConfirm = 'spr:' + lv; renderAll(); return; }
+    bConfirm = null; b.disabled = true;
+    kasse('spritze', { lv, price: pr }).then(r => { SFX.coins?.(); toast(`💉 Spritze Stufe ${lv} aktiv: 2 Stunden ${pctT(BST.spr[lv].b)} auf Gewinne in allen Spielen`); }).catch(err => { b.disabled = false; toast(err.message); renderAll(); });
+  }
+});
+setInterval(() => { if (!document.hidden && P && (bstNow().spr || P.bst?.spr)) renderAll(); }, 30e3);
 function renderShop(){
   const el = $('view-shop');
   if (!P){ el.innerHTML = `<div class="panel"><p class="muted">Lädt …</p></div>`; return; }
@@ -10025,6 +10164,8 @@ function renderShop(){
   };
   const html = `<div class="stack">
     <div class="panel stack"><h2>Shop</h2><p class="muted">Bezahlt wird mit Euro von deinem Bankkonto (du hast <b class="num">${fmt(P.euro)} €</b>). Filz und Kartenrücken gelten für Tische, die du eröffnest, und alle Spieler daran sehen sie. Käufe zählen nicht in deine Gewinn-Bilanz.</p></div>
+    ${boostPanelH()}
+    ${spritzePanelH()}
     ${passPanelH()}
     ${luxShopH()}
     <div class="panel stack"><h3>Avatar</h3><div class="shopgrid">${SHOP.av.map(([e,p]) => item('av', e, p, `<span class="big" title="${esc(avText(e))}">${avH(e)}</span>`)).join('')}${(P.owned || []).filter(k => k.startsWith('av:') && PASS_AV.includes(k.slice(3))).map(k => item('av', k.slice(3), 0, `<span class="big">${avH(k.slice(3))}</span>`, 'Saison')).join('')}</div></div>
@@ -10043,7 +10184,7 @@ async function srvCall(name, data = {}){
 }
 /* ---------- 2.0: Server-Kasse. The server draws, books and saves; the app only shows it ---------- */
 /* 2.3: these fields of the player document only the Server-Kasse changes (the same list is in the Firebase rules) */
-const LOCKED_F = ['balance', 'euro', 'log', 'stats', 'lowMark', 'week', 'tasks', 'streaks', 'owned', 'hist', 'crash', 'brokeAt', 'shift', 'owed', 'owedDay', 'games', 'crates', 'bjOpen', 'bank', 'auc', 'ach', 'xp', 'wch', 'tips', 'tipWon', 'revives', 'kst', 'items', 'giftedTotal', 'db', 'd0', 'daily', 'bets', 'ref', 'ban', 'ledger', 'mines', 'hilo', 'hrace', 'rmax', 'tegel', 'ev', 'tgu', 'nico'];
+const LOCKED_F = ['balance', 'euro', 'log', 'stats', 'lowMark', 'week', 'tasks', 'streaks', 'owned', 'hist', 'crash', 'brokeAt', 'shift', 'owed', 'owedDay', 'games', 'crates', 'bjOpen', 'bank', 'auc', 'ach', 'xp', 'wch', 'tips', 'tipWon', 'revives', 'kst', 'items', 'giftedTotal', 'db', 'd0', 'daily', 'bets', 'ref', 'ban', 'ledger', 'mines', 'hilo', 'hrace', 'rmax', 'tegel', 'ev', 'tgu', 'nico', 'bst'];
 const KASSE_ON = true;   // false = everything is played on the device again, as in 1.7 (the way back)
 /** wake the Server-Kasse early (after login and when coming back), so the first crate or spin doesn't wait for a cold start. No database involved */
 function srvWarm(){
@@ -10072,6 +10213,7 @@ async function kasseNow(a, p = {}){
     const r = await srvCall('kasse', { a, ...p, ...nicoFlag(a), rev: P.rev || 0 });
     if (!SRV.busy && !SAVE.pending.size && (r.doc?.rev || 0) > (P.rev || 0)) applySrv(r.doc);   // otherwise the live update brings it
     if (r.prog) srvProg(r.prog);
+    if (r.boost > 0) boostWonToast(r.boost);
     return r.out;
   } catch (e){
     console.warn(e);
@@ -10088,6 +10230,7 @@ async function kasseRun(a, p = {}, stillOk){
     const r = await srvCall('kasse', { a, ...p, ...nicoFlag(a), rev: P.rev || 0 });
     applySrv(r.doc);
     if (r.prog) srvProg(r.prog);
+    if (r.boost > 0) boostWonToast(r.boost);
     if (r.nicoPaid) nicoPaidToast(r.nicoPaid);
     if (r.owed){ const tx = `${fmt(r.owed)} ℒ aus dem alten Tageslimit gutgeschrieben${P.owed ? `, noch ${fmt(P.owed)} ℒ ausstehend` : ''}.`; setTimeout(() => toast(tx), 1500); }
     if (r.auc){ const x = r.auc, n = KITEM[x.k]?.n || 'Item';
@@ -10106,6 +10249,7 @@ function srvProg(g){
   (g.ach || []).forEach((k, i) => badgeLater(k, 400 + i * 2200));
   (g.lvl || []).forEach((L, i) => levelLater(L, 900 + i * 2600));
   if ((g.crates || []).length){ KS.gift.push(...g.crates); if (!KS.busy) kGiftToast(); }
+  if ((g.boost || []).length) boostGotToast(g.boost);   // 3.1
   if ((g.pass || []).length){ const t = Math.max(...g.pass), r = passReward(t, monthId());   // 2.9: Saison-Pass
     setTimeout(() => { const tx = t === PASS_N ? `Saison-Pass komplett! Hol dir den Saison-Avatar ${avText(r.av)} im Shop ab` : `Saison-Pass: Stufe ${t} erreicht, Belohnung im Shop abholen`; toast('🎖️ ' + tx); notify('🎖️', tx, { tab: 'shop' }); }, 1800); }
 }
