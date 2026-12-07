@@ -99,6 +99,15 @@ p{margin:0}
 .login h1 span{color:var(--brass)}
 .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:999px;padding:12px 22px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .gbtn svg{width:20px;height:20px}
+.elogin{width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.elogin .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.elogin .or::before,.elogin .or::after{content:"";flex:1;height:1px;background:var(--line)}
+.elogin input{background:var(--fill,var(--rail));border:1px solid transparent;border-radius:12px;color:var(--ink);padding:11px 13px;width:100%;font-size:16px}
+.elogin input:focus{border-color:var(--brass-dim);outline:none}
+.elogin .lnk{background:none;border:0;color:var(--brass);font:inherit;font-size:13px;padding:2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.elogin .links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.elogin .msg{font-size:13px;margin:0;min-height:0}
+.elogin .msg.err{color:var(--lose)}
 .fan{display:flex;justify-content:center;height:110px;position:relative;width:200px}
 .fan .c{position:absolute;top:10px;transform-origin:50% 120%}
 
@@ -1771,6 +1780,15 @@ button.zh{cursor:pointer}
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
       Mit Google anmelden
     </button>
+    <form class="elogin" id="elogin" novalidate>
+      <div class="or">oder mit E-Mail</div>
+      <input id="ename" type="text" placeholder="Dein Name" autocomplete="nickname" maxlength="20" hidden>
+      <input id="email" type="email" placeholder="E-Mail" autocomplete="email" autocapitalize="off" spellcheck="false" required>
+      <input id="epw" type="password" placeholder="Passwort" autocomplete="current-password" required>
+      <p class="msg" id="emsg" hidden></p>
+      <button class="btn gold" id="ego" type="submit">Anmelden</button>
+      <div class="links"><button class="lnk" type="button" id="emode">Neu hier? Konto erstellen</button><button class="lnk" type="button" id="eforgot">Passwort vergessen?</button></div>
+    </form>
     <p class="muted small">Tipp fürs Handy: Über „Teilen → Zum Home-Bildschirm“ wird das Casino zur App.</p>
   </section>
   <section id="view-setup" hidden></section>
@@ -1817,7 +1835,8 @@ button.zh{cursor:pointer}
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, EmailAuthProvider, linkWithCredential, reauthenticateWithPopup, linkWithPopup }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, doc, collection, query, where, orderBy, limit, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, addDoc, runTransaction, serverTimestamp, increment, getDocFromServer, disableNetwork, enableNetwork, documentId }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -1999,6 +2018,7 @@ if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.includes(
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+auth.languageCode = 'de';   // e-mails for "Passwort vergessen" in German
 const fs = initializeFirestore(app, { ignoreUndefinedProperties: true });
 
 /* ---------- state ---------- */
@@ -2355,6 +2375,83 @@ $('glogin').addEventListener('click', async () => {
 });
 getRedirectResult(auth).catch(e => console.warn(e));
 
+/* ---------- e-mail and password (besides Google) ---------- */
+let regName = '';   // the name typed when creating an account, used by createPlayer
+const EL = { reg: false, busy: false };
+function emsg(t, err = true){ const m = $('emsg'); m.hidden = !t; m.textContent = t || ''; m.classList.toggle('err', err); }
+function authErr(e){
+  const c = e?.code || '';
+  if (c === 'auth/invalid-email') return 'Diese E-Mail-Adresse stimmt nicht.';
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(c)) return 'E-Mail oder Passwort stimmt nicht. Wer bisher mit Google spielt, meldet sich oben mit Google an.';
+  if (c === 'auth/email-already-in-use') return 'Zu dieser E-Mail gibt es schon ein Konto. Melde dich an, oder mit Google, falls du bisher so spielst. Ein Passwort kannst du danach im Profil hinzufügen.';
+  if (c === 'auth/weak-password') return 'Das Passwort braucht mindestens 6 Zeichen.';
+  if (c === 'auth/too-many-requests') return 'Zu viele Versuche. Bitte warte ein paar Minuten.';
+  if (c === 'auth/network-request-failed') return 'Keine Internetverbindung.';
+  if (c === 'auth/operation-not-allowed') return 'E-Mail-Anmeldung ist in Firebase noch nicht eingeschaltet (Authentication → Anmeldemethode → E-Mail/Passwort).';
+  if (c === 'auth/requires-recent-login') return 'Bitte melde dich einmal ab und wieder an und versuche es dann nochmal.';
+  if (c === 'auth/credential-already-in-use' || c === 'auth/provider-already-linked') return 'Dieses Konto ist schon mit einem anderen Spieler verknüpft.';
+  return 'Das hat nicht geklappt (' + (c || e?.message || 'Fehler') + ').';
+}
+function emailMode(reg){
+  EL.reg = reg; emsg('');
+  $('ename').hidden = !reg; $('eforgot').hidden = reg;
+  $('ego').textContent = reg ? 'Konto erstellen' : 'Anmelden';
+  $('emode').textContent = reg ? 'Schon ein Konto? Anmelden' : 'Neu hier? Konto erstellen';
+  $('epw').placeholder = reg ? 'Passwort (mind. 6 Zeichen)' : 'Passwort';
+  $('epw').autocomplete = reg ? 'new-password' : 'current-password';
+}
+$('emode').addEventListener('click', () => emailMode(!EL.reg));
+$('eforgot').addEventListener('click', async () => {
+  const mail = $('email').value.trim();
+  if (!mail) { emsg('Gib oben deine E-Mail ein, dann schicken wir dir einen Link zum neuen Passwort.'); $('email').focus(); return; }
+  try { await sendPasswordResetEmail(auth, mail); emsg('Falls es zu ' + mail + ' ein Konto gibt, ist jetzt eine E-Mail mit einem Link unterwegs. Schau auch im Spam-Ordner nach.', false); }
+  catch (e) { emsg(authErr(e)); }
+});
+$('elogin').addEventListener('submit', async ev => {
+  ev.preventDefault(); if (EL.busy) return;
+  const mail = $('email').value.trim(), pw = $('epw').value, name = $('ename').value.trim().slice(0, 20);
+  if (!mail || !pw) return emsg('Bitte E-Mail und Passwort eingeben.');
+  if (EL.reg && !name) { $('ename').focus(); return emsg('Bitte gib einen Namen ein, so sehen dich die anderen.'); }
+  EL.busy = true; $('ego').disabled = true; emsg('');
+  try {
+    if (EL.reg){
+      regName = name;
+      const cr = await createUserWithEmailAndPassword(auth, mail, pw);
+      updateProfile(cr.user, { displayName: name }).catch(e => console.warn(e));
+    } else await signInWithEmailAndPassword(auth, mail, pw);
+    $('epw').value = '';
+  } catch (e) { regName = ''; emsg(authErr(e)); }
+  finally { EL.busy = false; $('ego').disabled = false; }
+});
+
+/* ---------- profile: add a password to a Google account, or Google to an e-mail account (same player, no second account) ---------- */
+const hasProv = id => !!authUser?.providerData?.some(p => p.providerId === id);
+function loginHTML(){
+  if (!authUser) return '';
+  const g = hasProv('google.com'), pw = hasProv('password');
+  const ways = [g && 'Google', pw && 'E-Mail und Passwort'].filter(Boolean).join(' und ') || 'Google';
+  return `<div class="panel stack"><h3>Anmeldung</h3>
+    <p class="muted small">Du meldest dich an mit: <b>${ways}</b>.</p>
+    ${g && !pw && authUser.email ? `<p class="muted small">Du kannst zusätzlich ein Passwort festlegen. Dann kommst du auch mit <b>${esc(authUser.email)}</b> und diesem Passwort in dasselbe Konto, mit allen Legats. Google funktioniert weiter wie bisher.</p>
+      <div class="row"><input id="addpw" type="password" autocomplete="new-password" placeholder="Neues Passwort (mind. 6 Zeichen)" style="flex:1 1 200px;min-width:0"><button class="btn sm" data-act="addpw">Passwort hinzufügen</button></div>` : ''}
+    ${pw ? `<div class="row"><button class="btn sm" data-act="resetpw">Passwort ändern</button>${!g ? '<button class="btn sm" data-act="linkgoogle">Google verknüpfen</button>' : ''}</div>` : ''}
+  </div>`;
+}
+async function addPassword(){
+  const pw = $('addpw')?.value || '';
+  if (pw.length < 6) return toast('Das Passwort braucht mindestens 6 Zeichen.');
+  const cred = () => EmailAuthProvider.credential(authUser.email, pw);
+  try { await linkWithCredential(auth.currentUser, cred()); }
+  catch (e) {
+    if (e.code !== 'auth/requires-recent-login') return toast(authErr(e));
+    // Firebase wants a fresh Google login before a password may be added
+    try { const gp = new GoogleAuthProvider(); gp.setCustomParameters({ prompt: 'select_account', login_hint: authUser.email }); await reauthenticateWithPopup(auth.currentUser, gp); await linkWithCredential(auth.currentUser, cred()); }
+    catch (e2) { if (e2.code === 'auth/popup-closed-by-user') return; if (e2.code === 'auth/user-mismatch') return toast('Bitte wähle bei Google dasselbe Konto wie bisher.'); return toast(authErr(e2)); }
+  }
+  await auth.currentUser.reload().catch(() => {}); authUser = auth.currentUser;
+  toast('Passwort gespeichert. Du kannst dich jetzt auch mit E-Mail und Passwort anmelden.'); renderAll();
+}
+
 if (false) $('loginsub').innerHTML = 'Du wurdest eingeladen! Mit diesem Link startest du mit <b style="color:var(--brass)">3.000 Legats</b> statt 2.000.';
 onAuthStateChanged(auth, u => {
   authUser = u;
@@ -2474,7 +2571,7 @@ async function createPlayer(){
   let refUid = null; const refCode = ls.get('ref', null);
   if (KASSE_ON && refCode){ try { const hit = await playerByCode(refCode); if (hit && hit[0] !== uid) refUid = hit[0]; } catch {} }
   if (P) return;
-  let name = (authUser?.displayName || '').split(' ')[0] || 'Spieler';
+  let name = regName || (authUser?.displayName || '').split(' ')[0] || (authUser?.email || '').split('@')[0] || 'Spieler';
   name = name.slice(0,20);
   const code = genCode(6);   // 32^6 possible codes: a clash is practically impossible
   const d = norm({ name, code, balance: START, table: null, ledger: null, created: Date.now(), updated: Date.now(), seen: Date.now(), ...(KASSE_ON ? { k17: 1 } : {}) });
@@ -9926,6 +10023,7 @@ function renderAccount(){
     ${isBroke() ? reviveBox() : needBank() ? bankBox() : ''}
     <div class="panel stack"><div class="row" style="justify-content:space-between"><h2>${avH(P.avatar)} ${esc(P.name)}</h2><button class="btn sm" data-act="logout">Abmelden</button></div>
       <p class="muted small">Angemeldet als ${esc(authUser?.email||'')} · Version ${APP_VERSION}</p></div>
+    ${loginHTML()}
     <div class="panel stack"><h3>Deine Finanzen</h3><div id="acc-stats"></div></div>
     ${settingsHTML()}
     ${KASSE_ON ? `<div class="panel stack"><h3>Dein Bonuslink</h3>
@@ -10314,6 +10412,13 @@ document.addEventListener('click', async e => {
       withPlayer(d => { d.limits = { ...(d.limits||{}), base: d.balance }; return true; });
       toast('Neue Session ab '+fmt(P.balance)+' ℒ'); renderAll(); break;
     case 'logout': await signOut(auth); break;
+    case 'addpw': await addPassword(); break;
+    case 'resetpw':
+      try { await sendPasswordResetEmail(auth, authUser.email); toast('Wir haben dir eine E-Mail an ' + authUser.email + ' geschickt. Darüber legst du das neue Passwort fest.'); }
+      catch (e) { toast(authErr(e)); } break;
+    case 'linkgoogle':
+      try { const gp = new GoogleAuthProvider(); gp.setCustomParameters({ prompt: 'select_account' }); await linkWithPopup(auth.currentUser, gp); await auth.currentUser.reload().catch(() => {}); authUser = auth.currentUser; toast('Google verknüpft. Du kannst dich jetzt auch mit Google anmelden.'); renderAll(); }
+      catch (e) { if (e.code !== 'auth/popup-closed-by-user') toast(authErr(e)); } break;
   }
 });
 document.addEventListener('keydown', e => {
