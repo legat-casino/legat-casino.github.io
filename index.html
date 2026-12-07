@@ -10164,10 +10164,10 @@ function renderShop(){
   };
   const html = `<div class="stack">
     <div class="panel stack"><h2>Shop</h2><p class="muted">Bezahlt wird mit Euro von deinem Bankkonto (du hast <b class="num">${fmt(P.euro)} €</b>). Filz und Kartenrücken gelten für Tische, die du eröffnest, und alle Spieler daran sehen sie. Käufe zählen nicht in deine Gewinn-Bilanz.</p></div>
-    ${boostPanelH()}
-    ${spritzePanelH()}
     ${passPanelH()}
+    ${boostPanelH()}
     ${luxShopH()}
+    ${spritzePanelH()}
     <div class="panel stack"><h3>Avatar</h3><div class="shopgrid">${SHOP.av.map(([e,p]) => item('av', e, p, `<span class="big" title="${esc(avText(e))}">${avH(e)}</span>`)).join('')}${(P.owned || []).filter(k => k.startsWith('av:') && PASS_AV.includes(k.slice(3))).map(k => item('av', k.slice(3), 0, `<span class="big">${avH(k.slice(3))}</span>`, 'Saison')).join('')}</div></div>
     <div class="panel stack"><h3>Tischfilz</h3><div class="shopgrid">${SHOP.felt.map(([id,l,p,a,b]) => item('felt', id, p, `<span class="sw" style="background:radial-gradient(circle at 50% 20%,${a},${b})"></span>`, l)).join('')}</div></div>
     <div class="panel stack"><h3>Kartenrücken</h3><div class="shopgrid">${SHOP.back.map(([id,l,p,a,b]) => item('back', id, p, `<span class="bk" style="background:repeating-linear-gradient(45deg,${a} 0 6px,${b} 6px 12px)"></span>`, l)).join('')}</div></div>
