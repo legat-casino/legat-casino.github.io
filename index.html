@@ -1703,6 +1703,20 @@ button.zh{cursor:pointer}
 
 .evbox{border:1px solid rgba(226,182,74,.55);background:linear-gradient(135deg,rgba(226,182,74,.16),rgba(0,0,0,0) 60%),var(--panel,rgba(0,0,0,.2))}
 .evhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nicobox{border:1px solid rgba(168,110,255,.7);background:linear-gradient(135deg,rgba(150,90,255,.28),rgba(0,0,0,0) 65%),var(--panel,rgba(0,0,0,.2))}
+.nicobox .evtag{background:#a86eff;color:#160a2a}
+.nicobig{display:flex;gap:10px;flex-wrap:wrap}
+.nicobig>div{flex:1 1 130px;border:1px solid rgba(168,110,255,.4);border-radius:10px;padding:8px 12px;background:rgba(20,8,40,.35)}
+.nicobig small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.nicobig b{font-family:var(--f-num);font-size:22px;color:#cfa8ff}
+.nicobig b.gain{color:var(--win)}
+.btn.nico{background:linear-gradient(180deg,#b98bff,#7d3fe0)!important;color:#fff!important;border-color:#9b62ff!important}
+.nicohome{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid rgba(168,110,255,.7);border-radius:12px;padding:10px 14px;background:linear-gradient(135deg,rgba(150,90,255,.3),rgba(20,8,40,.4))}
+.nicohome b{color:#e2ccff}
+body.nicomode .purse b{color:#cfa8ff}
+body.nicomode .purse small{color:#cfa8ff}
+body.nicomode .wallet>div:first-child b{color:#cfa8ff}
+.nicotag{display:inline-block;font:800 10px var(--f-body);letter-spacing:.1em;text-transform:uppercase;background:#a86eff;color:#160a2a;padding:2px 6px;border-radius:4px;vertical-align:middle}
 .evtag{font:800 11px var(--f-body);letter-spacing:.14em;text-transform:uppercase;background:var(--brass);color:#1b1408;padding:4px 9px;border-radius:4px;transform:skewX(-8deg)}
 .evprizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .evp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(0,0,0,.25);text-align:center}
@@ -1833,6 +1847,11 @@ button.zh{cursor:pointer}
 <div id="ctxmenu" class="ctxmenu" role="menu" hidden></div>
 
 <script type="module">
+/* 3.0: Nico-Event (Rest des Codes weiter unten bei der Eventwoche) */
+const NICO_EV = { id: 'nico1', start: Date.UTC(2026, 11, 7, 0, 0), end: Date.UTC(2026, 11, 9, 23, 0), amount: 100000 };
+const NICO_GAMES = new Set(['bj', 'slots', 'roulette', 'horses', 'mines', 'hilo', 'crash', 'loot', 'lite']);
+const NICO_START = new Set(['slots', 'roulette', 'horses', 'mnstart', 'hlstart', 'crbet', 'loot', 'lite', 'bjcreate']);
+const NICO = { on: false, real: 0, rows: null, at: 0, loading: false, paying: false, busy: false };
 import { firebaseConfig } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut,
@@ -2279,7 +2298,7 @@ async function resyncPlayer(){
   if (SAVE.resyncing) return; SAVE.resyncing = true;
   try {
     const s = await getDocFromServer(doc(fs, 'players', uid));
-    if (s.exists()){ SAVE.base = SAVE.ack = s.data(); P = norm(structuredClone(s.data())); SAVE.rev = P.rev || 0; SAVE.dirty = false; HL.run = null; MN.run = null; renderAll();
+    if (s.exists()){ SAVE.base = SAVE.ack = s.data(); P = norm(structuredClone(s.data())); nicoSync(s.data()); SAVE.rev = P.rev || 0; SAVE.dirty = false; HL.run = null; MN.run = null; renderAll();
       toast('Dein Spielstand wurde auf einem anderen Gerät oder Tab geändert. Hier ist jetzt der aktuelle Stand geladen.'); }
   } catch (e){ console.warn(e); toast('Speichern abgelehnt. Bitte lade die Seite neu.'); }
   finally { setTimeout(() => { SAVE.resyncing = false; }, 3000); }
@@ -2304,7 +2323,7 @@ function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.remov
 function genCode(len, alpha='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'){ let s=''; for(let i=0;i<len;i++) s+=alpha[rnd(alpha.length)]; return s; }
 /** the newer of two copies of a player (public copy, full document, or an older load) */
 const fresher = (a, b) => !a ? b : !b ? a : ((b.updated || 0) >= (a.updated || 0) ? b : a);
-const pl = id => id===uid ? P : fresher(PL.all?.[id], players[id]);
+const pl = id => id===uid ? (NICO.on && P ? { ...P, balance: NICO.real } : P) : fresher(PL.all?.[id], players[id]);
 const nameOf = id => pl(id)?.name || 'Spieler';
 const avOf = id => pl(id)?.avatar || '🙂';
 const isOnline = id => id===uid || (players[id] && Date.now() - (players[id].seen||0) < ONLINE_MS);
@@ -2317,7 +2336,7 @@ function friendIds(){
 }
 const isFriend = id => friendIds().includes(id);
 function limitState(){
-  const L = P?.limits; if (!L || (!L.win && !L.loss)) return null;
+  const L = P?.limits; if (!L || (!L.win && !L.loss) || NICO.on) return null;
   const profit = P.balance - L.base;
   if (L.win && profit >= L.win) return {hit:'win', profit};
   if (L.loss && -profit >= L.loss) return {hit:'loss', profit};
@@ -2513,7 +2532,7 @@ function applyPlayers(){
   if (PL.meLoaded){
     const newer = !P || ((mine?.rev || 0) !== (P.rev || 0) ? (mine?.rev || 0) > (P.rev || 0) : (mine?.updated || 0) >= (P.updated || 0));
     if (mine && !meta.hasPendingWrites && !SAVE.pending.size){ SAVE.base = mine; if (!SAVE.ack || (mine.rev || 0) >= (SAVE.ack.rev || 0)) SAVE.ack = mine; }
-    if (mine && !meta.hasPendingWrites && !SAVE.pending.size && !SAVE.dirty && newer){ P = norm(structuredClone(mine)); SAVE.rev = P.rev || 0; }
+    if (mine && !meta.hasPendingWrites && !SAVE.pending.size && !SAVE.dirty && newer){ P = norm(structuredClone(mine)); SAVE.rev = P.rev || 0; nicoSync(mine); }
     // the server is two or more steps ahead while this page still waits to save: this page is outdated, load the real state
     else if (mine && !meta.fromCache && P && (mine.rev || 0) > (P.rev || 0) + 1 && !SRV.busy) resyncPlayer();
     if (!meta.fromCache && !mine && !P) createPlayer();
@@ -2785,7 +2804,7 @@ function openTable(id){
   setTimeout(leaseLoop, 300);
   unsubT = onSnapshot(doc(fs,'tables',id), s => {
     if (!s.exists()){ if (!s.metadata.fromCache && tid===id){ T=null; renderAll(); } return; }
-    T = s.data(); if (!ACT.busy) pendingAct = false;   // 2.3.1: while my move is on its way the buttons stay locked
+    T = s.data(); if (!ACT.busy) pendingAct = false; nicoTable();   // 2.3.1: while my move is on its way the buttons stay locked
     { const sig = [T.phase, T.round, T.turn?.u, T.turn?.h, T.betUntil, Object.keys(T.hands || {}).length].join('|'); if (sig !== HOST.sig){ HOST.sig = sig; HOST.progress = Date.now(); } }
     reconcile(); afterTable(); try { crpTable(); } catch (e){ console.warn(e); } renderAll();
   }, e => console.warn(e));
@@ -3332,9 +3351,15 @@ function animateCards(root){
 /* =====================================================================
    v1.1 – Casino home, Glücksrad, Roulette, Automat, Pferderennen, Sportwetten
    ===================================================================== */
-const APP_VERSION = '2.9';
+const APP_VERSION = '3.0';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2' };
 const CHANGELOGS = {
+  '3.0': [
+    'Neu: das Nico-Event bis Mittwoch, 23:59 Uhr. Im Spieler-Tab holst du dir einmal 100.000 Nicos und spielst damit Blackjack, Automat, Roulette, Pferderennen, Mines, Higher Lower, Crash, Loot Lite und Advanced Loot',
+    'Alles, was du mit Nicos dazugewinnst, kommt nach dem Event als Legats auf dein Konto. Verlieren kannst du nichts',
+    'Im Nico-Modus steht oben dein Nico-Stand. Über „Zurück zu Legats“ spielst du wieder mit Legats. Blackjack-Tische, die im Nico-Modus eröffnet werden, sind Nico-Tische',
+    'Die Eventwoche läuft im Hintergrund weiter und ist nach dem Nico-Event wieder im Spieler-Tab zu sehen',
+  ],
   '2.9': [
     'Neu: Loot Lite, die kleine Version von Advanced Loot. Gleiche Cash Respins und vier Jackpots, schlichtes Design, Einsätze von 250 bis 5.000 ℒ, ab Level 35',
     'Advanced Loot öffnet sich jetzt ab Level 70',
@@ -7244,10 +7269,10 @@ const SCROLL = {};
 const BAL = { shown: null, raf: 0 };
 function tweenBalance(to){
   const el = $('pbal'); if (!el) return;
-  if (BAL.shown == null || reduceMotion || Math.abs(to - BAL.shown) < 2){ BAL.shown = to; el.textContent = fmt(to) + ' ℒ'; return; }
+  if (BAL.shown == null || reduceMotion || Math.abs(to - BAL.shown) < 2){ BAL.shown = to; el.textContent = fmt(to) + (NICO.on ? ' N' : ' ℒ'); return; }
   const from = BAL.shown, t0 = performance.now(), d = 520;
   cancelAnimationFrame(BAL.raf);
-  const step = now => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3); const v = Math.round(from + (to - from) * e); BAL.shown = v; el.textContent = fmt(v) + ' ℒ'; if (k < 1) BAL.raf = requestAnimationFrame(step); };
+  const step = now => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3); const v = Math.round(from + (to - from) * e); BAL.shown = v; el.textContent = fmt(v) + (NICO.on ? ' N' : ' ℒ'); if (k < 1) BAL.raf = requestAnimationFrame(step); };
   BAL.raf = requestAnimationFrame(step);
 }
 /** settings in Konto: sound and vibration */
@@ -9428,9 +9453,10 @@ function renderHome(){
     ${SRV.notice?.text ? `<div class="sitenote" role="status">📢 ${esc(SRV.notice.text)}</div>` : ''}
     <section class="hero">
       <div><p class="eyebrow">${greet}, ${esc(P?.name || '')}</p><h1>Legat <span>Casino</span></h1></div>
-      <div class="wallet"><div><small>Legats</small><b class="num">${fmt(P ? P.balance - hold - slotQNet() : 0)} ℒ</b></div><div><small>Bank</small><b class="num">${fmt(P?.euro || 0)} €</b></div></div>
+      <div class="wallet"><div><small>${NICO.on ? 'Nicos' : 'Legats'}</small><b class="num">${fmt(P ? P.balance - hold - slotQNet() : 0)} ${NICO.on ? 'N' : 'ℒ'}</b></div><div><small>Bank</small><b class="num">${fmt(P?.euro || 0)} €</b></div></div>
     </section>
-    ${isBroke() ? reviveBox() : needBank() ? bankBox() : ''}
+    ${nicoHomeH()}
+    ${NICO.on ? '' : isBroke() ? reviveBox() : needBank() ? bankBox() : ''}
     <button class="wheelbanner${W.ready ? '' : ' done'}" data-act="openwheel">
       <span class="mini-wheel" aria-hidden="true">${wheelSVG(64)}</span>
       <span><b>${W.ready ? 'Glücksrad: einmal am Tag gratis drehen' : 'Glücksrad: morgen wieder'}</b><br><span class="muted small">${W.ready ? `Tag ${W.streak} in Folge · Legats, Euro oder Shop-Sachen` : `Heute schon gedreht · Serie: ${P?.daily?.streak || 0} Tage`}</span></span>
@@ -9489,6 +9515,7 @@ function standUp(target){
 }
 function setPlaying(g){ withPlayer(d => { const v = g || null; if (d.playing === v) return false; d.playing = v; return true; }); }
 function openGame(g){
+  if (NICO.on && g && !NICO_GAMES.has(g)){ nicoSet(false); toast(`${GAME_NAMES[g] || 'Das'} geht nur mit Legats. Du spielst wieder mit Legats.`); }
   game = g; SP.slip = null; setPlaying(g);
   requestAnimationFrame(() => { const v = $({ bj: 'tv' }[g] || 'g-' + g); if (v){ v.classList.remove('gin'); void v.offsetWidth; v.classList.add('gin'); } });
   if (TUTS[g] && !tutSeen(g)) setTimeout(() => { if (game === g && !modalKind) openTut(g, true); }, 350);
@@ -9532,6 +9559,10 @@ document.addEventListener('click', e => {
     case 'tgshare': tgShare(); break;
     case 'tgreload': TG.err = ''; tgLoad(); break;
     case 'tgmode': tgMode(b.dataset.v); break;
+    case 'nicoget': nicoGet(); break;
+    case 'nicoon': if (nicoSet(true)){ if (standUp(null)){ setTab('table'); openGame(null); } renderAll(); } break;
+    case 'nicooff': nicoSet(false, true); renderAll(); break;
+    case 'nicoplay': if (standUp(b.dataset.g) && (NICO.on || nicoSet(true))){ setTab('table'); openGame(b.dataset.g); renderAll(); } break;
     case 'evplay': if (standUp(b.dataset.g)){ setTab('table'); openGame(b.dataset.g); renderAll(); } break;
     case 'tgunew': tgNew(); break;
     case 'openwheel': wheelMsg = ''; openModal('wheel'); break;
@@ -9575,10 +9606,11 @@ function renderTop(){
   }
   lastBal = shown;
   if (P) tweenBalance(P.balance - hold - slotQNet()); else { b.textContent = '–'; BAL.shown = null; }
+  document.body.classList.toggle('nicomode', NICO.on);
   renderIsland();
   $('ver').textContent = `Legat Casino · Version ${APP_VERSION}`;
-  { const h = P ? `${avH(P.avatar)} ${esc(P.name)}` : 'Konto'; if ($('pname').innerHTML !== h) $('pname').innerHTML = h; }
-  $('peur').textContent = P ? `Bank ${fmt(P.euro)} €${P.owed > 0 ? ` · ⏳ +${fmt(P.owed)} ℒ` : ''}` : '';
+  { const h = NICO.on ? '🟣 Nicos' : P ? `${avH(P.avatar)} ${esc(P.name)}` : 'Konto'; if ($('pname').innerHTML !== h) $('pname').innerHTML = h; }
+  $('peur').textContent = NICO.on ? `Legats ${fmt(NICO.real)} ℒ` : P ? `Bank ${fmt(P.euro)} €${P.owed > 0 ? ` · ⏳ +${fmt(P.owed)} ℒ` : ''}` : '';
   renderBell();
   const el = $('daily');
   if (el.innerHTML) el.innerHTML = '';   // the daily bonus is now the Glücksrad on the casino home
@@ -9741,6 +9773,116 @@ function sendMsg(x, k){
 }
 $('chatform').addEventListener('submit', e => { e.preventDefault(); const i = $('chatx'); const x = i.value.trim(); if (x){ sendMsg(x,'t'); i.value=''; } });
 
+/* ---------- 3.0: Nico-Event. Bis Mittwoch, 09.12.2026, 23:59 Uhr: jeder holt sich einmal 100.000 Nicos und spielt damit.
+   Danach kommt der Gewinn (Nicos über 100.000) als Legats aufs Konto. Die Kasse rechnet (functions/nico.js, gleiche Daten).
+   Im Nico-Modus zeigt P.balance die Nicos, die echten Legats stehen in NICO.real (gespeichert wird beides nie vom Handy) ---------- */
+const nicoLive = () => NOW() >= NICO_EV.start && NOW() < NICO_EV.end;
+const nicoHas = () => !!(P?.nico && P.nico.id === NICO_EV.id);
+const nicoShow = () => nicoLive();
+const nicoFlag = a => NICO.on && NICO_START.has(a) ? { nico: true } : {};
+const nicoGain = () => nicoHas() ? Math.max(0, (P.nico.b || 0) - NICO_EV.amount) : 0;
+const nicoB = () => NICO.on ? P.balance : (P?.nico?.b || 0);
+/** in den Nico-Modus oder zurück. Gibt zurück, ob es geklappt hat */
+function nicoSet(on, user){
+  if (!P || on === NICO.on) return true;
+  if (on){
+    if (!nicoLive()) return toast('Das Nico-Event ist vorbei.'), false;
+    if (!nicoHas()) return toast('Hol dir zuerst deine 100.000 Nicos.'), false;
+    if (tid && !T?.nico) return toast('Verlass erst den Blackjack-Tisch.'), false;
+    NICO.real = P.balance; NICO.on = true; P.balance = P.nico.b || 0; ls.set('nicoOn', true);
+  } else {
+    if (user && tid && T?.nico) return toast('Verlass erst den Nico-Tisch.'), false;
+    P.balance = NICO.real; NICO.on = false; ls.set('nicoOn', false);
+  }
+  BAL.shown = null; lastBal = null; bet = Math.min(bet, Math.max(0, P.balance));
+  renderAll(); return true;
+}
+/** nach jedem Stand vom Server: src hat die echten Legats (falls balance drin ist) */
+function nicoSync(src){
+  if (!P) return;
+  if (NICO.on){
+    if (src && 'balance' in src) NICO.real = src.balance;
+    if (!nicoLive() || !nicoHas()){ NICO.on = false; P.balance = NICO.real; ls.set('nicoOn', false); }
+    else P.balance = P.nico.b || 0;
+  } else if (ls.get('nicoOn', false) && nicoLive() && nicoHas() && (!tid || T?.nico)){ NICO.real = P.balance; NICO.on = true; P.balance = P.nico.b || 0; }
+  nicoPayCheck();
+}
+/** nach dem Ende: die Auszahlung abholen (der Server macht das genau einmal) */
+function nicoPayCheck(){
+  if (NICO.paying || !P || NOW() < NICO_EV.end || !nicoHas() || P.nico.paid) return;
+  NICO.paying = true;
+  setTimeout(() => kasse('nicopay').catch(e => console.warn(e)).finally(() => { setTimeout(() => { NICO.paying = false; }, 30e3); }), 1500);
+}
+setInterval(() => { if (P && !document.hidden){ if (NICO.on && !nicoLive()) nicoSync(null); else nicoPayCheck(); } }, 30e3);
+function nicoPaidToast(x){
+  const tx = x.gain > 0 ? `Nico-Event vorbei: ${fmt(x.gain)} ℒ Gewinn sind auf deinem Konto!` : 'Nico-Event vorbei. Diesmal kein Gewinn, dafür auch nichts verloren.';
+  setTimeout(() => { toast('🟣 ' + tx); notify('🟣', tx, { tab: 'players' }); if (x.gain > 0) SFX.coins(); }, 800);
+}
+/** am Blackjack-Tisch: ein Nico-Tisch spielt mit Nicos, ein normaler mit Legats */
+function nicoTable(){
+  if (!T || !P || !!T.nico === NICO.on) return;
+  if (T.nico){
+    if (nicoLive() && nicoHas()){ NICO.real = P.balance; NICO.on = true; P.balance = P.nico.b || 0; ls.set('nicoOn', true); BAL.shown = null; toast('🟣 Nico-Tisch: Hier spielst du mit Nicos.'); }
+    else if (!T.hands?.[uid] && !T.esc?.[uid]){ toast(nicoLive() ? 'Das ist ein Nico-Tisch. Hol dir zuerst deine Nicos im Spieler-Tab.' : 'Das Nico-Event ist vorbei.'); setTimeout(() => { if (tid) leaveTable(); renderAll(); }, 0); }
+  } else { P.balance = NICO.real; NICO.on = false; ls.set('nicoOn', false); BAL.shown = null; toast('Das ist ein Legats-Tisch. Du spielst wieder mit Legats.'); }
+}
+async function nicoGet(){
+  if (NICO.busy) return; NICO.busy = true; renderAll();
+  try { await kasse('nicoget'); SFX.coins(); toast('🟣 100.000 Nicos abgeholt! Viel Glück.'); nicoSet(true); NICO.at = 0; }
+  catch (e){ toast(e.message); }
+  finally { NICO.busy = false; renderAll(); }
+}
+async function nicoLoad(){
+  if (NICO.loading || !P || Date.now() - NICO.at < 60e3) return;
+  NICO.loading = true;
+  try {
+    const q = await getDocs(query(collection(fs, 'players'), where('nico.id', '==', NICO_EV.id)));
+    NICO.rows = q.docs.map(x => { const v = x.data(); if (v.sel?.nm) NMC[x.id] = v.sel.nm; return { ...v.nico, id: x.id, name: v.name, avatar: v.avatar, ban: v.ban }; });
+    NICO.at = Date.now();
+  } catch (e){ quotaHit(e); console.warn(e); NICO.at = Date.now(); }
+  finally { NICO.loading = false; renderAll(); }
+}
+function nicoRows(){
+  const rows = (NICO.rows || []).filter(r => r.id !== uid);
+  if (nicoHas()) rows.push({ ...P.nico, b: nicoB(), id: uid, name: P.name, avatar: P.avatar });
+  return rows.filter(r => !r.ban || ADMIN).sort((a, b) => (b.b || 0) - (a.b || 0) || (b.r || 0) - (a.r || 0));
+}
+function nicoEndTxt(){ return 'Mittwoch, 23:59 Uhr'; }
+function nicoPanelH(){
+  const left = evLeft(NICO_EV.end - NOW());
+  const how = `<p class="muted" style="margin:0">Hol dir einmal <b style="color:#cfa8ff">100.000 Nicos</b> und spiel damit Blackjack, Automat, Roulette, Pferderennen, Mines, Higher Lower, Crash, Loot Lite oder Advanced Loot. Alles, was du bis ${nicoEndTxt()} <b>dazugewinnst</b>, bekommst du danach als Legats auf dein Konto. Verlieren kannst du nichts: Wer im Minus ist oder gar nicht spielt, bekommt 0.</p>`;
+  if (!nicoHas()) return `<div class="panel stack nicobox"><div class="evhead"><span class="evtag">Nico-Event</span><span class="muted small">noch ${left}</span></div>
+    <h2 style="margin:0">🟣 100.000 Nicos geschenkt</h2>${how}
+    <div><button class="btn nico" data-act="nicoget" ${NICO.busy ? 'disabled' : ''}>${NICO.busy ? 'Einen Moment …' : '100.000 Nicos abholen'}</button></div>
+    <p class="muted small" style="margin:0">Nicos gibt es nur in diesem Event. Mit Nicos gibt es keine XP und es zählt nicht für Statistik, Aufgaben und Erfolge. Die Eventwoche ist danach wieder da.</p></div>`;
+  const b = nicoB(), gain = Math.max(0, b - NICO_EV.amount), rows = nicoRows(), me = rows.findIndex(r => r.id === uid);
+  const tr = rows.slice(0, 15).map((r, i) => `<tr class="${r.id === uid ? 'me' : ''}"${r.id !== uid && players[r.id] ? ` data-act="profile" data-id="${esc(r.id)}"` : ''}><td class="rank">${i < 3 && r.b > NICO_EV.amount ? ['🥇', '🥈', '🥉'][i] : i + 1}</td>
+    <td><span class="av">${avH(r.avatar || '🙂')}</span><b>${nameH(r.id, r.name || 'Spieler')}</b>${r.id === uid ? ' <span class="muted">(du)</span>' : ''}</td>
+    <td class="r num"><b>${fmt(r.b || 0)}</b></td><td class="r num" style="color:${(r.b || 0) > NICO_EV.amount ? 'var(--win)' : 'var(--muted)'}">${fmt(Math.max(0, (r.b || 0) - NICO_EV.amount))} ℒ</td><td class="r num evbest">${r.r || 0}</td></tr>`).join('');
+  const meLine = me >= 15 ? `<p class="small" style="margin:0">Du bist auf Platz ${me + 1}.</p>` : '';
+  return `<div class="panel stack nicobox">
+    <div class="evhead"><span class="evtag">Nico-Event</span><span class="muted small">noch ${left}</span></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">🟣 Nico-Event</h2>${NICO.on ? '<button class="btn sm" data-act="nicooff">Zurück zu Legats</button>' : '<button class="btn nico sm" data-act="nicoon">Mit Nicos spielen</button>'}</div>
+    <div class="nicobig"><div><small>Deine Nicos</small><b>${fmt(b)} N</b></div><div><small>Bekommst du ${nicoEndTxt().split(',')[0]}</small><b class="${gain ? 'gain' : ''}">${fmt(gain)} ℒ</b></div></div>
+    ${how}
+    ${rows.length ? `<div class="scroll"><table class="board evtbl"><thead><tr><th>#</th><th>Spieler</th><th class="r">Nicos</th><th class="r">Gewinn</th><th class="r evbest">Runden</th></tr></thead><tbody>${tr}</tbody></table></div>` : ''}
+    ${meLine}
+    <p class="muted small" style="margin:0">Mit Nicos gibt es keine XP und es zählt nicht für Statistik, Aufgaben und Erfolge. Kisten, Sportwetten, Poker, Loono und Geschenke gehen nur mit Legats. Nicos, die beim Ende noch in einer offenen Runde liegen (Blackjack-Einsatz, Mines, Higher Lower), zählen nicht mit.</p></div>`;
+}
+/** nach dem Event: das Ergebnis über der Eventwoche (drei Tage lang) */
+function nicoDoneH(){
+  if (!nicoHas() || NOW() < NICO_EV.end || NOW() > NICO_EV.end + 3 * 864e5) return '';
+  const x = P.nico, gain = x.paid ? x.gain || 0 : Math.max(0, (x.b || 0) - NICO_EV.amount);
+  return `<div class="panel nicobox" style="padding:12px 16px"><span class="evtag" style="background:#a86eff;color:#160a2a">Nico-Event vorbei</span>
+    <p style="margin:8px 0 0">Du hattest am Ende <b class="num">${fmt(x.b || 0)} Nicos</b>. ${gain > 0 ? `Dein Gewinn: <b class="num" style="color:var(--win)">${fmt(gain)} ℒ</b>${x.paid ? ' ist auf deinem Konto.' : ' kommt gleich auf dein Konto.'}` : 'Diesmal kein Gewinn, aber auch nichts verloren.'}</p></div>`;
+}
+/** auf der Startseite: Hinweis aufs Event, im Nico-Modus der Schalter zurück */
+function nicoHomeH(){
+  if (!P || !nicoLive()) return '';
+  if (NICO.on) return `<div class="nicohome"><span>🟣 <b>Du spielst mit Nicos.</b> <span class="muted small">Gewinn bisher: <b class="num">${fmt(Math.max(0, P.balance - NICO_EV.amount))} ℒ</b> · Nicos gehen in Blackjack, Automat, Roulette, Pferderennen, Mines, Higher Lower, Crash und Loot</span></span><button class="btn sm" data-act="nicooff">Zurück zu Legats</button></div>`;
+  return `<div class="nicohome"><span>🟣 <b>Nico-Event bis Mittwoch, 23:59</b><br><span class="muted small">${nicoHas() ? `Du hast ${fmt(P.nico.b || 0)} Nicos. Was du dazugewinnst, bekommst du als Legats.` : '100.000 Nicos geschenkt: Was du damit gewinnst, bekommst du als Legats.'}</span></span>${nicoHas() ? '<button class="btn nico sm" data-act="nicoon">Mit Nicos spielen</button>' : `<button class="btn nico sm" data-act="nicoget" ${NICO.busy ? 'disabled' : ''}>Nicos abholen</button>`}</div>`;
+}
+
 /* ---------- 2.6: Eventwoche. Jede Woche ein Spiel: wer darin von Montag bis Sonntag am meisten gewinnt, gewinnt die Woche.
    Der Server zählt mit (players/{uid}.ev) und zahlt Platz 1 bis 3 nach dem Wochenende aus (gleiche Liste und Preise wie in functions/event.js) ---------- */
 const EV_GAMES = ['crash', 'bj', 'slots', 'mines', 'roulette', 'hilo', 'horses'];
@@ -9802,7 +9944,7 @@ function renderPlayers(){
   if (!P){ el.innerHTML = `<div class="panel"><p class="muted">Lädt …</p></div>`; return; }
   const D = debts(), wk = weekId();
   if (boardMode === 'all') loadAllPlayers();
-  evLoad();
+  if (nicoShow()) nicoLoad(); else evLoad();
   const ids = boardMode==='friends' ? [uid, ...friendIds()] : [...new Set([uid, ...Object.keys(PL.all || players)])];
   const val = p => boardScope==='week' ? (p.week?.id===wk ? p.week.net : 0) : wealth(p);
   // equal values (e.g. everyone who still has the starting money) keep a fixed order instead of swapping on every update
@@ -9825,7 +9967,7 @@ function renderPlayers(){
     : '<th class="r">Vermögen</th><th class="r">Legats</th><th class="r">Euro</th><th class="r">Hände</th><th class="r">S / N / U</th>';
   const keep = $('fcode')?.value;
   el.innerHTML = `<div class="stack">
-    ${evPanelH()}
+    ${nicoShow() ? nicoPanelH() : nicoDoneH() + evPanelH()}
     <div class="panel stack">
       <div class="row" style="justify-content:space-between"><h2>Rangliste</h2>
       <div class="row">
@@ -9901,7 +10043,7 @@ async function srvCall(name, data = {}){
 }
 /* ---------- 2.0: Server-Kasse. The server draws, books and saves; the app only shows it ---------- */
 /* 2.3: these fields of the player document only the Server-Kasse changes (the same list is in the Firebase rules) */
-const LOCKED_F = ['balance', 'euro', 'log', 'stats', 'lowMark', 'week', 'tasks', 'streaks', 'owned', 'hist', 'crash', 'brokeAt', 'shift', 'owed', 'owedDay', 'games', 'crates', 'bjOpen', 'bank', 'auc', 'ach', 'xp', 'wch', 'tips', 'tipWon', 'revives', 'kst', 'items', 'giftedTotal', 'db', 'd0', 'daily', 'bets', 'ref', 'ban', 'ledger', 'mines', 'hilo', 'hrace', 'rmax', 'tegel', 'ev', 'tgu'];
+const LOCKED_F = ['balance', 'euro', 'log', 'stats', 'lowMark', 'week', 'tasks', 'streaks', 'owned', 'hist', 'crash', 'brokeAt', 'shift', 'owed', 'owedDay', 'games', 'crates', 'bjOpen', 'bank', 'auc', 'ach', 'xp', 'wch', 'tips', 'tipWon', 'revives', 'kst', 'items', 'giftedTotal', 'db', 'd0', 'daily', 'bets', 'ref', 'ban', 'ledger', 'mines', 'hilo', 'hrace', 'rmax', 'tegel', 'ev', 'tgu', 'nico'];
 const KASSE_ON = true;   // false = everything is played on the device again, as in 1.7 (the way back)
 /** wake the Server-Kasse early (after login and when coming back), so the first crate or spin doesn't wait for a cold start. No database involved */
 function srvWarm(){
@@ -9927,7 +10069,7 @@ function kasse(a, p = {}, stillOk){
 async function kasseNow(a, p = {}){
   if (!P || P.ban) throw new Error('Nicht angemeldet.');
   try {
-    const r = await srvCall('kasse', { a, ...p, rev: P.rev || 0 });
+    const r = await srvCall('kasse', { a, ...p, ...nicoFlag(a), rev: P.rev || 0 });
     if (!SRV.busy && !SAVE.pending.size && (r.doc?.rev || 0) > (P.rev || 0)) applySrv(r.doc);   // otherwise the live update brings it
     if (r.prog) srvProg(r.prog);
     return r.out;
@@ -9943,9 +10085,10 @@ async function kasseRun(a, p = {}, stillOk){
   if (stillOk && !stillOk()) throw Object.assign(new Error('Abgebrochen.'), { skipped: true });   // 2.2.1: e.g. a Crash bet whose player has left before it was sent
   SRV.busy = true;
   try {
-    const r = await srvCall('kasse', { a, ...p, rev: P.rev || 0 });
+    const r = await srvCall('kasse', { a, ...p, ...nicoFlag(a), rev: P.rev || 0 });
     applySrv(r.doc);
     if (r.prog) srvProg(r.prog);
+    if (r.nicoPaid) nicoPaidToast(r.nicoPaid);
     if (r.owed){ const tx = `${fmt(r.owed)} ℒ aus dem alten Tageslimit gutgeschrieben${P.owed ? `, noch ${fmt(P.owed)} ℒ ausstehend` : ''}.`; setTimeout(() => toast(tx), 1500); }
     if (r.auc){ const x = r.auc, n = KITEM[x.k]?.n || 'Item';
       if (!KS.aucOpen){ const tx = x.sold ? `${n} versteigert für ${fmt(x.price)} ℒ (+${fmt(x.net)} ℒ)` : `${n}: kein Gebot, das Item ist zurück`; toast('🔨 ' + tx); notify('🔨', tx, { tab: 'table', game: 'kisten' }); if (x.sold) SFX.coins(); }
@@ -9968,7 +10111,7 @@ function srvProg(g){
 }
 function applySrv(doc){
   if (!doc || !Object.keys(doc).length) return;   // nothing in the player document changed (e.g. a safe field in Mines)
-  P = { ...P, ...doc }; SAVE.rev = doc.rev;
+  P = { ...P, ...doc }; SAVE.rev = doc.rev; nicoSync(doc);
   SAVE.base = { ...(SAVE.base || P), ...doc }; SAVE.ack = { ...(SAVE.ack || P), ...doc };
   renderAll(); pubSync();
 }
@@ -10264,6 +10407,7 @@ new ResizeObserver(() => moveTabInd()).observe(document.getElementById('top'));
 function setTab(t){
   if (tab === 'table' && t !== 'table' && game === 'loono' && !loExitOk()) return;
   if (tab === 'chat' && t !== 'chat' && CH.open) closeChat();
+  if (NICO.on && (t === 'bank' || t === 'shop') && !(tid && T?.nico)){ nicoSet(false); toast('Bank und Shop gehen nur mit Legats. Du spielst wieder mit Legats.'); }
   const from = tab; SCROLL[from] = window.scrollY; closeCtx();
   tab = t; shopConfirm = null;
   for (const b of document.querySelectorAll('nav.tabs button')) b.setAttribute('aria-selected', b.dataset.tab===t);
