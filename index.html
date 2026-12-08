@@ -10115,11 +10115,11 @@ function spritzePanelH(){
   if (!P) return '';
   const b = bstNow(), done = b.sd === bDayB();
   const card = lv => { const S = BST.spr[lv], pr = sprPrice(lv), conf = bConfirm === 'spr:' + lv;
-    return `<div class="sprc lv${lv}"><span class="ztag">Stufe ${lv}</span><b class="num">${pctT(S.b)}</b><span class="small">vom Reingewinn in allen Spielen, höchstens ${Math.round(S.b * 100)}\u00a0% vom Einsatz</span>
+    return `<div class="sprc lv${lv}"><span class="ztag">Stufe ${lv}</span><b class="num">${pctT(S.b)}</b><span class="small">auf den ganzen Reingewinn in allen Spielen</span>
       <span class="small muted">für ${fmt(pr * S.m)} ℒ Einsatz, höchstens 2 Stunden</span>
       <button class="btn${conf ? ' gold' : ''} sm" data-act="spritze" data-lv="${lv}"${done || b.spr ? ' disabled' : ''}>${b.spr ? 'Läuft' : done ? 'Morgen wieder' : conf ? `Für ${fmt(pr)} ℒ kaufen?` : `${fmt(pr)} ℒ`}</button></div>`; };
   return `<div class="panel stack zspr"><h3 style="margin:0">💉 Max Spezial Spritze</h3>
-    <p class="muted small" style="margin:0">Gilt für alle Spiele, bis ihr Einsatz-Guthaben verspielt ist, höchstens 2 Stunden. Jede Runde zählt, auch verlorene. Kostet einen Teil deines Kontostands (${Math.round(BST.spr[1].pct * 100)}, ${Math.round(BST.spr[2].pct * 100)} oder ${Math.round(BST.spr[3].pct * 100)} %, höchstens ${fmt(BST.spr[1].max)}, ${fmt(BST.spr[2].max)} oder ${fmt(BST.spr[3].max)} ℒ), also für alle gleich teuer. Im Schnitt bringt sie mehr zurück, als sie kostet. Einmal am Tag.</p>
+    <p class="muted small" style="margin:0">Gilt 2 Stunden für alle Spiele und legt den Prozentsatz auf deinen ganzen Reingewinn drauf (Beispiel +30\u00a0%, 1.000 gesetzt, 10.000 raus: +2.700). Sie endet früher, wenn ihr Einsatz-Guthaben verspielt ist. Jede Runde zählt, auch verlorene. Kostet einen Teil deines Kontostands (${Math.round(BST.spr[1].pct * 100)}, ${Math.round(BST.spr[2].pct * 100)} oder ${Math.round(BST.spr[3].pct * 100)} %, höchstens ${fmt(BST.spr[1].max)}, ${fmt(BST.spr[2].max)} oder ${fmt(BST.spr[3].max)} ℒ), also für alle gleich teuer. Im Schnitt bringt sie mehr zurück, als sie kostet. Einmal am Tag.</p>
     <div class="sprgrid">${[1, 2, 3].map(card).join('')}</div></div>`;
 }
 /** the little bar above a game: booster running, or one waiting in the inventory */
