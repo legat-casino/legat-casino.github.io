@@ -10136,7 +10136,12 @@ function bchipH(g){
   const it = bstNow().inv.find(x => x.g === g);
   return it ? `<button class="bchip idle r-${it.r}" data-act="bact" data-id="${esc(it.id)}">🍀 ${BST.r[it.r].n}-Booster für ${esc(GAME_NAMES[g])} aktivieren</button>` : '';
 }
-function boostWonToast(n){ setTimeout(() => { toast(`🍀 Booster-Bonus +${fmt(n)} ℒ`); }, 1600); }
+/** 08.12.: the bonus shows when the game's animation is over (Cash Respins take long): until then it is held back like the win itself */
+function boostWonToast(n){
+  if (hold > 0){ hold += n; renderAll(); }
+  const show = () => { if (hold || R.busy || S.busy || H.busy || wheelBusy) return setTimeout(show, 300); toast(`🍀 Booster-Bonus +${fmt(n)} ℒ`); };
+  setTimeout(show, 1600);
+}
 function boostGotToast(list){
   list.forEach((x, i) => setTimeout(() => { const tx = `Neuer Luck Booster: ${BST.r[x.r]?.n || ''} für ${GAME_NAMES[x.g] || x.g}`; toast('🍀 ' + tx); notify('🍀', tx, { tab: 'shop' }); }, 2400 + i * 2200));
 }
