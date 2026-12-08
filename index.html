@@ -7485,8 +7485,14 @@ function suspicious(p){
   const last = L[L.length - 1];
   if (last.B !== p.balance || last.E !== (p.euro ?? START_EURO)) return true;
   for (let i = 1; i < L.length; i++){
-    if (L[i-1].B + L[i].b !== L[i].B || L[i-1].E + L[i].e !== L[i].E) return true;
     if (L[i].r === '?' && (L[i].b > 0 || L[i].e > 0)) return true;
+    if (L[i-1].B + L[i].b === L[i].B && L[i-1].E + L[i].e === L[i].E) continue;
+    // 08.12.: bis dahin buchte der Server einen Booster-Bonus beim Automaten mitten zwischen den Drehs.
+    // Einträge derselben Aktion (gleiche Zeit) zählen darum zusammen
+    let j = i, b = L[i].b, e = L[i].e, boost = /^(Luck Booster|Max Spezial Spritze)/.test(L[i].r || '');
+    while (j + 1 < L.length && L[j+1].t === L[i].t){ j++; b += L[j].b; e += L[j].e; boost ||= /^(Luck Booster|Max Spezial Spritze)/.test(L[j].r || ''); }
+    if (!boost || L[i-1].B + b !== L[j].B || L[i-1].E + e !== L[j].E) return true;
+    i = j;
   }
   return false;
 }
