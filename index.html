@@ -3995,7 +3995,7 @@ function renderSlots(){
   <div class="felt sfelt" style="${feltStyle(uid)}">
     <div class="slotmachine"><div class="reels">${reels}<div class="payline" aria-hidden="true"></div></div></div>
     ${jpBar()}
-    <div class="status" id="slotres">${res?.jp ? `<span class="jpwin">💥 JACKPOT! +${fmt(res.jp)} ℒ</span>` : res ? (res.pay ? `<span style="color:var(--win)">Gewonnen: ${fmt(res.pay)} ℒ</span>` : 'Leider nichts') : 'Drei gleiche auf der Mittellinie gewinnen'}</div>
+    <div class="status" id="slotres">${res?.jp ? `<span class="jpwin">💥 JACKPOT! +${fmt(res.jp)} ℒ</span>` : res ? (res.pay ? `<span style="color:var(--win)">Gewonnen: ${fmt(res.pay)} ℒ${res.bonus ? ` · 🍀 +${fmt(res.bonus)} ℒ Booster` : ''}</span>` : 'Leider nichts') : 'Drei gleiche auf der Mittellinie gewinnen'}</div>
     <div class="controls">
       ${slotQ() ? `<p class="muted small" style="margin:0">⏳ Noch ${slotQ().spins.length} vorbereitete ${slotQ().spins.length === 1 ? 'Dreh' : 'Drehs'} à ${fmt(slotQ().bet)} ℒ. Danach kannst du den Einsatz wieder ändern.</p>` : chipPicker(S.bet, 'sbet', 5000)}
       ${S.auto ? `<button class="btn gold spinbtn" data-act="sautostop">Auto stoppen · ${S.auto === Infinity ? `läuft (${S.spun || 0} Drehs)` : 'noch ' + S.auto}</button>`
@@ -4013,10 +4013,10 @@ function renderSlots(){
 /* 2.1: spins the server already played but that were not shown (auto-spin stopped in the middle of a package).
    They wait in P.slotq and come first next time; until then the header leaves their result out. */
 const slotQ = () => P?.slotq?.spins?.length ? P.slotq : null;
-const slotQNet = (q = slotQ()) => q ? q.spins.reduce((a, x) => a + x.pay - q.bet + (x.jp || 0), 0) : 0;
+const slotQNet = (q = slotQ()) => q ? q.spins.reduce((a, x) => a + x.pay - q.bet + (x.jp || 0) + (x.bonus || 0), 0) : 0;
 // Firebase can't store lists inside lists: the three reels are kept as one flat list of nine symbols
-const slotFlat = x => x.reels ? { r: x.reels.flat(), pay: x.pay, mult: x.mult, ...(x.jp ? { jp: x.jp } : {}) } : x;
-const slotUnflat = x => x.r ? { reels: [x.r.slice(0, 3), x.r.slice(3, 6), x.r.slice(6, 9)], pay: x.pay, mult: x.mult, ...(x.jp ? { jp: x.jp } : {}) } : x;
+const slotFlat = x => x.reels ? { r: x.reels.flat(), pay: x.pay, mult: x.mult, ...(x.jp ? { jp: x.jp } : {}), ...(x.bonus ? { bonus: x.bonus } : {}) } : x;
+const slotUnflat = x => x.r ? { reels: [x.r.slice(0, 3), x.r.slice(3, 6), x.r.slice(6, 9)], pay: x.pay, mult: x.mult, ...(x.jp ? { jp: x.jp } : {}), ...(x.bonus ? { bonus: x.bonus } : {}) } : x;
 function slotQSave(q){ withPlayer(d => { d.slotq = q && q.spins.length ? { bet: q.bet, spins: q.spins.map(slotFlat) } : null; return true; }); }
 /** up to n spins from the waiting ones (no server call) */
 function slotTake(n){
@@ -4034,22 +4034,22 @@ async function slotFetch(n){
   S.busy = true; renderAll();
   document.querySelectorAll('[data-act="sspin"],[data-act="sbet"],[data-act="sauto"],[data-act="sautoinf"]').forEach(x => x.disabled = true);
   const B0 = P.balance - slotQNet(), bet = S.bet;
-  try { const r = await kasse('slots', { bet, n, stop: S.stop }); S.pk = { B0, Bf: P.balance - slotQNet(), cum: 0, bet, bonus: SRV.boost || 0, left: r.spins.length }; return r.spins; }
+  try { const r = await kasse('slots', { bet, n, stop: S.stop }); S.pk = { B0, Bf: P.balance - slotQNet(), cum: 0, bet, bonus: Math.max(0, (SRV.boost || 0) - r.spins.reduce((a, x) => a + (x.bonus || 0), 0)), left: r.spins.length }; return r.spins; }
   catch (e){ S.busy = false; toast(e.message); renderAll(); return null; }
 }
 /** a spin the server already played: statistics, achievements, what the header shows */
 function slotBook(sp){
   const k = S.pk, c = sp.reels.map(r => r[1]);
   hold = k.Bf - (k.B0 + k.cum - k.bet);
-  k.cum += sp.pay - k.bet + (sp.jp || 0); k.left = (k.left || 0) - 1;
+  k.cum += sp.pay - k.bet + (sp.jp || 0) + (sp.bonus || 0); k.left = (k.left || 0) - 1;
   jpFeed(k.bet);
 }
 async function slotSpin(pre){
   if (S.busy && !pre) return null;
-  let reels, center, mult, pay, jp;
+  let reels, center, mult, pay, jp, bonus = 0;
   if (KASSE_ON){
     const sp = pre || (await slotFetch(1))?.[0]; if (!sp) return null;
-    slotBook(sp); ({ reels, pay, mult } = sp); center = reels.map(r => r[1]); jp = sp.jp || 0;
+    slotBook(sp); ({ reels, pay, mult } = sp); bonus = sp.bonus || 0; center = reels.map(r => r[1]); jp = sp.jp || 0;
   } else {
     const err = betError(S.bet, 50, 5000); if (err){ toast(err); return null; }
     reels = [0,1,2].map(() => [slotSym(), slotSym(), slotSym()]);
@@ -4074,8 +4074,10 @@ async function slotSpin(pre){
     setTimeout(() => slotHere() && SFX.card(), (1.1 + i*0.45)*1000);
   }
   await secs(2150);
-  S.reels = reels; S.busy = false; S.res = { pay }; S.win = pay ? slotMask(center) : [0,0,0];
-  if (KASSE_ON){ hold = S.pk.Bf - (S.pk.B0 + S.pk.cum) - (S.pk.left > 0 ? 0 : S.pk.bonus || 0); renderAll(); } else release();   // 09.12.: after the last spin of the package the Booster-Bonus shows too (before, it hid until the next spin)
+  if (KASSE_ON && !(S.pk.left > 0)) bonus += S.pk.bonus || 0;   // an old server sends one sum for the package
+  S.reels = reels; S.busy = false; S.res = { pay, bonus }; S.win = pay ? slotMask(center) : [0,0,0];
+  if (KASSE_ON){ hold = S.pk.Bf - (S.pk.B0 + S.pk.cum) - (S.pk.left > 0 ? 0 : S.pk.bonus || 0); renderAll(); } else release();
+  if (bonus > 0) toast(`🍀 Booster-Bonus +${fmt(bonus)} ℒ`);   // 09.12.: per spin, right when it shows   // 09.12.: after the last spin of the package the Booster-Bonus shows too (before, it hid until the next spin)
   S.endAt = Date.now() + 5000;
   if (center.every(s => s===5)) SFX.bj(); else if (!slotHere()) {} else if (pay > S.bet) SFX.win(); else if (pay > 0) SFX.push();
   if (jp){
@@ -4552,7 +4554,7 @@ function islandSlotsHTML(big){
   const auto = S.auto === Infinity ? `∞ · ${S.spun || 0}` : S.auto > 0 ? `noch ${S.auto}` : '';
   const res = S.res?.jp ? `<b class="num iwin">+${fmt(S.res.jp)}</b>` : spin ? '<b class="num">…</b>' : S.res?.pay ? `<b class="num iwin">+${fmt(S.res.pay)}</b>` : '<b class="num">–</b>';
   if (!big) return `<span class="islide islot"><span class="ireels">${reels}</span>${res}${auto ? `<span class="imore">${auto}</span>` : ''}</span>`;
-  const msg = S.res?.jp ? `💥 JACKPOT! +${fmt(S.res.jp)} ℒ` : spin ? 'Die Walzen drehen …' : S.res?.pay ? `Gewonnen: ${fmt(S.res.pay)} ℒ` : S.res ? 'Leider nichts' : '';
+  const msg = S.res?.jp ? `💥 JACKPOT! +${fmt(S.res.jp)} ℒ` : spin ? 'Die Walzen drehen …' : S.res?.pay ? `Gewonnen: ${fmt(S.res.pay)} ℒ${S.res.bonus ? ` · 🍀 +${fmt(S.res.bonus)} ℒ` : ''}` : S.res ? 'Leider nichts' : '';
   return `<div class="ibig">
     <div class="ibighead"><span>🎰 Automat</span><span class="muted small">${S.auto === Infinity ? `Auto ∞ · ${S.spun || 0} Drehs` : S.auto > 0 ? `Auto · noch ${S.auto}` : `Einsatz ${fmt(S.bet)} ℒ`}</span></div>
     <div class="ireels big">${reels}</div>
@@ -4623,7 +4625,7 @@ function renderIsland(){
     label = 'Crash läuft. Antippen: zu Crash, lange drücken: Auszahlen';
     html = islandCrashHTML(false);
   } else if (mode === 'slots'){
-    swapKey = 'slots'; key = ['slots', S.busy, S.reels.map(r => r[1]).join(), S.res?.pay, S.res?.jp, S.auto, S.spun].join('|');
+    swapKey = 'slots'; key = ['slots', S.busy, S.reels.map(r => r[1]).join(), S.res?.pay, S.res?.jp, S.res?.bonus, S.auto, S.spun].join('|');
     label = 'Automat läuft. Antippen: zum Automaten, lange drücken: vergrößern';
     html = islandSlotsHTML(false);
   } else {
@@ -10244,7 +10246,7 @@ async function kasseRun(a, p = {}, stillOk){
     applySrv(r.doc);
     if (r.prog) srvProg(r.prog);
     SRV.boost = r.boost || 0;
-    if (r.boost > 0) boostWonToast(r.boost, a);
+    if (r.boost > 0 && a !== 'slots') boostWonToast(r.boost, a);
     if (r.nicoPaid) nicoPaidToast(r.nicoPaid);
     if (r.owed){ const tx = `${fmt(r.owed)} ℒ aus dem alten Tageslimit gutgeschrieben${P.owed ? `, noch ${fmt(P.owed)} ℒ ausstehend` : ''}.`; setTimeout(() => toast(tx), 1500); }
     if (r.auc){ const x = r.auc, n = KITEM[x.k]?.n || 'Item';
