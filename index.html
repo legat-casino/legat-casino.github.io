@@ -4852,7 +4852,7 @@ document.addEventListener('click', e => {
 /* ---------- v1.4: Level, Erfahrung und Titel ---------- */
 const TITLES = [[1,'Neuling'],[3,'Stammgast'],[5,'Zocker'],[8,'Kartenhai'],[12,'High Roller'],[16,'Croupier-Schreck'],[20,'Casino-Legende'],[30,'Legat-Baron'],[40,'Legat-Kaiser'],[50,'Kasalla-König'],[60,'Goldene Wade'],[70,'Tischlegende'],[80,'Casino-Titan'],[90,'Unantastbar'],[99,'Torsten Legat persönlich']];
 const xpFor = stake => stake > 0 ? Math.round(10 + Math.sqrt(stake) / 2) : 0;     // 100 ℒ → 15 XP, 1.000 → 26, 50.000 → 122
-function levelOf(xp = 0){ let L = 1, need = 100; while (xp >= need && L < 99){ xp -= need; L++; need = 100 * L; } return { L, cur: xp, need }; }
+function levelOf(xp = 0){ let L = 1, need = 100; while (xp >= need && L < 99){ xp -= need; L++; need = 100 * L; } return L >= 99 ? { L, cur: need, need, max: true, over: xp } : { L, cur: xp, need }; }   // 99 is the top level: full bar, no next level
 const titleOf = L => TITLES.filter(t => t[0] <= L).pop()[1];
 const lvlReward = L => ({ l: 250 * L, e: L % 5 === 0 ? 200 * L : 0 });
 const lvlPill = p => { const L = levelOf(p?.xp || 0).L; return `<span class="lvl" title="${esc(titleOf(L))}">Lv ${L}</span>`; };
@@ -5011,9 +5011,9 @@ function progressCard(){
   }
   return `<section class="panel progcard">
     <div class="lvrow"><div class="lvbadge num" aria-label="Level ${lv.L}">${lv.L}</div>
-      <div class="lvinfo"><div class="row" style="justify-content:space-between;gap:6px"><b>${esc(titleOf(lv.L))}</b><span class="muted small num">${fmt(lv.cur)} / ${fmt(lv.need)} XP</span></div>
+      <div class="lvinfo"><div class="row" style="justify-content:space-between;gap:6px"><b>${esc(titleOf(lv.L))}</b><span class="muted small num">${lv.max ? 'Höchstes Level' : `${fmt(lv.cur)} / ${fmt(lv.need)} XP`}</span></div>
         <div class="xpbar"><i style="width:${(lv.cur / lv.need * 100).toFixed(1)}%"></i></div>
-        <span class="muted small">Level ${lv.L + 1}: +${fmt(nx.l)} ℒ${nx.e ? ` und ${fmt(nx.e)} €` : ''}${titleOf(lv.L + 1) !== titleOf(lv.L) ? ` · Titel „${esc(titleOf(lv.L + 1))}“` : ''}</span></div></div>
+        ${lv.max ? `<span class="muted small">Ganz oben angekommen, mehr Level gibt es nicht.</span>` : `<span class="muted small">Level ${lv.L + 1}: +${fmt(nx.l)} ℒ${nx.e ? ` und ${fmt(nx.e)} €` : ''}${titleOf(lv.L + 1) !== titleOf(lv.L) ? ` · Titel „${esc(titleOf(lv.L + 1))}“` : ''}</span>`}</div></div>
     <div class="tasks">${seg}${body}</div>
   </section>`;
 }
