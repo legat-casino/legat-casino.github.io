@@ -4034,14 +4034,14 @@ async function slotFetch(n){
   S.busy = true; renderAll();
   document.querySelectorAll('[data-act="sspin"],[data-act="sbet"],[data-act="sauto"],[data-act="sautoinf"]').forEach(x => x.disabled = true);
   const B0 = P.balance - slotQNet(), bet = S.bet;
-  try { const r = await kasse('slots', { bet, n, stop: S.stop }); S.pk = { B0, Bf: P.balance - slotQNet(), cum: 0, bet }; return r.spins; }
+  try { const r = await kasse('slots', { bet, n, stop: S.stop }); S.pk = { B0, Bf: P.balance - slotQNet(), cum: 0, bet, bonus: SRV.boost || 0, left: r.spins.length }; return r.spins; }
   catch (e){ S.busy = false; toast(e.message); renderAll(); return null; }
 }
 /** a spin the server already played: statistics, achievements, what the header shows */
 function slotBook(sp){
   const k = S.pk, c = sp.reels.map(r => r[1]);
   hold = k.Bf - (k.B0 + k.cum - k.bet);
-  k.cum += sp.pay - k.bet + (sp.jp || 0);
+  k.cum += sp.pay - k.bet + (sp.jp || 0); k.left = (k.left || 0) - 1;
   jpFeed(k.bet);
 }
 async function slotSpin(pre){
@@ -4075,7 +4075,7 @@ async function slotSpin(pre){
   }
   await secs(2150);
   S.reels = reels; S.busy = false; S.res = { pay }; S.win = pay ? slotMask(center) : [0,0,0];
-  if (KASSE_ON){ hold = S.pk.Bf - (S.pk.B0 + S.pk.cum); renderAll(); } else release();
+  if (KASSE_ON){ hold = S.pk.Bf - (S.pk.B0 + S.pk.cum) - (S.pk.left > 0 ? 0 : S.pk.bonus || 0); renderAll(); } else release();   // 09.12.: after the last spin of the package the Booster-Bonus shows too (before, it hid until the next spin)
   S.endAt = Date.now() + 5000;
   if (center.every(s => s===5)) SFX.bj(); else if (!slotHere()) {} else if (pay > S.bet) SFX.win(); else if (pay > 0) SFX.push();
   if (jp){
@@ -10080,7 +10080,7 @@ const bDaysT = it => { const d = Math.ceil((it.t + BST.ttl - Date.now()) / 864e5
 /** the booster that counts in a game right now: the higher bonus of game booster and Spritze */
 function bstFor(g){
   const b = bstNow(), a = b.act[g], s = BST.games.includes(g) ? b.spr : null;
-  if (a && (!s || a.b >= s.b)) return { kind: 'act', r: a.r, b: a.b, left: a.left, of: BST.r[a.r].v };
+  if (a && (!s || a.b > s.b)) return { kind: 'act', r: a.r, b: a.b, left: a.left, of: BST.r[a.r].v };
   if (s) return { kind: 'spr', lv: s.lv, b: s.b, left: s.left, end: s.end };
   return null;
 }
@@ -10104,7 +10104,7 @@ function boostPanelH(){
   const s = b.spr;
   return `<div class="panel stack zboost" id="boostpanel">
     <div class="row" style="justify-content:space-between;align-items:center"><div><span class="ztag">Neu</span><h3 style="margin:6px 0 0">🍀 Luck Booster</h3></div><span class="muted small">${b.inv.length} / ${BST.max}</span></div>
-    <p class="muted small" style="margin:0">Ein Booster gilt für ein Spiel und legt auf jeden Gewinn etwas drauf: den Prozentsatz vom Reingewinn, aber höchstens denselben Prozentsatz vom Einsatz (Beispiel +30\u00a0%, 1.000 gesetzt, 10.000 raus: +300). Er läuft nicht nach Zeit, sondern bis sein Einsatz-Guthaben verspielt ist. Jede Runde zählt, auch verlorene. Pro Spiel ist einer aktiv. Booster bekommst du nur durch Spielen, nicht mit Legats.</p>
+    <p class="muted small" style="margin:0">Ein Booster gilt für ein Spiel und legt etwas drauf, wenn du mehr rausbekommst, als du gesetzt hast: den Prozentsatz vom Reingewinn, aber höchstens denselben Prozentsatz vom Einsatz (Beispiel +30\u00a0%, 100 gesetzt, 300 raus: +30; 1.000 gesetzt, 10.000 raus: +300). Kommt nur der Einsatz oder weniger zurück (z.\u00a0B. eine Kirsche am Automaten), gibt es nichts. Er läuft nicht nach Zeit, sondern bis sein Einsatz-Guthaben verspielt ist. Jede Runde zählt, auch verlorene. Pro Spiel ist einer aktiv. Booster bekommst du nur durch Spielen, nicht mit Legats.</p>
     ${s ? `<div class="bact spr"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span><b>💉 Max Spezial Spritze</b> · Stufe ${s.lv} <b class="num">${pctT(s.b)}</b> in allen Spielen</span><span class="small num">${bLeftT(s.end - Date.now())}</span></div><span class="small muted">noch ${fmt(s.left)} ℒ Einsatz. Endet nach 2 Stunden oder früher, wenn das verspielt ist</span></div>` : ''}
     ${acts.map(([g, a]) => bActH(g, a)).join('')}
     ${b.inv.length ? `<div class="bgrid">${b.inv.map(bCardH).join('')}</div>` : `<p class="muted small" style="margin:0">Dein Inventar ist leer.</p>`}
@@ -10126,7 +10126,7 @@ function spritzePanelH(){
       <span class="small muted">für ${fmt(pr * S.m)} ℒ Einsatz, höchstens 2 Stunden</span>
       <button class="btn${conf ? ' gold' : ''} sm" data-act="spritze" data-lv="${lv}"${done || b.spr ? ' disabled' : ''}>${b.spr ? 'Läuft' : done ? 'Morgen wieder' : conf ? `Für ${fmt(pr)} ℒ kaufen?` : `${fmt(pr)} ℒ`}</button></div>`; };
   return `<div class="panel stack zspr"><h3 style="margin:0">💉 Max Spezial Spritze</h3>
-    <p class="muted small" style="margin:0">Gilt 2 Stunden für alle Spiele und legt den Prozentsatz auf deinen ganzen Reingewinn drauf (Beispiel +30\u00a0%, 1.000 gesetzt, 10.000 raus: +2.700). Sie endet früher, wenn ihr Einsatz-Guthaben verspielt ist. Jede Runde zählt, auch verlorene. Kostet einen Teil deines Kontostands (${Math.round(BST.spr[1].pct * 100)}, ${Math.round(BST.spr[2].pct * 100)} oder ${Math.round(BST.spr[3].pct * 100)} %, höchstens ${fmt(BST.spr[1].max)}, ${fmt(BST.spr[2].max)} oder ${fmt(BST.spr[3].max)} ℒ), also für alle gleich teuer. Im Schnitt bringt sie mehr zurück, als sie kostet. Einmal am Tag.</p>
+    <p class="muted small" style="margin:0">Gilt 2 Stunden für alle Spiele und legt den Prozentsatz auf deinen ganzen Reingewinn drauf (Beispiel +30\u00a0%, 1.000 gesetzt, 10.000 raus: +2.700). Kommt nur der Einsatz oder weniger zurück, gibt es nichts. Sie endet früher, wenn ihr Einsatz-Guthaben verspielt ist. Jede Runde zählt, auch verlorene. Kostet einen Teil deines Kontostands (${Math.round(BST.spr[1].pct * 100)}, ${Math.round(BST.spr[2].pct * 100)} oder ${Math.round(BST.spr[3].pct * 100)} %, höchstens ${fmt(BST.spr[1].max)}, ${fmt(BST.spr[2].max)} oder ${fmt(BST.spr[3].max)} ℒ), also für alle gleich teuer. Im Schnitt bringt sie mehr zurück, als sie kostet. Einmal am Tag.</p>
     <div class="sprgrid">${[1, 2, 3].map(card).join('')}</div></div>`;
 }
 /** the little bar above a game: booster running, or one waiting in the inventory */
@@ -10138,8 +10138,9 @@ function bchipH(g){
   return it ? `<button class="bchip idle r-${it.r}" data-act="bact" data-id="${esc(it.id)}">🍀 ${BST.r[it.r].n}-Booster für ${esc(GAME_NAMES[g])} aktivieren</button>` : '';
 }
 /** 08.12.: the bonus shows when the game's animation is over (Cash Respins take long): until then it is held back like the win itself */
-function boostWonToast(n){
-  if (hold > 0){ hold += n; renderAll(); }
+/* 09.12.: hold is set by the game only after kasse() returns, so the bonus is added a moment later. The slot machine counts it itself (S.pk.bonus) */
+function boostWonToast(n, a){
+  if (a !== 'slots') setTimeout(() => { if (hold > 0){ hold += n; renderAll(); } }, 0);
   const show = () => { if (hold || R.busy || S.busy || H.busy || wheelBusy) return setTimeout(show, 300); toast(`🍀 Booster-Bonus +${fmt(n)} ℒ`); };
   setTimeout(show, 1600);
 }
@@ -10225,7 +10226,7 @@ async function kasseNow(a, p = {}){
     const r = await srvCall('kasse', { a, ...p, ...nicoFlag(a), rev: P.rev || 0 });
     if (!SRV.busy && !SAVE.pending.size && (r.doc?.rev || 0) > (P.rev || 0)) applySrv(r.doc);   // otherwise the live update brings it
     if (r.prog) srvProg(r.prog);
-    if (r.boost > 0) boostWonToast(r.boost);
+    if (r.boost > 0) boostWonToast(r.boost, a);
     return r.out;
   } catch (e){
     console.warn(e);
@@ -10242,7 +10243,8 @@ async function kasseRun(a, p = {}, stillOk){
     const r = await srvCall('kasse', { a, ...p, ...nicoFlag(a), rev: P.rev || 0 });
     applySrv(r.doc);
     if (r.prog) srvProg(r.prog);
-    if (r.boost > 0) boostWonToast(r.boost);
+    SRV.boost = r.boost || 0;
+    if (r.boost > 0) boostWonToast(r.boost, a);
     if (r.nicoPaid) nicoPaidToast(r.nicoPaid);
     if (r.owed){ const tx = `${fmt(r.owed)} ℒ aus dem alten Tageslimit gutgeschrieben${P.owed ? `, noch ${fmt(P.owed)} ℒ ausstehend` : ''}.`; setTimeout(() => toast(tx), 1500); }
     if (r.auc){ const x = r.auc, n = KITEM[x.k]?.n || 'Item';
