@@ -9908,7 +9908,7 @@ function plAutoUI(){ const a = PL.root?.getElementById('auto'); if (a){ a.setAtt
 function plSlots(){
   const $p = id => PL.root.getElementById(id), t = PL_T[PL.risk].m, C = [1, 12, 66, 220, 495, 792, 924, 792, 495, 220, 66, 12, 1];
   $p('slots').innerHTML = t.map((m, i) => `<div class="slot" id="s${i}" style="--c:${plCol(m)}">${String(m).replace('.', ',')}</div>`).join('');
-  $p('rtp').textContent = 'Auszahlungsquote ' + (t.reduce((s, m, i) => s + m * C[i], 0) / 40.96).toFixed(1).replace('.', ',') + ' %';
+  $p('rtp').textContent = 'Auszahlungsquote ' + (Math.floor(t.reduce((s, m, i) => s + m * C[i], 0) / 4.096) / 10).toFixed(1).replace('.', ',') + ' %';
   PL.root.querySelectorAll('#risk button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === PL.risk));
   plBet();
 }
