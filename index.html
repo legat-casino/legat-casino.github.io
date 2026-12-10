@@ -391,7 +391,8 @@ table.board{width:100%;border-collapse:collapse;font-size:14px}
 .oddbtn.on b,.oddbtn.on small{color:#1b140a}
 .oddbtn:disabled{opacity:.35}
 .mybet{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(209,173,98,.12);font-size:14px}
-.slip{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin-top:14px;z-index:4;background:var(--rail-2);border:1px solid var(--brass);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:up .2s ease-out both}
+.slip{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin-top:14px;z-index:4;background:var(--rail-2);border:1px solid var(--brass);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.slip.in{animation:up .2s ease-out both}
 .news li{margin:4px 0}
 
 
@@ -4775,7 +4776,7 @@ function renderSportDetail(el){
   const note = fict ? 'Fiktives Spiel: Alle sehen denselben Spielverlauf. Ein Spiel dauert 5 Minuten.'
     : darts ? 'Für Darts liefert OpenLigaDB nur das Endergebnis, keine einzelnen Legs. Es erscheint, sobald Freiwillige es eintragen.'
     : `Live-Daten von OpenLigaDB (Freiwillige tragen Tore meist innerhalb weniger Minuten ein). Die Spielminute ist geschätzt.${m.upd ? ' Zuletzt aktualisiert ' + new Date(m.upd).toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' }) + ' Uhr.' : ''}`;
-  const slip = SP.slip ? slipHTML() : '';
+  const slip = SP.slip ? slipHTML() : (SP.slipSeen = null, '');
   const html = `<div class="gamebar"><button class="btn sm" data-act="sback">← Übersicht</button><h2>${darts ? 'Darts' : 'Fußball'}</h2><span class="muted small">${esc(m.lg)}</span></div>
   <div class="stack">
     <div class="scoreboard${S.st === 'live' ? ' islive' : ''}">
@@ -4798,7 +4799,9 @@ function renderSportDetail(el){
 }
 function slipHTML(){
   const s = SP.slip;
-  return `<div class="slip"><div><b>${esc(pickLabel({ ...s.m, pick:s.pick }))}</b> <span class="muted small">${esc(s.m.t1)} – ${esc(s.m.t2)}</span><br>Quote <b class="num">${oddsFmt(s.m.odds[s.pick])}</b> · Gewinn <b class="num" style="color:var(--win)">${fmt(Math.floor(SP.stake*s.m.odds[s.pick]))} ℒ</b></div>
+  /* Einblenden nur beim ersten Erscheinen, sonst flackert der Zettel bei jedem Neuzeichnen */
+  const k = keyOf(s.m) + '|' + s.pick, anim = SP.slipSeen !== k; SP.slipSeen = k;
+  return `<div class="slip${anim ? ' in' : ''}"><div><b>${esc(pickLabel({ ...s.m, pick:s.pick }))}</b> <span class="muted small">${esc(s.m.t1)} – ${esc(s.m.t2)}</span><br>Quote <b class="num">${oddsFmt(s.m.odds[s.pick])}</b> · Gewinn <b class="num" style="color:var(--win)">${fmt(Math.floor(SP.stake*s.m.odds[s.pick]))} ℒ</b></div>
     ${chipPicker(SP.stake, 'sstake')}<div class="row"><button class="btn sm" data-act="sclear">Abbrechen</button><button class="btn gold" data-act="splace">${fmt(SP.stake)} ℒ setzen</button></div></div>`;
 }
 function renderSports(){
@@ -4837,7 +4840,7 @@ function renderSports(){
     ${SP.err ? `<div class="note bad">${esc(SP.err)}</div>` : ''}
     <div class="mlist">${body}</div>
     <p class="muted small">Echte Spiele und Ergebnisse von OpenLigaDB. Tippe auf ein Spiel für den Live-Ticker. Fiktive Turniere: alle 15 Minuten neue Spiele.</p>
-  </div>${SP.slip ? slipHTML() : ''}`;
+  </div>${SP.slip ? slipHTML() : (SP.slipSeen = null, '')}`;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 document.addEventListener('click', e => {
