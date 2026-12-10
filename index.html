@@ -10560,6 +10560,7 @@ function nicoPanelH(){
 }
 /** nach dem Event: das Ergebnis über der Eventwoche (drei Tage lang) */
 function nicoDoneH(){
+  return "";   // 10.12.: Hinweis auf Jans Wunsch ausgeblendet
   if (!nicoHas() || NOW() < NICO_EV.end || NOW() > NICO_EV.end + 3 * 864e5) return '';
   const x = P.nico, gain = x.paid ? x.gain || 0 : Math.max(0, (x.b || 0) - NICO_EV.amount);
   return `<div class="panel nicobox" style="padding:12px 16px"><span class="evtag" style="background:#a86eff;color:#160a2a">Nico-Event vorbei</span>
