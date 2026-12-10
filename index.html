@@ -4682,7 +4682,7 @@ function islandPowerHTML(big){
   return `<div class="ibig">
     <div class="ibighead"><span>⚡ Power Hour</span><span class="muted small">bis ${phTime(p.end)} Uhr</span></div>
     <b class="num icrbig iphbig">${phLeftT(p)}</b>
-    <p style="margin:0;text-align:center">+100 % auf jeden Reingewinn (alle Booster-Spiele und Plinko) und doppelte XP</p>
+    <p style="margin:0;text-align:center">+100 % auf jeden Reingewinn (alle Booster-Spiele, nicht Plinko) und doppelte XP</p>
     <span class="muted small">Dein Bonus bisher: <b class="num" style="color:var(--win)">${fmt(won)} ℒ</b> von höchstens ${fmt(PH_CAP)} ℒ</span>
     <span class="muted small">Wer am meisten Bonus holt, bekommt einen Tresor</span>
   </div>`;
@@ -10776,7 +10776,7 @@ function spritzePanelH(){
 }
 /** the little bar above a game: booster running, or one waiting in the inventory */
 function bchipH(g){
-  { const p = phNow(); if (p && P && !NICO.on && (BST.games.includes(g) || g === 'plinko')){ const won = phMine(p);
+  { const p = phNow(); if (p && P && !NICO.on && BST.games.includes(g)){ const won = phMine(p);
     return `<button class="bchip ph" data-act="phinfo">⚡ Power Hour: +100 % auf Gewinne, doppelte XP · bis ${phTime(p.end)} Uhr${won ? ` · dein Bonus ${fmt(won)} ℒ${won >= PH_CAP ? ' (voll)' : ''}` : ''}</button>`; } }   // 3.3
   if (!P || NICO.on || !BST.games.includes(g)) return '';
   const f = bstFor(g);
@@ -10951,7 +10951,7 @@ async function adminCasino(mode){
 /* ---------- 3.3: Power Hour (Start nur durch den Betreiber, über die Server-Kasse) ---------- */
 function phBannerH(){
   const p = phNow();
-  if (p){ const won = phMine(p); return `<div class="phbanner" role="status"><span class="phz">⚡</span><div style="flex:1">Power Hour läuft: <b>+100 %</b> auf jeden Reingewinn und <b>doppelte XP</b>${won ? ` · dein Bonus ${fmt(won)} ℒ` : ''}<br><span class="small" style="opacity:.8">Booster-Spiele und Plinko · bis ${phTime(p.end)} Uhr</span></div><b class="num" data-ph="1">${phLeftT(p)}</b></div>`; }
+  if (p){ const won = phMine(p); return `<div class="phbanner" role="status"><span class="phz">⚡</span><div style="flex:1">Power Hour läuft: <b>+100 %</b> auf jeden Reingewinn und <b>doppelte XP</b>${won ? ` · dein Bonus ${fmt(won)} ℒ` : ''}<br><span class="small" style="opacity:.8">Booster-Spiele, nicht Plinko · bis ${phTime(p.end)} Uhr</span></div><b class="num" data-ph="1">${phLeftT(p)}</b></div>`; }
   const q = SRV.power; if (!q || !q.win || NOW() - q.end > 3 * 3600e3) return '';
   return `<div class="phbanner done" role="status"><span class="phz" style="animation:none">⚡</span><div>Power-Hour-Sieger: <b>${esc(q.win.name)}</b> mit ${fmt(q.win.won)} ℒ Bonus</div></div>`;
 }
@@ -10959,7 +10959,7 @@ setInterval(() => { const e = document.querySelector('[data-ph]'), p = phNow(); 
 function adminPowerHTML(){
   const p = phNow(), q = SRV.power, today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }), used = q?.day === today;
   return `<div class="panel stack"><h3>Admin · Power Hour</h3>
-    <p class="muted small">45 Minuten für alle: +100 % auf jeden Reingewinn (Booster-Spiele und Plinko), doppelte XP, höchstens ${fmt(PH_CAP)} ℒ Bonus pro Spieler. Einmal am Tag. Wer am meisten Bonus holt, bekommt danach einen Tresor und den Erfolg „Power-Hour-Sieger“.</p>
+    <p class="muted small">45 Minuten für alle: +100 % auf jeden Reingewinn in allen Booster-Spielen, doppelte XP in allen Spielen außer Plinko, höchstens ${fmt(PH_CAP)} ℒ Bonus pro Spieler. Einmal am Tag. Wer am meisten Bonus holt, bekommt danach einen Tresor und den Erfolg „Power-Hour-Sieger“.</p>
     ${p ? `<p>⚡ <b>Läuft gerade</b>, noch ${phLeftT(p)} (bis ${phTime(p.end)} Uhr).</p>` : used ? `<p class="muted">Heute gab es schon eine Power Hour (${phTime(q.start)} bis ${phTime(q.end)} Uhr). Morgen wieder.</p>` : `<button class="btn gold" data-act="phstart">⚡ Power Hour jetzt starten</button>`}
     ${q?.win ? `<p class="muted small">Letzter Sieger: ${esc(q.win.name)} mit ${fmt(q.win.won)} ℒ Bonus (${q.players || 1} Spieler mit Bonus).</p>` : ''}</div>`;
 }
