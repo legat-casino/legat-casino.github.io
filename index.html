@@ -463,6 +463,39 @@ nav.tabs button{position:relative}
 .tile-hilo{grid-column:span 6;flex-direction:row}
 .tile-hilo .art{height:auto;width:42%;min-height:110px;background:radial-gradient(110% 120% at 50% 0%,#6e541a,#45340f);border-bottom:0;border-right:1px solid var(--line)}
 .tile-hilo .tinfo{justify-content:center}
+
+/* ---------- 3.2: Weihnachtsdesign bis zum 26.12. (html.xmas, danach automatisch normal) ---------- */
+html.xmas body{background-image:radial-gradient(90% 55% at 50% -8%,rgba(200,50,63,.32),transparent 70%),radial-gradient(120% 70% at 50% 0%,#1e2a22,var(--rail) 72%)}
+html.xmas body::after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 120px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 160px 60px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 230px 180px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 300px 90px,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 50px 210px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 130px 260px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 270px 280px,#fff 50%,transparent 51%);
+  background-size:320px 300px;animation:xsnow 16s linear infinite}
+@keyframes xsnow{from{background-position:0 0}to{background-position:40px 300px}}
+html.xmas header.top::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:12px;pointer-events:none;
+  background:radial-gradient(circle at 12px 7px,#ff5b5b 3.2px,transparent 4.5px),radial-gradient(circle at 36px 8px,#ffd76a 3.2px,transparent 4.5px),radial-gradient(circle at 60px 7px,#6fe0a0 3.2px,transparent 4.5px),radial-gradient(circle at 84px 8px,#8fc8ff 3.2px,transparent 4.5px),
+    radial-gradient(60px 10px at 48px -2px,transparent 9px,rgba(40,70,40,.9) 9.5px 10.5px,transparent 11px);
+  background-size:96px 12px;filter:drop-shadow(0 0 3px rgba(255,215,106,.6));animation:xlights 2.4s steps(2) infinite}
+@keyframes xlights{50%{filter:drop-shadow(0 0 6px rgba(255,120,120,.8)) brightness(1.25)}}
+html.xmas .logo{position:relative}
+html.xmas .logo::before{content:"";position:absolute;left:-7px;top:-9px;width:24px;height:20px;transform:rotate(-20deg);pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M3 15C5 7 10 2 16 3c3 .5 4 4 5 8l-3 1c-1-3-2-5-4-5-3 0-6 4-7 9z' fill='%23d7263a'/%3E%3Crect x='1' y='13.5' width='16' height='5' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='20' cy='12' r='2.8' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
+html.xmas .gsec h4{justify-content:flex-start;gap:8px}
+html.xmas .gsec h4::before{content:"❄";color:#cfe6ff;letter-spacing:0}
+html.xmas .tile{border-color:rgba(209,173,98,.22);box-shadow:0 12px 28px rgba(0,0,0,.22),inset 0 2px 0 rgba(200,50,63,.55)}
+html.xmas .felt{border-color:#5c0b14;box-shadow:inset 0 0 0 2px var(--brass), 0 20px 40px rgba(0,0,0,.45)}
+html.xmas .hero h1 span{color:#e7c46c}
+html.xmas .xhero{width:100%;text-align:left;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px solid rgba(209,173,98,.35);
+  background:linear-gradient(100deg,rgba(142,21,34,.85),rgba(92,11,20,.85) 60%,rgba(15,61,47,.85));color:#fff6df;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.xhero b{font-family:var(--f-display);font-size:19px;font-weight:700}
+.xhero .muted{color:#f3d9a6}
+.xhero .xi{font-size:30px;line-height:1;flex:none}
+@media (prefers-reduced-motion:reduce){html.xmas body::after,html.xmas header.top::after{animation:none}}
+.tile-rubbel .art{background:radial-gradient(90% 120% at 50% 110%,#c8323f,#6e0f19 55%,#2a0a0e 90%)}
+.minirb{display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px);gap:3px;padding:5px;border-radius:9px;background:#fbf6e8;box-shadow:0 0 0 2px #d1ad62,0 8px 18px rgba(0,0,0,.35)}
+.minirb i{font-style:normal;display:grid;place-items:center;font-size:20px;line-height:1}
+.minirb i.f{border-radius:4px;background:linear-gradient(135deg,#b8913f,#f3dc95 45%,#c9a24f)}
+.tile-plinko .art{background:radial-gradient(90% 120% at 50% 0%,#1a6a50,#0f3d2f 60%,#0a2a20)}
+.minipl{width:120px;height:80px}
 .tile-lite .art{background:radial-gradient(90% 120% at 50% 110%,#1f8a68,#14365a 45%,#0e1420 80%)}
 .minilite{display:flex;align-items:center;gap:10px;font:800 15px/1 var(--f-body);color:#eef3fb;letter-spacing:.06em}
 .minilite i{font-style:normal}
@@ -1844,6 +1877,8 @@ body.nicomode .wallet>div:first-child b{color:#cfa8ff}
     <div id="g-slots" hidden></div>
     <div id="g-loot" hidden></div>
     <div id="g-lite" hidden></div>
+    <div id="g-rubbel" hidden></div>
+    <div id="g-plinko" hidden></div>
     <div id="g-horses" hidden></div>
     <div id="g-sports" hidden></div>
     <div id="g-hilo" hidden></div>
@@ -3382,9 +3417,15 @@ function animateCards(root){
 /* =====================================================================
    v1.1 – Casino home, Glücksrad, Roulette, Automat, Pferderennen, Sportwetten
    ===================================================================== */
-const APP_VERSION = '3.1';
+const APP_VERSION = '3.2';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2' };
 const CHANGELOGS = {
+  '3.2': [
+    'Neu: Weihnachtslose zum Freirubbeln, bis zum 26. Dezember. Drei gleiche Symbole gewinnen',
+    'Bis Heiligabend jeden Tag ein Tageslos gratis, das immer gewinnt: 1.000 bis 100.000 ℒ',
+    'Dazu das Glühwein-Los für 2.000 ℒ und das Goldstern-Los für 10.000 ℒ, mit Gewinnen bis zum 1.000-fachen Preis',
+    'Neu: Plinko. Lass Kugeln durch 12 Reihen fallen, mit drei Risikostufen und bis zu ×150. Bis Weihnachten im Weihnachtslook',
+  ],
   '3.1': [
     'Neu: Luck Booster. Jeder Booster gilt für ein Spiel und legt auf jeden Gewinn etwas drauf, von +25 % (Gewöhnlich) bis +75 % (Legat), bis sein Einsatz-Guthaben verbraucht ist',
     'Booster gibt es nur durch Spielen: Tegel, alle Tagesaufgaben, Level-Ups, Saison-Pass und Gratis-Kisten. Wer wenig hat, bekommt jeden Tag einen seltenen Booster geschenkt',
@@ -3662,7 +3703,7 @@ const verNum = v => (v||'0').split('.').map(Number).reduce((a,x,i) => a + x * Ma
 let seenBefore = null;
 let game = null;            // null = Casino-Startseite, 'bj', 'roulette', 'slots', 'horses', 'sports'
 let hold = 0;               // Gewinn, der erst nach der Animation im Kontostand erscheint
-const GAME_NAMES = { bj:'Blackjack', roulette:'Roulette', slots:'Automat', loot:'Advanced Loot', lite:'Loot Lite', horses:'Pferderennen', sports:'Sportwette', wheel:'Glücksrad', hilo:'Higher Lower', coinflip:'Coin Flip', crash:'Crash', mines:'Mines', tipp:'Tipprunde', duel:'Freundeswette', loono:'Loono', kisten:'Kisten', poker:'Poker', tegel:'Tegel' };
+const GAME_NAMES = { bj:'Blackjack', roulette:'Roulette', slots:'Automat', loot:'Advanced Loot', lite:'Loot Lite', rubbel:'Rubbellose', plinko:'Plinko', horses:'Pferderennen', sports:'Sportwette', wheel:'Glücksrad', hilo:'Higher Lower', coinflip:'Coin Flip', crash:'Crash', mines:'Mines', tipp:'Tipprunde', duel:'Freundeswette', loono:'Loono', kisten:'Kisten', poker:'Poker', tegel:'Tegel' };
 ACH.splice(ACH.length - 2, 0,
   ['r_num','🎯','Volltreffer','Beim Roulette eine einzelne Zahl getroffen'],
   ['jackpot','7️⃣','Jackpot','Am Automaten drei Siebenen gedreht'],
@@ -9470,6 +9511,418 @@ document.addEventListener('click', e => {
   }
 });
 
+/* ---------- 3.2: Weihnachts-Rubbellose (bis 26.12.) und Plinko (bis 26.12. im Weihnachtslook) ---------- */
+const XMAS_END = Date.UTC(2026, 11, 26, 23, 0), XFREE_END = Date.UTC(2026, 11, 24, 23, 0);   // wie functions/xmas.js
+const xmasOn = () => Date.now() < XMAS_END;
+const xfreeReady = () => !!P && Date.now() < XFREE_END && P.xlos !== tgDay();
+let renderRubbel = () => {}, renderPlinko = () => {}, xmasAway = () => {};
+if (xmasOn()) document.documentElement.classList.add('xmas');   // das ganze Casino im Weihnachtsdesign
+{
+const fmtL = n => fmt(n) + ' ℒ';
+const balNow = () => P ? P.balance - hold : 0;
+const goHome = () => { const b = document.createElement('button'); b.dataset.act = 'home'; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
+const SHARED_CSS = `:host{display:block}*{box-sizing:border-box;min-width:0}
+.wrap{max-width:560px;margin:0 auto;padding:4px 0 28px;color:#f2ebdd;font:16px/1.45 var(--f-body,Manrope,system-ui,sans-serif)}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bar h2{flex:1;margin:0;font:700 24px/1.05 "Bodoni Moda",Didot,Georgia,serif}
+.bar h2 small{display:block;font:600 12px/1.3 Manrope,system-ui,sans-serif;color:#a3b7ab;margin-top:3px}
+.bal{background:#231a14;border:1px solid rgba(209,173,98,.28);border-radius:14px;padding:6px 12px;text-align:right;flex:none}
+.bal span{display:block;font-size:12px;color:#a3b7ab}
+.bal b{font:600 18px "IBM Plex Mono",ui-monospace,monospace;color:#d1ad62;white-space:nowrap;transition:color .3s}
+.bal b.up{color:#79d8a2}
+button{font:700 15px Manrope,system-ui,sans-serif;color:#f2ebdd;background:#2e231b;border:1px solid rgba(209,173,98,.28);border-radius:12px;min-height:44px;cursor:pointer;touch-action:manipulation;padding:0 14px}
+button:focus-visible{outline:2px solid #f6c445;outline-offset:2px}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+.gold{color:#1b1209;border:0;background:linear-gradient(#ffe08a,#e0a92c);box-shadow:0 4px 0 #8a5f12,0 10px 20px rgba(246,196,69,.2);font-size:17px;min-height:52px}
+.gold:active{box-shadow:0 2px 0 #8a5f12;transform:translateY(2px)}
+.note{font-size:13px;color:#a3b7ab;text-align:center;margin:14px 6px 0}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}`;
+const barH = (title, sub) => `<div class="bar"><button id="back">← Casino</button><h2>${title}<small>${sub}</small></h2></div>`;
+function setBal(root, up){ const b = root?.getElementById('bal'); if (!b) return; const t = fmtL(balNow()); if (b.textContent !== t) b.textContent = t; if (up){ b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); setTimeout(() => b.classList.remove('up'), 700); } }
+
+/* ===== Rubbellose ===== */
+const RB = { root: null, kind: ls.get('rbkind', 'free'), cur: null, busy: false, mounted: false, cov: null, W: 0, H: 0, down: false, last: null };
+const RSYM = ['🎅', '🦌', '🔔', '⭐', '🎁', '🎄'];
+const RKINDS = [
+  { id: 'free', name: 'Tageslos', price: 0, cls: 'free', prizes: [100000, 25000, 10000, 5000, 2500, 1000] },
+  { id: 'glu', name: 'Glühwein-Los', price: 2000, cls: '', mult: [1000, 100, 20, 5, 2, 1] },
+  { id: 'gold', name: 'Goldstern-Los', price: 10000, cls: 'gold', mult: [1000, 100, 20, 5, 2, 1] },
+];
+const rPrizes = k => k.prizes || k.mult.map(m => m * k.price);
+const rShort = n => n >= 1e6 ? (n / 1e6).toLocaleString('de-DE') + ' Mio' : n >= 1000 ? (n / 1000).toLocaleString('de-DE') + 'k' : String(n);
+const rKind = () => RKINDS.find(k => k.id === RB.kind) || RKINDS[0];
+const RB_CSS = `${SHARED_CSS}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.kind{text-align:left;padding:8px 10px;min-height:56px;display:block;background:rgba(23,17,13,.75)}
+.kind b{display:block;font:700 14px/1.25 Manrope,system-ui,sans-serif}
+.kind span{font:600 12px "IBM Plex Mono",monospace;color:#d1ad62}
+.kind[aria-pressed=true]{border-color:#d1ad62;background:linear-gradient(180deg,rgba(209,173,98,.22),rgba(23,17,13,.85));box-shadow:0 0 0 1px #d1ad62 inset}
+.ticket{position:relative;margin:0 auto;max-width:430px;border-radius:22px;padding:16px 16px 14px;border:3px solid #d1ad62;
+ background:radial-gradient(circle at 12% 8%,rgba(255,255,255,.18),transparent 30%),repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 10px,transparent 10px 20px),linear-gradient(170deg,#c8323f,#8e1522 60%,#5c0b14);
+ box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 5px rgba(0,0,0,.18),inset 0 0 0 6px rgba(209,173,98,.5)}
+.ticket.gold{background:radial-gradient(circle at 12% 8%,rgba(255,255,255,.2),transparent 30%),repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),linear-gradient(170deg,#1d6b51,#0f3d2f 60%,#072018)}
+.ticket.free{background:radial-gradient(circle at 12% 8%,rgba(255,255,255,.22),transparent 30%),repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),linear-gradient(170deg,#2d4f8f,#1a2f5c 60%,#0d1a36)}
+.tk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:10px}
+.tk-head h3{margin:0;font:800 26px/1 "Bodoni Moda",Georgia,serif;color:#fff6df;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tk-head p{margin:4px 0 0;font-size:13px;color:#f3d9a6}
+.tk-price{font:600 14px "IBM Plex Mono",monospace;color:#fff6df;background:rgba(0,0,0,.3);border:1px solid rgba(209,173,98,.6);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.field{position:relative;border-radius:14px;overflow:hidden;background:#fbf6e8;border:2px solid #e2c88a;aspect-ratio:1/1}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.cell{display:grid;place-items:center;border-right:1px dashed #e3d3ad;border-bottom:1px dashed #e3d3ad;font-size:clamp(38px,11vw,58px);line-height:1}
+.cell:nth-child(3n){border-right:0}.cell:nth-child(n+7){border-bottom:0}
+.cell.hit{background:radial-gradient(circle,#ffe9a8,#f6cf63 70%);animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:inset 0 0 0 4px #c8323f}}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s}
+canvas.gone{opacity:0;pointer-events:none}
+.over{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+.over[hidden]{display:none}
+.over div{background:rgba(27,18,9,.82);border:1px solid rgba(209,173,98,.6);border-radius:16px;padding:16px;display:grid;gap:10px;max-width:280px}
+.over p{margin:0;font-size:14px;color:#f3d9a6}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin-top:12px;font:600 13px "IBM Plex Mono",monospace;color:#fff6df}
+.legend div{display:flex;justify-content:space-between;gap:6px;background:rgba(0,0,0,.22);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.legend div span:first-child{font-size:16px}
+.tk-foot{text-align:center;font-size:12px;color:#f3d9a6;margin-top:8px}
+.result{min-height:56px;margin:14px auto 0;max-width:430px;text-align:center;display:grid;gap:10px;justify-items:center}
+.result .big{font:800 24px/1.15 "Bodoni Moda",Georgia,serif}
+.w{color:#79d8a2}.l{color:#ec8a78}
+#reveal{display:block;margin:12px auto 0}
+@media(max-width:400px){.kind b{font-size:13px}.kind span{font-size:11px}}`;
+function rbMount(){
+  RB.root.innerHTML = `<style>${RB_CSS}</style><div class="wrap">${barH('Weihnachtslose', 'Freirubbeln bis zum 26. Dezember')}
+    <div class="kinds" id="kinds"></div>
+    <div class="ticket" id="ticket">
+      <div class="tk-head"><div><h3 id="tkname"></h3><p>Drei gleiche Symbole gewinnen</p></div><div class="tk-price" id="tkprice"></div></div>
+      <div class="field" id="field"><div class="grid" id="grid"></div><canvas id="foil"></canvas><div class="over" id="over"><div id="overin"></div></div></div>
+      <div class="legend" id="legend"></div>
+      <div class="tk-foot">Mit dem Finger freirubbeln</div>
+    </div>
+    <button id="reveal" hidden>Alles aufdecken</button>
+    <div class="result" id="result"></div>
+    <p class="note">Tageslos: einmal am Tag gratis bis Heiligabend, gewinnt immer. Glühwein- und Goldstern-Los: bis zum 1.000-fachen Preis, Rückzahlung 95 %.</p></div>`;
+  const $r = id => RB.root.getElementById(id);
+  $r('back').onclick = goHome;
+  $r('reveal').onclick = () => { if (RB.cur && !RB.cur.done) rbFinish(); };
+  const foil = $r('foil');
+  const pt = e => { const r = foil.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  foil.addEventListener('pointerdown', e => { if (!RB.cur || RB.cur.done) return; RB.down = true; foil.setPointerCapture(e.pointerId); RB.last = pt(e); rbScratch(RB.last, RB.last); });
+  foil.addEventListener('pointermove', e => { if (!RB.down) return; const p = pt(e); rbScratch(RB.last, p); RB.last = p; });
+  ['pointerup', 'pointercancel'].forEach(t => foil.addEventListener(t, () => { RB.down = false; }));
+  new ResizeObserver(() => { const r = $r('field').getBoundingClientRect(); if (r.width && Math.abs(r.width - RB.W) > 2) rbPaint(); }).observe($r('field'));
+  RB.mounted = true; rbShow(); rbPaint();
+}
+/** everything except the foil: kinds, ticket face, buy layer, result */
+function rbShow(){
+  const $r = id => RB.root.getElementById(id), k = rKind(), cur = RB.cur, playing = cur && !cur.done;
+  const freeLbl = Date.now() >= XFREE_END ? 'nur bis Heiligabend' : xfreeReady() ? 'gratis, 1× am Tag' : 'morgen wieder';
+  const kh = RKINDS.map(x => `<button class="kind" data-k="${x.id}" aria-pressed="${x.id === k.id}" ${playing || RB.busy ? 'disabled' : ''}><b>${x.name}</b><span>${x.id === 'free' ? freeLbl : fmtL(x.price)}</span></button>`).join('');
+  if ($r('kinds').innerHTML !== kh){ $r('kinds').innerHTML = kh; $r('kinds').querySelectorAll('.kind').forEach(b => b.onclick = () => { if (RB.busy || (RB.cur && !RB.cur.done)) return; RB.kind = b.dataset.k; ls.set('rbkind', RB.kind); RB.cur = null; rbShow(); rbPaint(); }); }
+  $r('ticket').className = 'ticket ' + k.cls; $r('tkname').textContent = k.name; $r('tkprice').textContent = k.price ? fmtL(k.price) : 'gratis';
+  $r('legend').innerHTML = rPrizes(k).map((v, i) => `<div><span>${RSYM[i]}</span><span>${rShort(v)}</span></div>`).join('');
+  const show = cur && cur.kind === k.id;
+  const gh = show ? cur.cells.map((s, i) => `<div class="cell${cur.done && s === cur.win ? ' hit' : ''}">${RSYM[s]}</div>`).join('') : '';
+  if ($r('grid').innerHTML !== gh) $r('grid').innerHTML = gh;
+  $r('reveal').hidden = !playing;
+  // the layer on the foil: buy / get the free ticket
+  let ov = '';
+  if (!show){
+    if (k.id === 'free') ov = Date.now() >= XFREE_END ? '<p>Das letzte Tageslos gab es an Heiligabend. Glühwein- und Goldstern-Lose gibt es noch bis zum 26. Dezember.</p>'
+      : xfreeReady() ? `<button class="gold" id="buy" ${RB.busy ? 'disabled' : ''}>Tageslos aufrubbeln</button><p>Einmal am Tag gratis, gewinnt immer</p>` : '<p>Dein Tageslos für heute hast du schon. Morgen gibt es ein neues.</p>';
+    else ov = `<button class="gold" id="buy" ${RB.busy ? 'disabled' : ''}>Los kaufen · ${fmtL(k.price)}</button><p>Bis ${fmtL(k.price * 1000)} zu gewinnen</p>`;
+  }
+  $r('over').hidden = !ov;
+  if ($r('overin').innerHTML !== ov){ $r('overin').innerHTML = ov; const b = $r('buy'); if (b) b.onclick = rbBuy; }
+  let rh = '';
+  if (show && cur.done){
+    rh = cur.win >= 0 ? `<div class="big w">${RSYM[cur.win]} Gewinn: ${fmtL(cur.prize)}</div>` : '<div class="big l">Leider kein Gewinn</div>';
+    if (k.id !== 'free') rh += `<button class="gold" id="again" ${RB.busy ? 'disabled' : ''}>Noch ein ${k.name} · ${fmtL(k.price)}</button>`;
+    else rh += `<button id="tryglu">Glühwein-Los ansehen</button>`;
+  }
+  if ($r('result').innerHTML !== rh){ $r('result').innerHTML = rh; const a = $r('again'); if (a) a.onclick = rbBuy; const t = $r('tryglu'); if (t) t.onclick = () => { RB.kind = 'glu'; ls.set('rbkind', 'glu'); RB.cur = null; rbShow(); rbPaint(); }; }
+  setBal(RB.root);
+}
+function rbPaint(){
+  const foil = RB.root?.getElementById('foil'); if (!foil) return;
+  const fx = foil.getContext('2d'), r = foil.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  const cur = RB.cur, k = rKind(), show = cur && cur.kind === k.id;
+  RB.W = r.width; RB.H = r.height; if (!RB.W) return;
+  foil.classList.toggle('gone', !!(show && cur.done));
+  if (show && cur.done) return;
+  foil.width = RB.W * dpr; foil.height = RB.H * dpr; fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.globalCompositeOperation = 'source-over';
+  const W = RB.W, H = RB.H, g = fx.createLinearGradient(0, 0, W, H);
+  [[0, '#b8913f'], [.3, '#f3dc95'], [.5, '#c9a24f'], [.75, '#f6e3a6'], [1, '#a07c32']].forEach(([o, c]) => g.addColorStop(o, c));
+  fx.fillStyle = g; fx.fillRect(0, 0, W, H);
+  fx.fillStyle = 'rgba(110,80,25,.28)'; fx.font = '600 13px Manrope,sans-serif'; fx.textAlign = 'center';
+  for (let y = 18, row = 0; y < H; y += 30, row++) for (let x = row % 2 ? 40 : 0; x < W + 60; x += 80) fx.fillText('✦ LEGAT ✦', x, y);
+  fx.strokeStyle = 'rgba(255,255,255,.35)'; fx.lineWidth = 1;
+  for (let i = 1; i < 3; i++){ fx.beginPath(); fx.moveTo(W * i / 3, 0); fx.lineTo(W * i / 3, H); fx.moveTo(0, H * i / 3); fx.lineTo(W, H * i / 3); fx.stroke(); }
+  if (show){ fx.fillStyle = 'rgba(70,45,10,.75)'; fx.font = '800 ' + Math.round(W / 11) + 'px "Bodoni Moda",serif'; fx.fillText('Hier rubbeln', W / 2, H / 2 + W / 34); }
+  const CG = 12, cols = Math.ceil(W / CG), rows = Math.ceil(H / CG); RB.cov = { cols, rows, CG, a: new Uint8Array(cols * rows), n: 0 };
+  fx.globalCompositeOperation = 'destination-out';
+}
+function rbScratch(a, b){
+  const cur = RB.cur; if (!cur || cur.done || !RB.cov) return;
+  const fx = RB.root.getElementById('foil').getContext('2d'), R = Math.max(16, RB.W / 16), C = RB.cov;
+  fx.lineCap = 'round'; fx.lineWidth = R * 2; fx.beginPath(); fx.moveTo(a[0], a[1]); fx.lineTo(b[0], b[1]); fx.stroke();
+  fx.beginPath(); fx.arc(b[0], b[1], R, 0, 7); fx.fill();
+  const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6));
+  for (let s = 0; s <= steps; s++){
+    const x = a[0] + (b[0] - a[0]) * s / steps, y = a[1] + (b[1] - a[1]) * s / steps;
+    for (let cy = Math.max(0, Math.floor((y - R) / C.CG)); cy <= Math.min(C.rows - 1, Math.floor((y + R) / C.CG)); cy++)
+      for (let cx = Math.max(0, Math.floor((x - R) / C.CG)); cx <= Math.min(C.cols - 1, Math.floor((x + R) / C.CG)); cx++){
+        const i = cy * C.cols + cx; if (!C.a[i] && Math.hypot(cx * C.CG + C.CG / 2 - x, cy * C.CG + C.CG / 2 - y) < R){ C.a[i] = 1; C.n++; } }
+  }
+  if (Math.random() < .25) buzz(4);
+  if (C.n / C.a.length > .62) rbFinish();
+}
+async function rbBuy(){
+  const k = rKind();
+  if (RB.busy || (RB.cur && !RB.cur.done)) return;
+  if (k.price){ const err = betError(k.price, k.price, k.price); if (err) return toast(err); if (!confirmBig(k.price, 'rubbel')) return; }
+  else if (!xfreeReady()) return;
+  RB.busy = true; rbShow();
+  let res;
+  try { res = await kasse('rubbel', { kind: k.id }); }
+  catch (e){ RB.busy = false; toast(e.message); rbShow(); return; }
+  RB.busy = false; hold = res.prize; RB.cur = { ...res, price: k.price, done: false };
+  SFX.chip(); buzz(15); rbShow(); rbPaint(); renderAll();
+}
+function rbFinish(quiet){
+  const cur = RB.cur; if (!cur || cur.done) return;
+  cur.done = true; RB.down = false; hold = 0;
+  if (quiet){ if (cur.prize) toast(`🎄 ${rKind().name}: ${fmtL(cur.prize)} gewonnen`); return; }
+  rbShow(); rbPaint(); setBal(RB.root, cur.prize > 0); renderAll();
+  if (cur.win >= 0){ SFX.win(); buzz([20, 40, 20]); bigWin(cur.prize - cur.price, cur.price ? cur.prize / cur.price : 0, RSYM[cur.win].repeat(3)); }
+  else SFX.lose();
+}
+renderRubbel = () => {
+  const host = document.getElementById('g-rubbel'); if (!host) return;
+  if (!RB.root) RB.root = host.attachShadow({ mode: 'open' });
+  if (!RB.mounted) rbMount(); else { rbShow(); if (!RB.W) rbPaint(); }
+};
+
+/* ===== Plinko ===== */
+const PL_ROWS = 12, PL_BETS = [100, 250, 500, 1000, 2500, 5000];
+const PL_T = {   // wie functions/xmas.js, Rückzahlung je ca. 96,6 %
+  low: { name: 'Niedrig', m: [8.5, 3, 1.6, 1.3, 1.05, 1, 0.5, 1, 1.05, 1.3, 1.6, 3, 8.5] },
+  mid: { name: 'Mittel', m: [33, 11, 4, 2, 1, 0.6, 0.3, 0.6, 1, 2, 4, 11, 33] },
+  high: { name: 'Hoch', m: [150, 24, 8, 1.9, 0.7, 0.2, 0.2, 0.2, 0.7, 1.9, 8, 24, 150] },
+};
+const PL = { root: null, mounted: false, xmas: null, bi: Math.max(0, PL_BETS.indexOf(ls.get('plbet', 500))), risk: PL_T[ls.get('plrisk', 'mid')] ? ls.get('plrisk', 'mid') : 'mid',
+  auto: false, balls: [], glow: new Map(), pend: 0, gen: 0, n: 0, sIn: 0, sOut: 0, hist: [], W: 0, H: 0, S: 0, RH: 0, TOP: 0, raf: 0, last: 0, snow: [] };
+const plHere = () => game === 'plinko' && tab === 'table';
+const plCol = m => m >= 20 ? '#ff4d3d' : m >= 8 ? '#ff7a3a' : m >= 3 ? '#ffa53f' : m >= 1.5 ? '#f6c445' : m >= 1 ? '#d1ad62' : m >= .5 ? '#8f9f8a' : '#5f7368';
+const plM = m => String(m).replace('.', ',') + '×';
+const PL_CSS = `${SHARED_CSS}
+.table{position:relative;border-radius:22px;padding:10px 10px 12px;background:linear-gradient(#3a2a1d,#1d140e);box-shadow:inset 0 1px 0 rgba(255,220,160,.18),0 18px 40px rgba(0,0,0,.5)}
+.x .table{background:linear-gradient(#8e1522,#4d0a12);box-shadow:inset 0 0 0 2px rgba(209,173,98,.55),0 18px 40px rgba(0,0,0,.5)}
+.felt{position:relative;border-radius:15px;background:radial-gradient(120% 90% at 50% 0%,#1a6a50,#0f3d2f 60%,#0a2a20);box-shadow:inset 0 0 0 1px rgba(209,173,98,.35),inset 0 10px 30px rgba(0,0,0,.35);overflow:hidden;padding-bottom:10px}
+.x .felt{background:radial-gradient(120% 90% at 50% 0%,#1d5c74,#0f2f45 60%,#081b2a)}
+.board{position:relative;width:100%;aspect-ratio:1/0.92}
+.board canvas{position:absolute;inset:0;width:100%;height:100%}
+.slots{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;width:calc(100% * 13 / 15);margin:0 auto}
+.slot{height:30px;border-radius:6px;display:grid;place-items:center;font:600 clamp(9px,2.5vw,13px)/1 "IBM Plex Mono",monospace;letter-spacing:-.04em;overflow:hidden;color:#1b1209;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.x .slot{background:linear-gradient(90deg,transparent 46%,rgba(255,246,220,.4) 46% 54%,transparent 54%),var(--c);height:34px;border-radius:4px 4px 7px 7px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 5px 0 rgba(255,246,220,.35)}
+.slot.hit{animation:hit .45s ease-out}
+@keyframes hit{0%{transform:translateY(0)}30%{transform:translateY(5px);filter:brightness(1.6)}100%{transform:translateY(0)}}
+.float{position:absolute;pointer-events:none;font:600 14px "IBM Plex Mono",monospace;color:#79d8a2;text-shadow:0 1px 4px #000;transform:translate(-50%,0);animation:fl 1.1s ease-out forwards;white-space:nowrap}
+.float.l{color:#ec8a78}
+@keyframes fl{to{transform:translate(-50%,-46px);opacity:0}}
+.panel{margin-top:14px;background:#231a14;border:1px solid rgba(209,173,98,.28);border-radius:18px;padding:14px;display:grid;gap:14px}
+.row{display:grid;gap:8px}
+.lbl{font-size:13px;font-weight:700;color:#a3b7ab;display:flex;justify-content:space-between;gap:8px}
+.bet{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
+.bet output{text-align:center;font:600 22px "IBM Plex Mono",monospace;color:#f6c445;background:#17110d;border-radius:12px;padding:8px 0;border:1px solid rgba(209,173,98,.28)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chips button{font:600 13px "IBM Plex Mono",monospace;min-height:36px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#17110d;border-radius:12px;padding:3px;border:1px solid rgba(209,173,98,.28)}
+.seg button{border:0;background:none;min-height:40px;color:#a3b7ab}
+.seg button[aria-pressed=true]{background:linear-gradient(#e2c27a,#b48d43);color:#1b1209}
+.go{display:grid;grid-template-columns:1fr 92px;gap:8px}
+.auto[aria-pressed=true]{background:#5a1d16;border-color:#ec8a78}
+.hist{display:flex;gap:6px;overflow-x:auto;min-height:28px;scrollbar-width:none}
+.hist span{flex:none;font:600 12px "IBM Plex Mono",monospace;padding:5px 8px;border-radius:8px;color:#1b1209;background:var(--c)}
+.hist em{font-style:normal;color:#a3b7ab;font-size:13px;align-self:center}
+.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:#a3b7ab}
+.stats b{font:600 13px "IBM Plex Mono",monospace;color:#f2ebdd}`;
+function plMount(){
+  PL.xmas = xmasOn(); PL.mounted = true;
+  PL.root.innerHTML = `<style>${PL_CSS}</style><div class="wrap${PL.xmas ? ' x' : ''}">${barH('Plinko', PL.xmas ? 'Weihnachtsedition bis zum 26. Dezember' : '12 Reihen, bis ×150')}
+    <div class="table"><div class="felt"><div class="board" id="board"><canvas id="cv"></canvas></div><div class="slots" id="slots"></div></div></div>
+    <div class="panel">
+      <div class="row"><div class="lbl"><span>Einsatz pro Kugel</span><span id="maxwin"></span></div>
+        <div class="bet"><button id="minus" aria-label="Einsatz senken">−</button><output id="bet"></output><button id="plus" aria-label="Einsatz erhöhen">+</button></div>
+        <div class="chips" id="chips">${['½', '2×', 'Min', 'Max'].map(t => `<button data-c="${t}">${t}</button>`).join('')}</div></div>
+      <div class="row"><div class="lbl"><span>Risiko</span><span id="rtp"></span></div><div class="seg" id="risk">${Object.entries(PL_T).map(([k, t]) => `<button data-r="${k}">${t.name}</button>`).join('')}</div></div>
+      <div class="go"><button class="gold" id="drop">Kugel fallen lassen</button><button class="auto" id="auto" aria-pressed="false">Auto</button></div>
+      <div class="row"><div class="lbl"><span>Letzte Treffer</span></div><div class="hist" id="hist"></div></div>
+      <div class="stats"><span>Kugeln <b id="sN">0</b></span><span>Eingesetzt <b id="sIn">0 ℒ</b></span><span>Bilanz <b id="sNet">0 ℒ</b></span></div>
+    </div>
+    <p class="note">Der Server würfelt, wo jede Kugel landet. Auto lässt je 10 Kugeln auf einmal fallen.</p></div>`;
+  const $p = id => PL.root.getElementById(id);
+  $p('back').onclick = goHome;
+  $p('minus').onclick = () => plSetBet(PL.bi - 1);
+  $p('plus').onclick = () => plSetBet(PL.bi + 1);
+  $p('chips').onclick = e => { const c = e.target.dataset?.c; if (!c) return;
+    const v = PL_BETS[PL.bi]; let t = c === '½' ? v / 2 : c === '2×' ? v * 2 : c === 'Min' ? 0 : Math.max(PL_BETS[0], balNow());
+    let best = 0; PL_BETS.forEach((b, i) => { if (b <= t) best = i; }); plSetBet(best); };
+  $p('risk').onclick = e => { const r = e.target.dataset?.r; if (!r || PL.balls.length || PL.pend || PL.auto) return; PL.risk = r; ls.set('plrisk', r); plSlots(); };
+  $p('drop').onclick = () => plDrop(1);
+  $p('auto').onclick = () => { PL.auto = !PL.auto; plAutoUI(); if (PL.auto) plAuto(); };
+  const ro = new ResizeObserver(plResize); ro.observe($p('board'));
+  plSlots(); plStats(); plResize();
+  if (!PL.raf){ PL.last = performance.now(); PL.raf = requestAnimationFrame(plFrame); }
+}
+function plSetBet(i){ PL.bi = Math.max(0, Math.min(PL_BETS.length - 1, i)); ls.set('plbet', PL_BETS[PL.bi]); plBet(); }
+function plAutoUI(){ const a = PL.root?.getElementById('auto'); if (a){ a.setAttribute('aria-pressed', PL.auto); a.textContent = PL.auto ? 'Stopp' : 'Auto'; } }
+function plSlots(){
+  const $p = id => PL.root.getElementById(id), t = PL_T[PL.risk].m, C = [1, 12, 66, 220, 495, 792, 924, 792, 495, 220, 66, 12, 1];
+  $p('slots').innerHTML = t.map((m, i) => `<div class="slot" id="s${i}" style="--c:${plCol(m)}">${String(m).replace('.', ',')}</div>`).join('');
+  $p('rtp').textContent = 'Auszahlungsquote ' + (t.reduce((s, m, i) => s + m * C[i], 0) / 40.96).toFixed(1).replace('.', ',') + ' %';
+  PL.root.querySelectorAll('#risk button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === PL.risk));
+  plBet();
+}
+function plBet(){
+  const $p = id => PL.root?.getElementById(id); if (!$p('bet')) return;
+  const b = PL_BETS[PL.bi];
+  $p('bet').textContent = fmtL(b); $p('maxwin').textContent = 'Höchstgewinn ' + fmtL(b * PL_T[PL.risk].m[0]);
+  $p('minus').disabled = PL.bi === 0; $p('plus').disabled = PL.bi === PL_BETS.length - 1;
+  $p('drop').disabled = balNow() < b;
+  setBal(PL.root);
+}
+function plStats(){
+  const $p = id => PL.root.getElementById(id), net = PL.sOut - PL.sIn;
+  $p('sN').textContent = PL.n.toLocaleString('de-DE'); $p('sIn').textContent = fmtL(PL.sIn);
+  $p('sNet').textContent = (net > 0 ? '+' : '') + fmtL(net); $p('sNet').style.color = net > 0 ? '#79d8a2' : net < 0 ? '#ec8a78' : '';
+  $p('hist').innerHTML = PL.hist.length ? PL.hist.map(m => `<span style="--c:${plCol(m)}">${plM(m)}</span>`).join('') : '<em>Noch keine Kugel gefallen</em>';
+}
+function plResize(){
+  const cv = PL.root?.getElementById('cv'), bd = PL.root?.getElementById('board'); if (!cv) return;
+  const b = bd.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (!b.width) return;
+  PL.W = b.width; PL.H = b.height; cv.width = PL.W * dpr; cv.height = PL.H * dpr; cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  PL.S = PL.W / 15; PL.RH = (PL.H - PL.S * 1.1) / (PL_ROWS - 0.4); PL.TOP = PL.S * 0.9;
+  PL.snow = PL.xmas && !reduceMotion ? [...Array(26)].map(() => ({ x: Math.random() * PL.W, y: Math.random() * PL.H, r: .8 + Math.random() * 1.6, v: 8 + Math.random() * 16, w: Math.random() * 6 })) : [];
+}
+const plPeg = (r, i) => ({ x: PL.W / 2 + (i - (r + 2) / 2) * PL.S, y: PL.TOP + r * PL.RH });
+/** asks the server for n balls; they fall one after another */
+async function plDrop(n){
+  const bet = PL_BETS[PL.bi], risk = PL.risk, gen = PL.gen;
+  const err = betError(bet, PL_BETS[0], PL_BETS[PL_BETS.length - 1]); if (err){ toast(err); return false; }
+  PL.pend++;
+  let res;
+  try { res = await kasse('plinko', { bet, risk, n }); }
+  catch (e){ toast(e.message); return false; }
+  finally { PL.pend--; }
+  if (gen !== PL.gen || !plHere()){ hold = 0; return false; }   // booked, but nobody is watching any more
+  const tot = res.balls.reduce((s, b) => s + b.pay, 0);
+  PL.inHold = (PL.inHold || 0) + tot; hold = PL.inHold; plBet(); renderAll();
+  res.balls.forEach((b, i) => setTimeout(() => { if (gen !== PL.gen) return;
+    PL.n++; PL.sIn += bet; plStats();
+    PL.balls.push({ ...b, bet, risk, t: 0, seg: -1, jit: (Math.random() - .5) * .3, spd: .88 + Math.random() * .2 }); }, i * 300));
+  SFX.chip();
+  return res.balls.length;
+}
+async function plAuto(){
+  while (PL.auto && plHere()){
+    const got = await plDrop(10);
+    if (!got){ break; }
+    await secs(got * 300 + 150);
+  }
+  PL.auto = false; plAutoUI();
+}
+function plBallPos(b){
+  const { S, RH, TOP, W } = PL, R = S * .28, pr = S * .11;
+  const above = (r, kk) => { const p = plPeg(r, kk + 1); return { x: p.x, y: p.y - pr - R }; };
+  let kk = 0; for (let r = 0; r < Math.max(0, b.seg); r++) kk += b.path[r];
+  const t = b.t;
+  if (b.seg < 0){ const a = above(0, 0); return { x: a.x + b.jit * S * .1, y: a.y - S * .9 + S * .9 * t * t }; }
+  const r = b.seg, from = above(r, kk), nk = kk + b.path[r];
+  const to = r < PL_ROWS - 1 ? above(r + 1, nk) : { x: W / 2 + (nk - 6) * S, y: TOP + (PL_ROWS - 1) * RH + RH * .7 };
+  const hop = RH * .42;
+  return { x: from.x + (to.x - from.x) * (1 - Math.pow(1 - t, 1.6)), y: from.y + (to.y - from.y) * t * t - hop * 4 * t * (1 - t) * .6 };
+}
+const PL_LIGHTS = ['#ffd76a', '#ff6b6b', '#7be0a0', '#fff3d6', '#8fc8ff'];
+function plFrame(now){
+  PL.raf = 0;
+  const cv = PL.root?.getElementById('cv');
+  if (!cv || (!plHere() && !PL.balls.length)) return;   // stops; renderPlinko starts it again
+  const ctx = cv.getContext('2d'), dt = Math.min(.05, (now - PL.last) / 1000), { W, H, S } = PL; PL.last = now;
+  if (!W){ plResize(); PL.raf = requestAnimationFrame(plFrame); return; }
+  ctx.clearRect(0, 0, W, H);
+  if (PL.xmas){
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    for (const f of PL.snow){ f.y += f.v * dt; f.w += dt; f.x += Math.sin(f.w) * .2; if (f.y > H){ f.y = -3; f.x = Math.random() * W; } ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+    const sx = W / 2, sy = PL.TOP - S * .62, sr = S * .32;   // the star on top
+    ctx.save(); ctx.shadowColor = '#ffd76a'; ctx.shadowBlur = 14; ctx.fillStyle = '#ffd76a'; ctx.beginPath();
+    for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? sr * .42 : sr; ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); }
+    ctx.fill(); ctx.restore();
+  }
+  const pr = Math.max(2.2, S * .11);
+  for (let r = 0; r < PL_ROWS; r++) for (let i = 0; i < r + 3; i++){
+    const p = plPeg(r, i), g = PL.glow.get(r + '_' + i) || 0;
+    ctx.beginPath(); ctx.arc(p.x, p.y + 1.2, pr, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
+    if (PL.xmas){
+      const c = PL_LIGHTS[(r * 3 + i) % PL_LIGHTS.length], tw = .5 + .5 * Math.sin(now / 500 + r * 1.7 + i * 2.3);
+      ctx.beginPath(); ctx.arc(p.x, p.y, pr * (1.9 + 1.6 * g), 0, 7); ctx.fillStyle = c + (g > 0 ? '66' : Math.round(18 + tw * 30).toString(16)); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, pr, 0, 7); ctx.fillStyle = g > 0 ? '#fff' : c; ctx.fill();
+    } else {
+      if (g > 0){ ctx.beginPath(); ctx.arc(p.x, p.y, pr * (1 + 2.2 * g), 0, 7); ctx.fillStyle = `rgba(246,196,69,${.35 * g})`; ctx.fill(); }
+      const gr = ctx.createRadialGradient(p.x - pr * .4, p.y - pr * .4, pr * .1, p.x, p.y, pr);
+      gr.addColorStop(0, g > 0 ? '#fff6d0' : '#f3dc9c'); gr.addColorStop(1, g > 0 ? '#e9b84a' : '#9c7a3a');
+      ctx.beginPath(); ctx.arc(p.x, p.y, pr, 0, 7); ctx.fillStyle = gr; ctx.fill();
+    }
+  }
+  for (const [key, g] of PL.glow){ const v = g - dt * 3.5; if (v <= 0) PL.glow.delete(key); else PL.glow.set(key, v); }
+  const R = S * .28;
+  for (let j = PL.balls.length - 1; j >= 0; j--){
+    const b = PL.balls[j]; b.t += dt * (b.seg < 0 ? 3.2 : 5.4) * b.spd;
+    if (b.t >= 1){
+      if (b.seg >= 0 && b.seg < PL_ROWS - 1){ let kk = 0; for (let r = 0; r <= b.seg; r++) kk += b.path[r]; PL.glow.set((b.seg + 1) + '_' + (kk + 1), 1); }
+      if (b.seg < 0) PL.glow.set('0_1', 1);
+      b.seg++; b.t = 0;
+      if (b.seg >= PL_ROWS){ PL.balls.splice(j, 1); plLand(b); continue; }
+    }
+    const p = plBallPos(b);
+    if (PL.xmas){   // a red Christmas bauble with a golden cap
+      const g = ctx.createRadialGradient(p.x - R * .35, p.y - R * .4, R * .1, p.x, p.y, R);
+      g.addColorStop(0, '#ffc2c8'); g.addColorStop(.4, '#e0263a'); g.addColorStop(1, '#6e0f19');
+      ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, 7); ctx.fillStyle = g; ctx.fill();
+      ctx.fillStyle = '#e8b84a'; ctx.fillRect(p.x - R * .32, p.y - R * 1.22, R * .64, R * .36);
+    } else {
+      ctx.beginPath(); ctx.arc(p.x, p.y, R * 1.9, 0, 7); ctx.fillStyle = 'rgba(246,196,69,.12)'; ctx.fill();
+      const g = ctx.createRadialGradient(p.x - R * .35, p.y - R * .4, R * .1, p.x, p.y, R);
+      g.addColorStop(0, '#fffbe6'); g.addColorStop(.45, '#ffd45a'); g.addColorStop(1, '#b0730f');
+      ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, 7); ctx.fillStyle = g; ctx.fill();
+    }
+  }
+  PL.raf = requestAnimationFrame(plFrame);
+}
+function plLand(b){
+  const m = PL_T[b.risk].m[b.k], $p = id => PL.root.getElementById(id);
+  PL.inHold = Math.max(0, (PL.inHold || 0) - b.pay); hold = PL.inHold; PL.sOut += b.pay;
+  PL.hist.unshift(m); PL.hist = PL.hist.slice(0, 14);
+  plStats(); plBet(); setBal(PL.root, m >= 1); renderAll();
+  if (b.risk === PL.risk){ const s = $p('s' + b.k); if (s){ s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit'); } }
+  const f = document.createElement('div'); f.className = 'float' + (m < 1 ? ' l' : '');
+  f.textContent = (b.pay - b.bet >= 0 ? '+' : '') + fmtL(b.pay - b.bet);
+  f.style.left = (PL.W / 2 + (b.k - 6) * PL.S) + 'px'; f.style.top = (PL.H - PL.RH * .5) + 'px';
+  $p('board').appendChild(f); setTimeout(() => f.remove(), 1150);
+  if (m >= 2) SFX.win(); else SFX.pop();
+  if (m >= 10){ buzz([20, 40, 20]); bigWin(b.pay - b.bet, m, PL.xmas ? '🎄🎁🎄' : '🔴'); }
+}
+renderPlinko = () => {
+  const host = document.getElementById('g-plinko'); if (!host) return;
+  if (!PL.root) PL.root = host.attachShadow({ mode: 'open' });
+  if (!PL.mounted || PL.xmas !== xmasOn()) plMount(); else { plBet(); if (!PL.W) plResize(); }
+  if (!PL.raf){ PL.last = performance.now(); PL.raf = requestAnimationFrame(plFrame); }
+};
+/** leaving a game: a ticket that is still covered is revealed, balls still falling are counted at once */
+xmasAway = () => {
+  if (game !== 'rubbel' && RB.cur && !RB.cur.done) rbFinish(true);
+  if (game !== 'plinko' && (PL.balls.length || PL.inHold)){ PL.gen++; PL.balls = []; PL.inHold = 0; hold = 0; PL.auto = false; plAutoUI(); }
+};
+}
+
 /* ---------- Casino home ---------- */
 const SLOT_LOGO = `<svg class="slotlogo" viewBox="0 0 150 102" aria-hidden="true"><defs><linearGradient id="slgld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#e2b64a"/><stop offset="1" stop-color="#a7802b"/></linearGradient><linearGradient id="slreel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a958c"/><stop offset=".22" stop-color="#fbf8f1"/><stop offset=".78" stop-color="#fbf8f1"/><stop offset="1" stop-color="#9a958c"/></linearGradient><linearGradient id="slcab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3262c"/><stop offset="1" stop-color="#5e1216"/></linearGradient><radialGradient id="slball" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ff9b9b"/><stop offset=".5" stop-color="#e02b2b"/><stop offset="1" stop-color="#7a0f12"/></radialGradient></defs><rect x="3" y="3" width="144" height="96" rx="14" fill="#1b0b0c" stroke="url(#slgld)" stroke-width="4"/><circle class="sl-l" style="animation-delay:0s" cx="12" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="23.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="35" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="46.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="58" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="69.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="81" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="92.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="104" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="115.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="127" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="138.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="12" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="23.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="35" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="46.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="58" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="69.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="81" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="92.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="104" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="115.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="127" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="138.5" cy="93" r="2.6"/><rect x="12" y="18" width="126" height="66" rx="8" fill="#0b0405"/><rect x="16" y="21" width="36" height="60" rx="5" fill="url(#slreel)"/><rect x="57" y="21" width="36" height="60" rx="5" fill="url(#slreel)"/><rect x="98" y="21" width="36" height="60" rx="5" fill="url(#slreel)"/><g transform="translate(34 51) scale(1.05)"><path d="M-11 -14 H11 V-9 Q2 0 -1 15 H-8 Q-5 1 4 -8 H-11 Z" fill="#d7262b" stroke="#7a0f12" stroke-width="1.6" stroke-linejoin="round"/><path d="M-9 -12.5 H8" stroke="#ff8a8a" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g><g transform="translate(75 51) scale(1.05)"><path d="M-11 -14 H11 V-9 Q2 0 -1 15 H-8 Q-5 1 4 -8 H-11 Z" fill="#d7262b" stroke="#7a0f12" stroke-width="1.6" stroke-linejoin="round"/><path d="M-9 -12.5 H8" stroke="#ff8a8a" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g><g transform="translate(116 51) scale(1.05)"><path d="M-11 -14 H11 V-9 Q2 0 -1 15 H-8 Q-5 1 4 -8 H-11 Z" fill="#d7262b" stroke="#7a0f12" stroke-width="1.6" stroke-linejoin="round"/><path d="M-9 -12.5 H8" stroke="#ff8a8a" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g><path d="M10 51 H140" stroke="#ffd34d" stroke-width="1.5" opacity=".8"/><path d="M6 45 L12 51 L6 57Z M144 45 L138 51 L144 57Z" fill="#ffd34d"/></svg>`;
 function renderHome(){
@@ -9479,7 +9932,7 @@ function renderHome(){
   const atTables = fr.filter(id => players[id].table && isOnline(id)).length;
   const onl = fr.filter(id => isOnline(id));
   const next = allMatches().find(m => m.src==='oldb' && m.t > Date.now());
-  const hour = new Date().getHours(), greet = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend';
+  const hour = new Date().getHours(), greet = xmasOn() ? (tgDay() >= '2026-12-24' ? 'Frohe Weihnachten' : 'Schöne Adventszeit') : hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend';
   const tile = (g, title, sub, art, extra='') => `<button class="tile tile-${g}" data-act="game" data-g="${g}"><div class="art" aria-hidden="true">${art}</div><div class="tinfo"><b>${title}</b><span>${sub}</span>${extra}</div></button>`;
   const TL = {
     bj: () => tile('bj', 'Blackjack', 'Mit Freunden am Tisch, bis zu 5 Spieler', `<div class="minicards"><div class="mc">A<i>♠</i></div><div class="mc red">K<i>♥</i></div></div>`, atTables ? `<span class="pill good">${atTables} ${atTables===1?'Freund':'Freunde'} am Tisch</span>` : tid ? '<span class="pill good">Du sitzt am Tisch</span>' : ''),
@@ -9496,6 +9949,8 @@ function renderHome(){
     slots: () => tile('slots', 'Automat', 'Drei Walzen, bis ×500', SLOT_LOGO, `<span class="pill jp">Jackpot ${fmt(JP.pot ?? JP_SEED)} ℒ</span>`),
     horses: () => tile('horses', 'Pferderennen', 'Sechs Pferde, ein Sieger', `<div class="minihorses"><span>🏇</span><span>🏇</span><span>🏇</span></div>`),
     tegel: () => tile('tegel', 'Tegel<span class="newtag">Neu</span>', 'Das Wort des Tages: 5 Buchstaben, 6 Versuche', tgTilesH('TEGEL', '20120'), tgTileExtra()),
+    rubbel: () => tile('rubbel', 'Weihnachtslose<span class="newtag">Neu</span>', 'Freirubbeln bis zum 26.12.: jeden Tag ein Gratis-Los, dazu Glühwein- und Goldstern-Lose', `<div class="minirb">${['🎅','🎄','🎅','⭐','🎅','🎁'].map(x => `<i>${x}</i>`).join('')}<i class="f"></i><i class="f"></i><i class="f"></i></div>`, xfreeReady() ? '<span class="pill good">🎁 Dein Tageslos wartet</span>' : ''),
+    plinko: () => tile('plinko', 'Plinko<span class="newtag">Neu</span>', xmasOn() ? 'Weihnachtskugeln durchs Lichterbrett, bis ×150' : 'Kugel fallen lassen, bis ×150', `<svg class="minipl" viewBox="0 0 120 80" aria-hidden="true">${[0,1,2,3,4].map(r => [...Array(r + 3)].map((_, i) => `<circle cx="${60 + (i - (r + 2) / 2) * 16}" cy="${12 + r * 14}" r="2.6" fill="${xmasOn() ? ['#ffd76a','#ff6b6b','#7be0a0','#fff3d6'][(r + i) % 4] : '#d1ad62'}"/>`).join('')).join('')}<circle cx="68" cy="33" r="5.5" fill="${xmasOn() ? '#e0263a' : '#ffd45a'}"/></svg>`),
     hilo: () => tile('hilo', 'Higher Lower', 'Errate die nächste Karte, zahl aus, wann du willst', `<div class="minihl"><div class="mc">7<i>♣</i></div><span class="hlar"><i>▲</i><i>▼</i></span><div class="mc red">?<i>♥</i></div></div>`),
   };
   const html = `<div class="stack">
@@ -9505,6 +9960,7 @@ function renderHome(){
       <div class="wallet"><div><small>${NICO.on ? 'Nicos' : 'Legats'}</small><b class="num">${fmt(P ? P.balance - hold - slotQNet() : 0)} ${NICO.on ? 'N' : 'ℒ'}</b></div><div><small>Bank</small><b class="num">${fmt(P?.euro || 0)} €</b></div></div>
     </section>
     ${nicoHomeH()}
+    ${xmasOn() ? `<button class="xhero" data-act="game" data-g="rubbel"><span class="xi" aria-hidden="true">🎄</span><span><b>${xfreeReady() ? 'Dein Weihnachts-Tageslos wartet' : 'Weihnachten im Legat Casino'}</b><br><span class="muted small">${xfreeReady() ? 'Jeden Tag bis Heiligabend gratis freirubbeln, gewinnt immer' : 'Weihnachtslose und Plinko im Festlook, bis zum 26. Dezember'}</span></span></button>` : ''}
     ${NICO.on ? '' : isBroke() ? reviveBox() : needBank() ? bankBox() : ''}
     <button class="wheelbanner${W.ready ? '' : ' done'}" data-act="openwheel">
       <span class="mini-wheel" aria-hidden="true">${wheelSVG(64)}</span>
@@ -9513,10 +9969,10 @@ function renderHome(){
     ${P ? progressCard() : ''}
     <div class="tiles2">
       <section class="gsec"><h4>Mit Freunden am Tisch</h4><div class="grow3">${TL.bj() + TL.poker() + TL.loono()}</div></section>
-      <section class="gsec"><h4>Jeden Tag</h4><div class="gone">${TL.tegel()}</div></section>
+      <section class="gsec"><h4>Jeden Tag</h4>${xmasOn() ? `<div class="grow2">${TL.tegel() + TL.rubbel()}</div>` : `<div class="gone">${TL.tegel()}</div>`}</section>
       <section class="gsec"><h4>Kisten</h4><div class="gone">${TL.kisten()}</div></section>
       <section class="gsec"><h4>Loot-Automaten · ab Level ${LITE_LVL}</h4><div class="grow2">${TL.lite() + TL.loot()}</div></section>
-      <section class="gsec"><h4>Schnell und spannend</h4><div class="grow3">${TL.crash() + TL.mines() + TL.hilo()}</div></section>
+      <section class="gsec"><h4>Schnell und spannend</h4><div class="grow2">${TL.plinko() + TL.crash() + TL.mines() + TL.hilo()}</div></section>
       <section class="gsec"><h4>Klassiker</h4><div class="grow3">${TL.roulette() + TL.slots() + TL.horses()}</div></section>
       <section class="gsec"><h4>Wetten</h4><div class="grow2">${TL.sports() + TL.tipp()}</div></section>
     </div>
@@ -9577,7 +10033,8 @@ function openGame(g){
   window.scrollTo(0, 0); renderAll();
 }
 function renderCasino(){
-  const views = { home: game===null, tv: game==='bj', 'g-roulette': game==='roulette', 'g-slots': game==='slots', 'g-loot': game==='loot', 'g-lite': game==='lite', 'g-horses': game==='horses', 'g-sports': game==='sports', 'g-hilo': game==='hilo', 'g-crash': game==='crash', 'g-mines': game==='mines', 'g-tipp': game==='tipp', 'g-loono': game==='loono', 'g-kisten': game==='kisten', 'g-poker': game==='poker', 'g-tegel': game==='tegel' };
+  xmasAway();   // 3.2
+  const views = { home: game===null, tv: game==='bj', 'g-roulette': game==='roulette', 'g-slots': game==='slots', 'g-loot': game==='loot', 'g-lite': game==='lite', 'g-rubbel': game==='rubbel', 'g-plinko': game==='plinko', 'g-horses': game==='horses', 'g-sports': game==='sports', 'g-hilo': game==='hilo', 'g-crash': game==='crash', 'g-mines': game==='mines', 'g-tipp': game==='tipp', 'g-loono': game==='loono', 'g-kisten': game==='kisten', 'g-poker': game==='poker', 'g-tegel': game==='tegel' };
   for (const [id, show] of Object.entries(views)) $(id).hidden = !show;
   { const h = game ? bchipH(game) : '', c = $('bchip'); c.hidden = !h; if (c.innerHTML !== h) c.innerHTML = h; }   // 3.1: Luck Booster
   $('chat').hidden = !(game==='bj' && tid && T);
@@ -9588,6 +10045,8 @@ function renderCasino(){
   else if (game==='slots') renderSlots();
   else if (game==='loot') renderLoot();
   else if (game==='lite') renderLite();
+  else if (game==='rubbel') renderRubbel();
+  else if (game==='plinko') renderPlinko();
   else if (game==='horses') renderHorses();
   else if (game==='sports'){ if (!typing($('g-sports'))) renderSports(); }
   else if (game==='hilo') renderHilo();
