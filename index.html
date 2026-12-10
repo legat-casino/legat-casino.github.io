@@ -11133,6 +11133,8 @@ function setTab(t){
   }
   if (t==='table') { lastTableHTML = ''; anim.prime = true; }
   renderAll();
+  // „Casino“ in der Leiste führt jederzeit zur Startseite, mit denselben Sicherungen wie „← Casino“ (Blackjack-Hand, Loono)
+  if (t === 'table' && game){ const h = document.createElement('button'); h.dataset.act = 'home'; h.hidden = true; document.body.appendChild(h); h.click(); h.remove(); }
 }
 
 /* ---------- events ---------- */
