@@ -3504,6 +3504,7 @@ const CHANGELOGS = {
     'Jeder Stern bringt Legats und Tresore: ⭐1 250.000 ℒ, ⭐2 500.000 ℒ, ⭐3 1 Mio, ⭐4 2 Mio, ⭐5 5 Mio. Legats, Items und freigeschaltete Spiele bleiben, die Level-Belohnungen gibt es wieder',
     'Neue Titel auf Level 99: Bronze Legat, Silber Legat, Gold Legat, Pro Legat und ganz oben Ultra Legat',
     'Ab Level 70 brauchen Level mehr XP (ab 85 doppelt so viele). Niemand verliert ein Level, dein Fortschritt bleibt',
+    'Mit jedem Stern brauchen alle Level mehr XP: ⭐1 1,5×, ⭐2 2× … ⭐5 3,5×',
     'Die Power Hour bringt doppelte XP',
   ],
   '3.3': [
@@ -5029,20 +5030,26 @@ const TITLES = [[1,'Neuling'],[3,'Stammgast'],[5,'Zocker'],[8,'Kartenhai'],[12,'
 const xpFor = stake => stake > 0 ? Math.round(10 + Math.sqrt(stake) / 2) : 0;     // 100 ℒ → 15 XP, 1.000 → 26, 50.000 → 122
 function xpbReward(n){ return { l: 25000, e: n % 5 === 0 ? 20000 : 0 }; }   // 09.12.: Bonus alle 10.000 XP nach Level 99 (wie progress.js)
 // 3.4: ab Level 70 braucht jedes Level 1,5× so viele XP, ab 85 doppelt so viele (wie functions/progress.js)
-const needOf = L => Math.round(100 * L * (L >= 85 ? 2 : L >= 70 ? 1.5 : 1));
-function levelOf(xp = 0){ let L = 1; while (L < 99 && xp >= needOf(L)){ xp -= needOf(L); L++; } return L >= 99 ? { L, cur: xp % 10000, need: 10000, max: true, bn: Math.floor(xp / 10000) + 1 } : { L, cur: xp, need: needOf(L) }; }   // 99 is the top level, after it a bonus every 10.000 XP
+// 3.4.1: jeder Stern macht alle Level teurer (⭐1 ×1,5 … ⭐5 ×3,5)
+const needOf = (L, star = 0) => Math.round(100 * L * (L >= 85 ? 2 : L >= 70 ? 1.5 : 1) * (1 + 0.5 * (star || 0)));
+function levelOf(xp = 0, star = 0){ let L = 1; while (L < 99 && xp >= needOf(L, star)){ xp -= needOf(L, star); L++; } return L >= 99 ? { L, cur: xp % 10000, need: 10000, max: true, bn: Math.floor(xp / 10000) + 1 } : { L, cur: xp, need: needOf(L, star) }; }   // 99 is the top level, after it a bonus every 10.000 XP
 /** XP on the new curve: players who have not played since 3.4 still have the old numbers (the server converts them with their next action) */
-function xpConv(xp){ let L = 1, rest = xp; while (L < 99 && rest >= 100 * L){ rest -= 100 * L; L++; } let base = 0; for (let i = 1; i < L; i++) base += needOf(i); return L >= 99 ? base + rest : base + Math.floor(rest / (100 * L) * needOf(L)); }
-const xpOf = p => p?.xpv === 2 ? (p.xp || 0) : xpConv(p?.xp || 0);
+function xpMap(xp, from, to){ let L = 1, rest = xp; while (L < 99 && rest >= from(L)){ rest -= from(L); L++; } let base = 0; for (let i = 1; i < L; i++) base += to(i); return L >= 99 ? base + rest : base + Math.floor(rest / from(L) * to(L)); }
+function xpOf(p){
+  let xp = p?.xp || 0; if (p?.xpv === 3) return xp;
+  if (p?.xpv !== 2) xp = xpMap(xp, L => 100 * L, L => needOf(L));
+  if (p?.star > 0) xp = xpMap(xp, L => needOf(L), L => needOf(L, p.star));
+  return xp;
+}
 /* 3.4: Sterne (Prestige) */
 const STAR_MAX = 5, STAR_T = { 1: 'Bronze Legat', 2: 'Silber Legat', 3: 'Gold Legat', 4: 'Pro Legat', 5: 'Ultra Legat' };
 const STAR_R = { 1: { l: 250000, t: 1 }, 2: { l: 500000, t: 1 }, 3: { l: 1000000, t: 2 }, 4: { l: 2000000, t: 3 }, 5: { l: 5000000, t: 5 } };
 const starsH = n => n > 0 ? `<span class="stars" title="${n} ${n === 1 ? 'Stern' : 'Sterne'}">${'★'.repeat(n)}</span>` : '';
 const titleFor = (L, star) => L >= 99 && star > 0 ? STAR_T[star] : titleOf(L);
-const lvlGate = p => (p?.star || 0) > 0 ? 99 : levelOf(xpOf(p)).L;   // 99 is the top level, after it a bonus every 10.000 XP
+const lvlGate = p => (p?.star || 0) > 0 ? 99 : levelOf(xpOf(p), p?.star).L;   // 99 is the top level, after it a bonus every 10.000 XP
 const titleOf = L => TITLES.filter(t => t[0] <= L).pop()[1];
 const lvlReward = L => ({ l: 250 * L, e: L % 5 === 0 ? 200 * L : 0 });
-const lvlPill = p => { const L = levelOf(xpOf(p)).L; return `<span class="lvl" title="${esc(titleFor(L, p?.star))}">Lv ${L}${starsH(p?.star || 0)}</span>`; };
+const lvlPill = p => { const L = levelOf(xpOf(p), p?.star).L; return `<span class="lvl" title="${esc(titleFor(L, p?.star))}">Lv ${L}${starsH(p?.star || 0)}</span>`; };
 let WHY_EXTRA = '';
 const lvlUps = [];
 function gainXP(d, n){
@@ -5177,7 +5184,7 @@ function taskRow(t, p, got, act, rew){
     ${got ? '<span class="pill good">✓</span>' : ready ? `<button class="btn gold sm" data-act="${act}" data-k="${t.k}">+${fmt(rew)} ℒ holen</button>` : `<span class="muted small num">${big ? fmt(v) + ' / ' + fmt(t.n) : v + ' / ' + t.n}</span>`}</div>`;
 }
 function progressCard(){
-  const lv = levelOf(xpOf(P)), nx = lvlReward(lv.L + 1), star = P.star || 0;
+  const lv = levelOf(xpOf(P), P?.star), nx = lvlReward(lv.L + 1), star = P.star || 0;
   const tk = P.tasks?.day === dayId() ? P.tasks : { p: {}, c: [] }, ts = todayTasks();
   const wk = P.wch?.id === weekId() ? P.wch : { p: {}, c: [] }, ws = weekTasks();
   const dayReady = ts.some(t => !tk.c.includes(t.k) && (tk.p[t.k] || 0) >= t.n), weekReady = ws.some(t => !wk.c.includes(t.k) && (wk.p[t.k] || 0) >= t.n);
@@ -8649,7 +8656,7 @@ function renderJps(){
 }
 function renderTop(){
   if (!$('bal')) return;
-  const lv = levelOf(xpOf(P));
+  const lv = levelOf(xpOf(P), P?.star);
   $('bal').textContent = fmt(P ? P.balance - hold : 0); $('bet').textContent = short(bet());
   $('lvlNum').textContent = lv.L; $('lvlNext').textContent = 'Lv ' + Math.min(99, lv.L + 1); $('xpbar').style.width = (lv.cur / lv.need * 100).toFixed(1) + '%';
   $('minus').disabled = st.busy || st.bi === 0; $('plus').disabled = st.busy || st.bi === BETS.length - 1;
@@ -8902,7 +8909,7 @@ const goHome = () => { const b = document.createElement('button'); b.dataset.act
 const lootOpen = () => ADMIN || lvlGate(P) >= LOOT_LVL;
 const GATE_LOCK = `<svg width="70" height="80" viewBox="0 0 70 80" aria-hidden="true"><path d="M18 36V24a17 17 0 0 1 34 0v12" fill="none" stroke="#ffd45a" stroke-width="7"/><rect x="8" y="34" width="54" height="42" rx="8" fill="url(#gGold)" stroke="#5a2d00" stroke-width="3"/><circle cx="35" cy="52" r="6" fill="#5a2d00"/><rect x="32" y="54" width="6" height="12" rx="2" fill="#5a2d00"/></svg>`;
 function mountGate(){
-  const L = levelOf(xpOf(P)).L;
+  const L = levelOf(xpOf(P), P?.star).L;
   st.root.innerHTML = `<style>${LOOT_CSS}</style>${SVGDEF}<div class="gate"><div>${GATE_LOCK}
     <h2>Advanced Loot</h2><p>Der Automat für den Adel des Casinos, mit Cash Respins und vier Jackpots. Er öffnet sich ab <b>Level ${LOOT_LVL}</b>, Einsätze von 10.000 bis 500.000 ℒ.</p>
     <div class="xp" style="--w:${Math.min(100, L / LOOT_LVL * 100).toFixed(1)}%"><i></i></div><p style="font-size:13px">Du bist Level ${L}, noch ${LOOT_LVL - L} ${LOOT_LVL - L === 1 ? 'Level' : 'Level'}. XP gibt es für jeden Einsatz in jedem Spiel.</p><button id="gateback">Zurück zum Casino</button></div></div>`;
@@ -9196,7 +9203,7 @@ function renderJps(){
 }
 function renderTop(){
   if (!$('bal')) return;
-  const lv = levelOf(xpOf(P));
+  const lv = levelOf(xpOf(P), P?.star);
   $('bal').textContent = fmt(P ? P.balance - hold : 0); $('bet').textContent = short(bet());
   $('lvlNum').textContent = lv.L; $('lvlNext').textContent = 'Lv ' + Math.min(99, lv.L + 1); $('xpbar').style.width = (lv.cur / lv.need * 100).toFixed(1) + '%';
   $('minus').disabled = st.busy || st.bi === 0; $('plus').disabled = st.busy || st.bi === BETS.length - 1;
@@ -9449,7 +9456,7 @@ const goHome = () => { const b = document.createElement('button'); b.dataset.act
 const liteOpen = () => ADMIN || lvlGate(P) >= LITE_LVL;
 const GATE_LOCK = `<svg width="70" height="80" viewBox="0 0 70 80" aria-hidden="true"><path d="M18 36V24a17 17 0 0 1 34 0v12" fill="none" stroke="#d1ad62" stroke-width="7"/><rect x="8" y="34" width="54" height="42" rx="8" fill="#d1ad62"/><circle cx="35" cy="52" r="6" fill="#1b140a"/><rect x="32" y="54" width="6" height="12" rx="2" fill="#1b140a"/></svg>`;
 function mountGate(){
-  const L = levelOf(xpOf(P)).L;
+  const L = levelOf(xpOf(P), P?.star).L;
   st.root.innerHTML = `<style>${LOOT_CSS}</style>${SVGDEF}<div class="gate"><div>${GATE_LOCK}
     <h2>Loot Lite</h2><p>Die kleine Version von Advanced Loot, mit Cash Respins und vier Jackpots. Sie öffnet sich ab <b>Level ${LITE_LVL}</b>, Einsätze von 250 bis 5.000 ℒ.</p>
     <div class="xp" style="--w:${Math.min(100, L / LITE_LVL * 100).toFixed(1)}%"><i></i></div><p style="font-size:13px">Du bist Level ${L}, noch ${LITE_LVL - L} ${LITE_LVL - L === 1 ? 'Level' : 'Level'}. XP gibt es für jeden Einsatz in jedem Spiel.</p><button id="gateback">Zurück zum Casino</button></div></div>`;
@@ -11016,7 +11023,7 @@ function admH(id){
 /* ---------- 3.4: Sterne holen ---------- */
 let starAsk = false;
 function starPanelH(){
-  const star = P.star || 0, L = levelOf(xpOf(P)).L, n = star + 1, R = STAR_R[n];
+  const star = P.star || 0, L = levelOf(xpOf(P), P?.star).L, n = star + 1, R = STAR_R[n];
   if (!star && L < 99) return '';
   return `<div class="panel stack" id="starpanel"><h3>⭐ Sterne · ${star} von ${STAR_MAX}</h3>
     <div class="starrow">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= star ? 'on' : ''}" title="${STAR_T[i]}">★</span>`).join('')}</div>
@@ -11150,7 +11157,7 @@ function profileHTML(id){
   const D = debts(), theyOweMe = D[id]?.[uid] || 0, iOwe = D[uid]?.[id] || 0;
   return `<div class="stack">
     <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div class="prof-head"><div class="prof-av">${avH(p.avatar||'🙂')}</div><div><h2${nameStyle(id)}>${esc(p.name)}</h2>
-      <p class="small" style="margin:0 0 2px"><span class="lvl">Lv ${levelOf(xpOf(p)).L}${starsH(p.star || 0)}</span> <b style="color:var(--brass)">${esc(titleFor(levelOf(xpOf(p)).L, p.star || 0))}</b> <span class="muted">· ${fmt(xpOf(p))} XP</span></p>
+      <p class="small" style="margin:0 0 2px"><span class="lvl">Lv ${levelOf(xpOf(p), p?.star).L}${starsH(p.star || 0)}</span> <b style="color:var(--brass)">${esc(titleFor(levelOf(xpOf(p), p?.star).L, p.star || 0))}</b> <span class="muted">· ${fmt(xpOf(p))} XP</span></p>
       ${(p.items||[]).length ? `<p class="small" style="margin:0 0 2px">🗃️ Sammlung: ${p.items.length} Items · <b class="num" style="color:var(--brass)">${fmt(kCollection(p))} ℒ</b></p>` : ''}
       <p class="muted small"><span class="dot${isOnline(id)?' on':''}"></span>${isOnline(id)?'Online':'Offline'}${me?' · das bist du':friend?' · Freund':''}</p></div></div>
       <button class="iconbtn zx" data-act="closemodal" aria-label="Schließen">✕</button></div>
