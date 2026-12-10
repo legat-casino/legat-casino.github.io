@@ -2624,7 +2624,7 @@ function startPlayers(){
   getDoc(doc(fs, 'meta', 'admin')).then(() => { ADMIN = true; if ($('closedadmin')){ $('closedadmin').hidden = false; $('closedpeek').hidden = false; } renderAll(); }).catch(() => {});   // only the owner of the casino may read it
   // a notice on the start page (set by the admin)
   onSnapshot(doc(fs, 'meta', 'notice'), s => { SRV.notice = s.data() || null; renderAll(); }, e => console.warn(e));
-  onSnapshot(doc(fs, 'meta', 'power'), s => { const was = !!phNow(); SRV.power = s.data() || null; if (!was && phNow() && Date.now() - SRV.power.start < 60e3){ toast('⚡ Die Power Hour hat begonnen: +100 % auf Gewinne und doppelte XP!'); buzz([20, 40, 20]); } renderAll(); renderIsland(); }, e => console.warn(e));   // 3.3
+  onSnapshot(doc(fs, 'meta', 'power'), s => { const was = !!phNow(); SRV.power = s.data() || null; if (!was && phNow() && Date.now() - SRV.power.start < 60e3){ toast('⚡ Die Power Hour hat begonnen: +100 % auf Gewinne!'); buzz([20, 40, 20]); } renderAll(); renderIsland(); }, e => console.warn(e));   // 3.3
   // emergency closing by the cost guard on the server (or by the admin): until the next morning
   onSnapshot(doc(fs, 'meta', 'closed'), s => { const c = s.data(); SRV.closed = c || null;
     const kind = ['admin', 'wartung'].includes(c?.why) ? c.why : 'kosten';
@@ -3494,7 +3494,7 @@ const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: 
 const CHANGELOGS = {
   '3.3': [
     'Neu: die Power Hour. Ab und zu startet der Betreiber sie für 45 Minuten, der Countdown läuft dann bei allen in der Dynamic Island',
-    'In der Power Hour gibt es +100 % auf jeden Reingewinn (alle Booster-Spiele und Plinko) und doppelte XP in allen Spielen, bis zu 1.000.000 ℒ Bonus pro Spieler. Eigene Booster pausieren solange',
+    'In der Power Hour gibt es +100 % auf jeden Reingewinn (alle Booster-Spiele und Plinko), bis zu 1.000.000 ℒ Bonus pro Spieler. Eigene Booster pausieren solange',
     'Wer in einer Power Hour den meisten Bonus holt, bekommt danach einen Tresor und den Erfolg „Power-Hour-Sieger“',
     'Neu: der Admin-Verlauf im Konto und im Profil. Jede Gutschrift vom Casino und jede Änderung am Konto, die nicht durchs Spielen entsteht, steht dort dauerhaft',
     'Plinko in der Dynamic Island: Auto läuft weiter, wenn du Plinko verlässt. Lange drücken zeigt mehr und hat einen Stopp-Knopf',
@@ -4684,7 +4684,7 @@ function islandPowerHTML(big){
   return `<div class="ibig">
     <div class="ibighead"><span>⚡ Power Hour</span><span class="muted small">bis ${phTime(p.end)} Uhr</span></div>
     <b class="num icrbig iphbig">${phLeftT(p)}</b>
-    <p style="margin:0;text-align:center">+100 % auf jeden Reingewinn (alle Booster-Spiele und Plinko) und doppelte XP</p>
+    <p style="margin:0;text-align:center">+100 % auf jeden Reingewinn (alle Booster-Spiele und Plinko)</p>
     <span class="muted small">Dein Bonus bisher: <b class="num" style="color:var(--win)">${fmt(won)} ℒ</b> von höchstens ${fmt(PH_CAP)} ℒ</span>
     <span class="muted small">Wer am meisten Bonus holt, bekommt einen Tresor</span>
   </div>`;
@@ -10760,7 +10760,7 @@ function spritzePanelH(){
 /** the little bar above a game: booster running, or one waiting in the inventory */
 function bchipH(g){
   { const p = phNow(); if (p && P && !NICO.on && (BST.games.includes(g) || g === 'plinko')){ const won = phMine(p);
-    return `<button class="bchip ph" data-act="phinfo">⚡ Power Hour: +100 % auf Gewinne, doppelte XP · bis ${phTime(p.end)} Uhr${won ? ` · dein Bonus ${fmt(won)} ℒ${won >= PH_CAP ? ' (voll)' : ''}` : ''}</button>`; } }   // 3.3
+    return `<button class="bchip ph" data-act="phinfo">⚡ Power Hour: +100 % auf Gewinne · bis ${phTime(p.end)} Uhr${won ? ` · dein Bonus ${fmt(won)} ℒ${won >= PH_CAP ? ' (voll)' : ''}` : ''}</button>`; } }   // 3.3
   if (!P || NICO.on || !BST.games.includes(g)) return '';
   const f = bstFor(g);
   if (f) return `<button class="bchip ${f.kind === 'spr' ? 'spr' : 'r-' + f.r}" data-act="bshop">${f.kind === 'spr' ? `💉 Spritze ${pctT(f.b)} · noch ${fmt(f.left)} ℒ Einsatz · max. ${bLeftT(f.end - Date.now())}` : `🍀 ${BST.r[f.r].n} ${pctT(f.b)} · noch ${fmt(f.left)} ℒ Einsatz`}</button>`;
@@ -10934,7 +10934,7 @@ async function adminCasino(mode){
 /* ---------- 3.3: Power Hour (Start nur durch den Betreiber, über die Server-Kasse) ---------- */
 function phBannerH(){
   const p = phNow();
-  if (p){ const won = phMine(p); return `<div class="phbanner" role="status"><span class="phz">⚡</span><div style="flex:1">Power Hour läuft: <b>+100 %</b> auf jeden Reingewinn und <b>doppelte XP</b>${won ? ` · dein Bonus ${fmt(won)} ℒ` : ''}<br><span class="small" style="opacity:.8">Booster-Spiele und Plinko · bis ${phTime(p.end)} Uhr</span></div><b class="num" data-ph="1">${phLeftT(p)}</b></div>`; }
+  if (p){ const won = phMine(p); return `<div class="phbanner" role="status"><span class="phz">⚡</span><div style="flex:1">Power Hour läuft: <b>+100 %</b> auf jeden Reingewinn${won ? ` · dein Bonus ${fmt(won)} ℒ` : ''}<br><span class="small" style="opacity:.8">Booster-Spiele und Plinko · bis ${phTime(p.end)} Uhr</span></div><b class="num" data-ph="1">${phLeftT(p)}</b></div>`; }
   const q = SRV.power; if (!q || !q.win || NOW() - q.end > 3 * 3600e3) return '';
   return `<div class="phbanner done" role="status"><span class="phz" style="animation:none">⚡</span><div>Power-Hour-Sieger: <b>${esc(q.win.name)}</b> mit ${fmt(q.win.won)} ℒ Bonus</div></div>`;
 }
@@ -10942,7 +10942,7 @@ setInterval(() => { const e = document.querySelector('[data-ph]'), p = phNow(); 
 function adminPowerHTML(){
   const p = phNow(), q = SRV.power, today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }), used = q?.day === today;
   return `<div class="panel stack"><h3>Admin · Power Hour</h3>
-    <p class="muted small">45 Minuten für alle: +100 % auf jeden Reingewinn (Booster-Spiele und Plinko), doppelte XP, höchstens ${fmt(PH_CAP)} ℒ Bonus pro Spieler. Einmal am Tag. Wer am meisten Bonus holt, bekommt danach einen Tresor und den Erfolg „Power-Hour-Sieger“.</p>
+    <p class="muted small">45 Minuten für alle: +100 % auf jeden Reingewinn (Booster-Spiele und Plinko), höchstens ${fmt(PH_CAP)} ℒ Bonus pro Spieler. Einmal am Tag. Wer am meisten Bonus holt, bekommt danach einen Tresor und den Erfolg „Power-Hour-Sieger“.</p>
     ${p ? `<p>⚡ <b>Läuft gerade</b>, noch ${phLeftT(p)} (bis ${phTime(p.end)} Uhr).</p>` : used ? `<p class="muted">Heute gab es schon eine Power Hour (${phTime(q.start)} bis ${phTime(q.end)} Uhr). Morgen wieder.</p>` : `<button class="btn gold" data-act="phstart">⚡ Power Hour jetzt starten</button>`}
     ${q?.win ? `<p class="muted small">Letzter Sieger: ${esc(q.win.name)} mit ${fmt(q.win.won)} ℒ Bonus (${q.players || 1} Spieler mit Bonus).</p>` : ''}</div>`;
 }
