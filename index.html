@@ -2353,6 +2353,7 @@ function closeCasino(until, kind = 'limit'){
   $('closedretry').hidden = kind !== 'limit';
   $('closedadmin').hidden = !ADMIN; $('closedpeek').hidden = !ADMIN;
   try { S.auto = 0; } catch {}
+  if (!CL.peek) try { if (PL.auto){ PL.auto = false; plAutoUI(); } } catch {}   // 3.4.5: Plinko-Auto (auch im Hintergrund) stoppt
   if (open){ const at = new Date(until).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); if ($('closedat')) $('closedat').textContent = at; if ($('closedat2')) $('closedat2').textContent = at; }
   if (CL.peek){ adminBanner(); return; }   // the admin is looking around inside
   el.hidden = false; document.body.classList.add('isclosed');
