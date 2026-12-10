@@ -910,6 +910,24 @@ html.xmas .xhero{width:100%;text-align:left;font:inherit;cursor:pointer;display:
 .loinv{display:flex;flex-direction:column;gap:4px;min-width:180px}
 .bigimg{max-width:100%;max-height:75vh;border-radius:12px;display:block;margin:0 auto}
 .island.msg{max-width:min(440px,60vw);border-color:var(--brass-dim)}
+/* 3.3: Power Hour und Plinko in der Island */
+.island.power{border-color:#e9b84a;box-shadow:0 0 0 1px rgba(233,184,74,.35),0 0 18px rgba(233,184,74,.35),0 6px 18px rgba(0,0,0,.55)}
+.iph .iav{font-size:15px;animation:phzap 1.6s ease-in-out infinite}
+.iph b{color:#ffd76a}
+.iph .iphc{font-size:14px;color:#fff;background:#2a2112;border-radius:999px;padding:3px 8px}
+@media (max-width:560px){.iph .iphl span{display:none}}
+@keyframes phzap{50%{transform:scale(1.18);filter:drop-shadow(0 0 4px #ffd76a)}}
+.iphbig{color:#ffd76a}
+.ipl .ipm{flex:none;font:700 12px/1 "IBM Plex Mono",monospace;color:#1b1209;border-radius:6px;padding:4px 6px}
+.phbanner{display:flex;align-items:center;gap:12px;border:1px solid rgba(233,184,74,.7);background:linear-gradient(90deg,rgba(233,184,74,.22),rgba(233,184,74,.06));border-radius:14px;padding:10px 14px;color:#ffe7a3;font-weight:600;line-height:1.35}
+.phbanner .phz{font-size:24px;animation:phzap 1.6s ease-in-out infinite}
+.phbanner b.num{font-size:18px;color:#ffd76a}
+.phbanner.done{border-color:rgba(209,173,98,.35);background:rgba(209,173,98,.07);color:var(--muted)}
+.admlog{display:grid;gap:6px}
+.admlog .ae{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;background:rgba(0,0,0,.18);border:1px solid var(--hair);border-radius:12px;padding:8px 10px}
+.admlog .ae.pend{border-style:dashed;border-color:rgba(236,138,120,.6)}
+.admlog .ae .ic{font-size:16px}
+.admlog .ae small{grid-column:2;color:var(--muted)}
 .imsg .iav{flex:none;font-size:16px;line-height:1}
 .imtx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .imtx b{color:var(--brass);font-size:13px}
@@ -1737,6 +1755,7 @@ details.zfold summary h3{margin:0}
 .sprc .btn{width:100%;margin-top:auto}
 .bchip{--rc:#79d8a2;display:block;width:100%;margin:0 0 8px;padding:8px 12px;border-radius:999px;font:700 13px/1.2 var(--f-body);color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 45%,transparent),rgba(0,0,0,.3));border:1px solid var(--rc);cursor:pointer;text-align:center}
 .bchip.spr{--rc:#e05a7a}
+.bchip.ph{--rc:#e9b84a;color:#fff3cf}
 .bchip.idle{background:rgba(0,0,0,.3);border-style:dashed}
 .zt-b{position:absolute;top:2px;right:4px;font-style:normal;font-size:11px}
 @media (max-width:420px){.sprgrid{grid-template-columns:1fr}}
@@ -2284,7 +2303,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden){ flus
    the public copy only when something friends need right away changes (table, Loono, game, name …), otherwise at most once a minute. */
 const PUB = { last: 0, sig: '', json: '', timer: 0 };
 const PUB_EVERY = 60000;
-const PUB_SKIP = ['rev', 'tasks', 'wch', 'claimed', 'fdone', 'prefs', 'mines', 'hilo', 'shift', 'auc'];
+const PUB_SKIP = ['rev', 'tasks', 'wch', 'claimed', 'fdone', 'prefs', 'mines', 'hilo', 'shift', 'auc', 'adm', 'ks'];   // 3.3: der Admin-Verlauf kommt immer aus players/
 function pubOf(d){ const o = {}; for (const k in d) if (!PUB_SKIP.includes(k)) o[k] = d[k]; o.seen = Date.now();
   const a = SAVE.ack; if (a) for (const k of ['balance', 'euro', 'log', 'owed', 'db', 'd0']) if (a[k] !== undefined) o[k] = a[k]; else delete o[k];   // the rules only take what the server already has
   delete o.ban; return o; }
@@ -2605,6 +2624,7 @@ function startPlayers(){
   getDoc(doc(fs, 'meta', 'admin')).then(() => { ADMIN = true; if ($('closedadmin')){ $('closedadmin').hidden = false; $('closedpeek').hidden = false; } renderAll(); }).catch(() => {});   // only the owner of the casino may read it
   // a notice on the start page (set by the admin)
   onSnapshot(doc(fs, 'meta', 'notice'), s => { SRV.notice = s.data() || null; renderAll(); }, e => console.warn(e));
+  onSnapshot(doc(fs, 'meta', 'power'), s => { const was = !!phNow(); SRV.power = s.data() || null; if (!was && phNow() && Date.now() - SRV.power.start < 60e3){ toast('⚡ Die Power Hour hat begonnen: +100 % auf Gewinne und doppelte XP!'); buzz([20, 40, 20]); } renderAll(); renderIsland(); }, e => console.warn(e));   // 3.3
   // emergency closing by the cost guard on the server (or by the admin): until the next morning
   onSnapshot(doc(fs, 'meta', 'closed'), s => { const c = s.data(); SRV.closed = c || null;
     const kind = ['admin', 'wartung'].includes(c?.why) ? c.why : 'kosten';
@@ -2867,6 +2887,7 @@ async function claimGiftsK(){
       if (r.amount) SFX.coins();
       if (g.kind==='refcrate' && r.crate){ const c = KCRATES.find(x => x.id === r.crate); const tx = `${r.name || nameOf(g.from)} ist über deinen Bonuslink beigetreten: 🎁 ${c ? c.n : 'Kiste'}`; SFX.coins(); toast(tx); notify('🎁', tx, { tab: 'table', game: 'kisten' }); }
       else if (g.kind==='event'){ const tx = `Eventwoche ${GAME_NAMES[r.g] || ''}: Platz ${r.place}! +${fmt(r.amount)} ℒ${r.crate ? ' und ' + crateName(r.crate) : ''}`; SFX.win(); toast('🏁 ' + tx); notify('🏁', tx, { tab: 'players' }); }
+      else if (g.kind==='phwin'){ const tx = `Du hast die Power Hour gewonnen (${fmt(g.won || 0)} ℒ Bonus): ${crateName('tresor')}!`; SFX.win(); buzz([20, 40, 20]); toast('⚡ ' + tx); notify('⚡', tx, { tab: 'table', game: 'kisten' }); }
       else if (g.kind==='comp'){ const tx = `Gutschrift vom Casino: +${fmt(r.amount)} ℒ${r.why ? ' (' + r.why + ')' : ''}`; toast('🎁 ' + tx); notify('🎁', tx, { tab: 'account' }); }
       else if (g.kind==='ref') toast(`${nameOf(g.from)} ist über deinen Link beigetreten: +${fmt(r.amount)} ℒ`); else
       toast(g.kind==='loan' ? `${nameOf(g.from)} leiht dir ${fmt(r.amount)} ℒ` : g.kind==='repay' ? `${nameOf(g.from)} zahlt dir ${fmt(r.amount)} ℒ zurück` : `${nameOf(g.from)} schenkt dir ${fmt(r.amount)} ℒ`);
@@ -3468,9 +3489,16 @@ function animateCards(root){
 /* =====================================================================
    v1.1 – Casino home, Glücksrad, Roulette, Automat, Pferderennen, Sportwetten
    ===================================================================== */
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2' };
 const CHANGELOGS = {
+  '3.3': [
+    'Neu: die Power Hour. Ab und zu startet der Betreiber sie für 45 Minuten, der Countdown läuft dann bei allen in der Dynamic Island',
+    'In der Power Hour gibt es +100 % auf jeden Reingewinn (alle Booster-Spiele und Plinko) und doppelte XP in allen Spielen, bis zu 1.000.000 ℒ Bonus pro Spieler. Eigene Booster pausieren solange',
+    'Wer in einer Power Hour den meisten Bonus holt, bekommt danach einen Tresor und den Erfolg „Power-Hour-Sieger“',
+    'Neu: der Admin-Verlauf im Konto und im Profil. Jede Gutschrift vom Casino und jede Änderung am Konto, die nicht durchs Spielen entsteht, steht dort dauerhaft',
+    'Plinko in der Dynamic Island: Auto läuft weiter, wenn du Plinko verlässt. Lange drücken zeigt mehr und hat einen Stopp-Knopf',
+  ],
   '3.2': [
     'Neu: Weihnachtslose zum Freirubbeln, bis zum 26. Dezember. Drei gleiche Symbole gewinnen',
     'Bis Heiligabend jeden Tag ein Tageslos gratis, das immer gewinnt: 1.000 bis 100.000 ℒ',
@@ -3779,6 +3807,7 @@ ACH.splice(ACH.length - 2, 0,
   ['mythisch','🌟','Mythisch!','Ein mythisches Item aus einer Kiste gezogen'],
   ['tegel1','🧠','Gedankenleser','Tegel im ersten Versuch gelöst'],
   ['evsieg','🏁','Wochensieger','Eine Eventwoche auf Platz 1 beendet'],
+  ['phsieg','⚡','Power-Hour-Sieger','In einer Power Hour den meisten Bonus geholt'],
   ['tegel7','📅','Wortprofi','Tegel 7 Tage in Folge gelöst'],
   ['grand','👑','Grand geknackt','Bei Advanced Loot oder Loot Lite den Grand getroffen'],
 );
@@ -4638,7 +4667,27 @@ function islandMode(){
   if (islandCrash()) return 'crash';
   if (P.auc && !KS.aucOpen) return 'auc';   // a running auction, unless its window is open anyway
   if ((S.busy || S.auto > 0 || Date.now() < (S.endAt || 0)) && !islandHere('slots')) return 'slots';
+  if (plIsl.on() && !islandHere('plinko')) return 'plinko';   // 3.3
+  if (phNow()) return 'power';   // 3.3: Power Hour, für alle
   return islandItems().length ? 'live' : null;
+}
+/* ---------- 3.3: Power Hour ---------- */
+const PH_CAP = 1000000;
+const phNow = () => { const p = SRV.power, t = NOW(); return p && t >= p.start && t < p.end ? p : null; };
+const phLeftT = p => { const s = Math.max(0, Math.ceil((p.end - NOW()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const phMine = p => P?.ph?.id === p.id ? P.ph.won || 0 : 0;
+const phTime = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+function islandPowerHTML(big){
+  const p = phNow(); if (!p) return '';
+  if (!big) return `<span class="islide iph"><span class="iav">⚡</span><b class="iphl">Power<span> Hour</span></b><b class="num iphc">${phLeftT(p)}</b></span>`;
+  const won = phMine(p);
+  return `<div class="ibig">
+    <div class="ibighead"><span>⚡ Power Hour</span><span class="muted small">bis ${phTime(p.end)} Uhr</span></div>
+    <b class="num icrbig iphbig">${phLeftT(p)}</b>
+    <p style="margin:0;text-align:center">+100 % auf jeden Reingewinn (alle Booster-Spiele und Plinko) und doppelte XP</p>
+    <span class="muted small">Dein Bonus bisher: <b class="num" style="color:var(--win)">${fmt(won)} ℒ</b> von höchstens ${fmt(PH_CAP)} ℒ</span>
+    <span class="muted small">Wer am meisten Bonus holt, bekommt einen Tresor</span>
+  </div>`;
 }
 const SLOT_STRIP = () => `<span class="istrip">${[...SLOT_SYMS, SLOT_SYMS[0]].map(x => `<i>${x}</i>`).join('')}</span>`;
 function islandSlotsHTML(big){
@@ -4684,7 +4733,7 @@ function islandAskHTML(m, big){
     <div class="row" style="justify-content:center"><button class="btn gold" data-act="${yes}" data-id="${esc(m.id)}" data-keep="1" data-close="1">Annehmen</button><button class="btn" data-act="${no}" data-id="${esc(m.id)}" data-keep="1" data-close="1">Ablehnen</button></div>
   </div>`;
 }
-const ISL_BIG = new Set(['slots', 'crash', 'ask', 'auc']);
+const ISL_BIG = new Set(['slots', 'crash', 'ask', 'auc', 'power', 'plinko']);
 function renderIsland(){
   const el = $('island'), panel = $('islandpanel'); if (!el) return;
   const top = $('top'), mode = islandMode();
@@ -4699,7 +4748,7 @@ function renderIsland(){
   el.classList.remove('out');
   top.classList.add('has-island'); el.hidden = false;
   const ask = mode === 'msg' && ISL.msg.kind !== 'chat';
-  for (const k of ['msg', 'slots', 'crash', 'loono', 'auc']) el.classList.toggle(k, mode === k);
+  for (const k of ['msg', 'slots', 'crash', 'loono', 'auc', 'power', 'plinko']) el.classList.toggle(k, mode === k);
   let key, html, label, swapKey;
   if (mode === 'msg'){
     const m = ISL.msg; swapKey = key = 'msg' + m.t;
@@ -4717,6 +4766,14 @@ function renderIsland(){
     const r = islandCrash(); swapKey = 'crash'; key = 'crash' + r.id;
     label = 'Crash läuft. Antippen: zu Crash, lange drücken: Auszahlen';
     html = islandCrashHTML(false);
+  } else if (mode === 'power'){
+    const p = phNow(); swapKey = 'power' + p.id; key = 'power' + phLeftT(p);
+    label = `Power Hour, noch ${phLeftT(p)}. Antippen für mehr`;
+    html = islandPowerHTML(false);
+  } else if (mode === 'plinko'){
+    swapKey = 'plinko'; key = 'plinko' + plIsl.key();
+    label = 'Plinko Auto läuft. Antippen: zu Plinko, lange drücken: vergrößern';
+    html = plIsl.html(false);
   } else if (mode === 'slots'){
     swapKey = 'slots'; key = ['slots', S.busy, S.reels.map(r => r[1]).join(), S.res?.pay, S.res?.jp, S.res?.bonus, S.auto, S.spun].join('|');
     label = 'Automat läuft. Antippen: zum Automaten, lange drücken: vergrößern';
@@ -4734,7 +4791,7 @@ function renderIsland(){
   if (ISL.big && ISL_BIG.has(bigMode)){
     const pk = 'big|' + (mode === 'crash' ? key : key);
     panel.hidden = false; panel.classList.add('isbig');
-    if (ISL.pkey !== pk){ ISL.pkey = pk; panel.innerHTML = mode === 'slots' ? islandSlotsHTML(true) : mode === 'crash' ? islandCrashHTML(true) : mode === 'auc' ? islandAucHTML(true) : islandAskHTML(ISL.msg, true); }
+    if (ISL.pkey !== pk){ ISL.pkey = pk; panel.innerHTML = mode === 'slots' ? islandSlotsHTML(true) : mode === 'crash' ? islandCrashHTML(true) : mode === 'auc' ? islandAucHTML(true) : mode === 'power' ? islandPowerHTML(true) : mode === 'plinko' ? plIsl.html(true) : islandAskHTML(ISL.msg, true); }
   } else {
     panel.classList.remove('isbig'); ISL.big = false;
     panel.hidden = !(mode === 'live' && ISL.open);
@@ -4803,13 +4860,15 @@ document.addEventListener('click', e => {
     if (mode === 'auc'){ goTo('table', 'kisten'); KS.tab = 'samml'; renderAll(); return kAucView(); }
     if (mode === 'crash') return goTo('table', 'crash');
     if (mode === 'slots') return openSlotsFromIsland();
+    if (mode === 'plinko') return goTo('table', 'plinko');   // 3.3
+    if (mode === 'power'){ ISL.big = !ISL.big; ISL.pkey = ''; renderIsland(); return; }   // 3.3: Antippen klappt die Power Hour auf
     const items = islandItems(); if (items.length === 1){ openMatch(keyOf(items[0].m)); } else { ISL.open = !ISL.open; ISL.pkey = ''; renderIsland(); }
     return;
   }
   if (pan && ISL.big){
     const k = e.target.closest('[data-keep]');
     if (k){ if (k.dataset.close){ ISL.msg = null; ISL.big = false; ISL.key = ''; setTimeout(renderIsland, 50); } return; }
-    const mode = islandMode(); if (mode === 'auc'){ goTo('table', 'kisten'); KS.tab = 'samml'; renderAll(); kAucView(); } else if (mode === 'crash') goTo('table', 'crash'); else if (mode === 'msg'){ const m = ISL.msg; ISL.msg = null; if (m.kind === 'flip') goTo('account'); else { SP.view = 'mine'; goTo('table', 'sports'); } } else openSlotsFromIsland();
+    const mode = islandMode(); if (mode === 'power'){ ISL.big = false; renderIsland(); } else if (mode === 'plinko') goTo('table', 'plinko'); else if (mode === 'auc'){ goTo('table', 'kisten'); KS.tab = 'samml'; renderAll(); kAucView(); } else if (mode === 'crash') goTo('table', 'crash'); else if (mode === 'msg'){ const m = ISL.msg; ISL.msg = null; if (m.kind === 'flip') goTo('account'); else { SP.view = 'mine'; goTo('table', 'sports'); } } else openSlotsFromIsland();
     return;
   }
   if ((ISL.open || ISL.big) && !pan){ ISL.open = false; ISL.big = false; renderIsland(); }
@@ -9567,6 +9626,7 @@ const XMAS_END = Date.UTC(2026, 11, 26, 23, 0), XFREE_END = Date.UTC(2026, 11, 2
 const xmasOn = () => Date.now() < XMAS_END;
 const xfreeReady = () => !!P && Date.now() < XFREE_END && P.xlos !== tgDay();
 let renderRubbel = () => {}, renderPlinko = () => {}, xmasAway = () => {};
+let plIsl = { on: () => false, html: () => '', key: () => '', stop: () => {} };   // 3.3: Plinko in der Dynamic Island
 if (xmasOn()) document.documentElement.classList.add('xmas');   // das ganze Casino im Weihnachtsdesign
 {
 const fmtL = n => fmt(n) + ' ℒ';
@@ -9883,6 +9943,7 @@ async function plDrop(n){
   try { res = await kasse('plinko', { bet, risk, n }); }
   catch (e){ toast(e.message); return false; }
   finally { PL.pend--; }
+  if (PL.auto && !plHere()){ plBg(res, bet); return res.balls.length; }   // 3.3: Auto läuft im Hintergrund weiter, die Dynamic Island zeigt es
   if (gen !== PL.gen || !plHere()){ hold = 0; return false; }   // booked, but nobody is watching any more
   const tot = res.balls.reduce((s, b) => s + b.pay, 0);
   PL.inHold = (PL.inHold || 0) + tot; hold = PL.inHold; plBet(); renderAll();
@@ -9892,13 +9953,43 @@ async function plDrop(n){
   SFX.chip();
   return res.balls.length;
 }
+/** 3.3: balls while nobody looks at the board: counted at once, shown one after another in the Dynamic Island */
+function plBg(res, bet){
+  hold = 0; PL.inHold = 0;
+  res.balls.forEach((b, i) => setTimeout(() => {
+    const m = PL_T[res.risk || PL.risk].m[b.k];
+    PL.n++; PL.sIn += bet; PL.sOut += b.pay; PL.hist.unshift(m); PL.hist = PL.hist.slice(0, 14);
+    PL.isl = { m, pay: b.pay, bet, t: Date.now() + Math.random() }; renderIsland();
+  }, i * 300));
+  renderAll();
+}
+plIsl = {
+  on: () => PL.auto,
+  key: () => [PL.isl?.t, PL.n].join('|'),
+  stop: () => { PL.auto = false; plAutoUI(); ISL.big = false; renderIsland(); },
+  html(big){
+    const x = PL.isl, net = PL.sOut - PL.sIn, netH = `<b class="num" style="color:${net > 0 ? 'var(--win)' : net < 0 ? 'var(--lose)' : '#fff'}">${net > 0 ? '+' : ''}${fmt(net)}</b>`;
+    const chip = x ? `<span class="ipm" style="background:${plCol(x.m)}">${plM(x.m)}</span>` : '<span class="ipm" style="background:#5f7368">…</span>';
+    if (!big) return `<span class="islide ipl"><span class="iav">${PL.xmas ? '🎄' : '🔴'}</span>${chip}${netH}</span>`;
+    return `<div class="ibig">
+      <div class="ibighead"><span>${PL.xmas ? '🎄' : '🔴'} Plinko · Auto</span><span class="muted small">${fmt(PL_BETS[PL.bi])} ℒ pro Kugel · ${PL_T[PL.risk].name}</span></div>
+      <div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">${PL.hist.slice(0, 8).map(m => `<span class="ipm" style="background:${plCol(m)}">${plM(m)}</span>`).join('') || '<span class="muted small">Gleich fällt die erste Kugel</span>'}</div>
+      <span class="muted small">${PL.n.toLocaleString('de-DE')} Kugeln · eingesetzt ${fmt(PL.sIn)} ℒ · Bilanz ${netH} ℒ</span>
+      <div class="row" style="justify-content:center;gap:8px"><button class="btn sm" data-act="plstop" data-keep="1">Auto stoppen</button><span class="muted small">Antippen: zu Plinko</span></div>
+    </div>`;
+  },
+};
 async function plAuto(){
-  while (PL.auto && plHere()){
+  if (PL.looping) return; PL.looping = true;
+  try { await plAutoLoop(); } finally { PL.looping = false; }
+}
+async function plAutoLoop(){
+  while (PL.auto){
     const got = await plDrop(10);
     if (!got){ break; }
     await secs(got * 300 + 150);
   }
-  PL.auto = false; plAutoUI();
+  PL.auto = false; plAutoUI(); renderIsland();
 }
 function plBallPos(b){
   const { S, RH, TOP, W } = PL, R = S * .28, pr = S * .11;
@@ -9984,14 +10075,14 @@ renderPlinko = () => {
   const host = document.getElementById('g-plinko'); if (!host) return;
   host.style.setProperty('--avail', Math.max(420, innerHeight - ($('top')?.offsetHeight || 0) - 12) + 'px');
   if (!PL.root) PL.root = host.attachShadow({ mode: 'open' });
-  if (!PL.mounted || PL.xmas !== xmasOn()) plMount(); else { plBet(); if (!PL.W) plResize(); }
+  if (!PL.mounted || PL.xmas !== xmasOn()) plMount(); else { plBet(); plAutoUI(); if (!PL.W) plResize(); }
   if (!PL.raf){ PL.last = performance.now(); PL.raf = requestAnimationFrame(plFrame); }
 };
 addEventListener('resize', () => { if (game === 'plinko' && PL.mounted) renderPlinko(); });
 /** leaving a game: a ticket that is still covered is revealed, balls still falling are counted at once */
 xmasAway = () => {
   if (game !== 'rubbel' && RB.cur && !RB.cur.done) rbFinish(true);
-  if (game !== 'plinko' && (PL.balls.length || PL.inHold)){ PL.gen++; PL.balls = []; PL.inHold = 0; hold = 0; PL.auto = false; plAutoUI(); }
+  if (game !== 'plinko' && (PL.balls.length || PL.inHold)){ PL.gen++; PL.balls = []; PL.inHold = 0; hold = 0; plAutoUI(); }   // 3.3: Auto läuft weiter (Dynamic Island)
 };
 }
 
@@ -10027,6 +10118,7 @@ function renderHome(){
   };
   const html = `<div class="stack">
     ${SRV.notice?.text ? `<div class="sitenote" role="status">📢 ${esc(SRV.notice.text)}</div>` : ''}
+    ${phBannerH()}
     <section class="hero">
       <div><p class="eyebrow">${greet}, ${esc(P?.name || '')}</p><h1>Legat <span>Casino</span></h1></div>
       <div class="wallet"><div><small>${NICO.on ? 'Nicos' : 'Legats'}</small><b class="num">${fmt(P ? P.balance - hold - slotQNet() : 0)} ${NICO.on ? 'N' : 'ℒ'}</b></div><div><small>Bank</small><b class="num">${fmt(P?.euro || 0)} €</b></div></div>
@@ -10667,6 +10759,8 @@ function spritzePanelH(){
 }
 /** the little bar above a game: booster running, or one waiting in the inventory */
 function bchipH(g){
+  { const p = phNow(); if (p && P && !NICO.on && (BST.games.includes(g) || g === 'plinko')){ const won = phMine(p);
+    return `<button class="bchip ph" data-act="phinfo">⚡ Power Hour: +100 % auf Gewinne, doppelte XP · bis ${phTime(p.end)} Uhr${won ? ` · dein Bonus ${fmt(won)} ℒ${won >= PH_CAP ? ' (voll)' : ''}` : ''}</button>`; } }   // 3.3
   if (!P || NICO.on || !BST.games.includes(g)) return '';
   const f = bstFor(g);
   if (f) return `<button class="bchip ${f.kind === 'spr' ? 'spr' : 'r-' + f.r}" data-act="bshop">${f.kind === 'spr' ? `💉 Spritze ${pctT(f.b)} · noch ${fmt(f.left)} ℒ Einsatz · max. ${bLeftT(f.end - Date.now())}` : `🍀 ${BST.r[f.r].n} ${pctT(f.b)} · noch ${fmt(f.left)} ℒ Einsatz`}</button>`;
@@ -10675,9 +10769,9 @@ function bchipH(g){
 }
 /** 08.12.: the bonus shows when the game's animation is over (Cash Respins take long): until then it is held back like the win itself */
 /* 09.12.: hold is set by the game only after kasse() returns, so the bonus is added a moment later. The slot machine counts it itself (S.pk.bonus) */
-function boostWonToast(n, a){
-  if (a !== 'slots') setTimeout(() => { if (hold > 0){ hold += n; renderAll(); } }, 0);
-  const show = () => { if (hold || R.busy || S.busy || H.busy || wheelBusy) return setTimeout(show, 300); toast(`🍀 Booster-Bonus +${fmt(n)} ℒ`); };
+function boostWonToast(n, a, ph = 0){
+  if (a !== 'slots' && a !== 'plinko') setTimeout(() => { if (hold > 0){ hold += n; renderAll(); } }, 0);
+  const show = () => { if (hold || R.busy || S.busy || H.busy || wheelBusy) return setTimeout(show, 300); toast(ph >= n ? `⚡ Power-Hour-Bonus +${fmt(n)} ℒ` : `🍀 Booster-Bonus +${fmt(n)} ℒ`); };
   setTimeout(show, 1600);
 }
 function boostGotToast(list){
@@ -10762,7 +10856,7 @@ async function kasseNow(a, p = {}){
     const r = await srvCall('kasse', { a, ...p, ...nicoFlag(a), rev: P.rev || 0 });
     if (!SRV.busy && !SAVE.pending.size && (r.doc?.rev || 0) > (P.rev || 0)) applySrv(r.doc);   // otherwise the live update brings it
     if (r.prog) srvProg(r.prog);
-    if (r.boost > 0) boostWonToast(r.boost, a);
+    if (r.boost > 0) boostWonToast(r.boost, a, r.ph || 0);
     return r.out;
   } catch (e){
     console.warn(e);
@@ -10780,7 +10874,8 @@ async function kasseRun(a, p = {}, stillOk){
     applySrv(r.doc);
     if (r.prog) srvProg(r.prog);
     SRV.boost = r.boost || 0;
-    if (r.boost > 0 && a !== 'slots') boostWonToast(r.boost, a);
+    if (r.boost > 0 && a !== 'slots') boostWonToast(r.boost, a, r.ph || 0);
+    if (r.ext) ADMC.delete(uid);   // 3.3: der Admin-Verlauf hat einen neuen Eintrag
     if (r.nicoPaid) nicoPaidToast(r.nicoPaid);
     if (r.owed){ const tx = `${fmt(r.owed)} ℒ aus dem alten Tageslimit gutgeschrieben${P.owed ? `, noch ${fmt(P.owed)} ℒ ausstehend` : ''}.`; setTimeout(() => toast(tx), 1500); }
     if (r.auc){ const x = r.auc, n = KITEM[x.k]?.n || 'Item';
@@ -10836,10 +10931,61 @@ async function adminCasino(mode){
     else { CL.peek = true; toast(mode === 'wartung' ? 'Wartungsmodus an. Du kannst weiter rein.' : 'Casino geschlossen. Du kannst weiter rein.'); } }
   catch (e){ console.warn(e); if (mode !== 'open'){ CL.peek = false; adminBanner(); } toast('Hat nicht geklappt: ' + (e?.code === 'permission-denied' ? 'Sind die neuen Regeln in Firebase eingetragen?' : e?.message || e)); }
 }
+/* ---------- 3.3: Power Hour (Start nur durch den Betreiber, über die Server-Kasse) ---------- */
+function phBannerH(){
+  const p = phNow();
+  if (p){ const won = phMine(p); return `<div class="phbanner" role="status"><span class="phz">⚡</span><div style="flex:1">Power Hour läuft: <b>+100 %</b> auf jeden Reingewinn und <b>doppelte XP</b>${won ? ` · dein Bonus ${fmt(won)} ℒ` : ''}<br><span class="small" style="opacity:.8">Booster-Spiele und Plinko · bis ${phTime(p.end)} Uhr</span></div><b class="num" data-ph="1">${phLeftT(p)}</b></div>`; }
+  const q = SRV.power; if (!q || !q.win || NOW() - q.end > 3 * 3600e3) return '';
+  return `<div class="phbanner done" role="status"><span class="phz" style="animation:none">⚡</span><div>Power-Hour-Sieger: <b>${esc(q.win.name)}</b> mit ${fmt(q.win.won)} ℒ Bonus</div></div>`;
+}
+setInterval(() => { const e = document.querySelector('[data-ph]'), p = phNow(); if (e && p) e.textContent = phLeftT(p); else if (e && !p) renderAll(); }, 1000);
+function adminPowerHTML(){
+  const p = phNow(), q = SRV.power, today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }), used = q?.day === today;
+  return `<div class="panel stack"><h3>Admin · Power Hour</h3>
+    <p class="muted small">45 Minuten für alle: +100 % auf jeden Reingewinn (Booster-Spiele und Plinko), doppelte XP, höchstens ${fmt(PH_CAP)} ℒ Bonus pro Spieler. Einmal am Tag. Wer am meisten Bonus holt, bekommt danach einen Tresor und den Erfolg „Power-Hour-Sieger“.</p>
+    ${p ? `<p>⚡ <b>Läuft gerade</b>, noch ${phLeftT(p)} (bis ${phTime(p.end)} Uhr).</p>` : used ? `<p class="muted">Heute gab es schon eine Power Hour (${phTime(q.start)} bis ${phTime(q.end)} Uhr). Morgen wieder.</p>` : `<button class="btn gold" data-act="phstart">⚡ Power Hour jetzt starten</button>`}
+    ${q?.win ? `<p class="muted small">Letzter Sieger: ${esc(q.win.name)} mit ${fmt(q.win.won)} ℒ Bonus (${q.players || 1} Spieler mit Bonus).</p>` : ''}</div>`;
+}
+async function adminPower(){
+  if (!ADMIN || phNow()) return;
+  if (!confirm('Power Hour jetzt für alle starten? Sie läuft 45 Minuten und geht nur einmal am Tag.')) return;
+  try { const r = await kasse('phstart'); SRV.power = r.ph; toast('⚡ Power Hour läuft bis ' + phTime(r.ph.end) + ' Uhr.'); renderAll(); renderIsland(); }
+  catch (e){ toast(e.message); }
+}
+
+/* ---------- 3.3: Admin-Verlauf. Kommt immer frisch aus players/{uid} (nicht aus der öffentlichen Kopie) ---------- */
+const ADMC = new Map();   // uid -> { at, d }
+const ADM_NUM = { balance: ['Legats', 'ℒ'], euro: ['Euro', '€'], xp: ['XP', 'XP'], owed: ['Ausstehend', 'ℒ'] };
+const ADM_F = { log: 'Kontobuch', stats: 'Statistik', lowMark: 'Tiefststand', week: 'Woche', tasks: 'Tagesaufgaben', streaks: 'Serien', owned: 'Gekauftes', hist: 'Verlauf', crash: 'Crash', brokeAt: 'Pleite seit', shift: 'Schicht', owedDay: 'Tageslimit', games: 'Spielstatistik', crates: 'Kisten', bjOpen: 'Blackjack-Runde', bank: 'Bank', auc: 'Auktion', ach: 'Erfolge', wch: 'Wochen-Herausforderung', tips: 'Tipps', tipWon: 'Tipprunde', revives: 'Wiederbelebungen', kst: 'Kisten-Statistik', items: 'Items', giftedTotal: 'Verschenkt', bets: 'Wetten', ref: 'Eingeladen von', ban: 'Sperre', ledger: 'Ledger', mines: 'Mines', hilo: 'Higher Lower', hrace: 'Pferderennen', rmax: 'Rekord', tegel: 'Tegel', ev: 'Eventwoche', tgu: 'Tegel-Übung', pass: 'Saison-Pass', lux: 'Luxus', sets: 'Sammel-Sets', seasons: 'Saisons', nico: 'Nico-Event', bst: 'Booster', ph: 'Power Hour', adm: 'Admin-Verlauf' };
+function admLoad(id){
+  const c = ADMC.get(id); if (c && (c.busy || Date.now() - c.at < 60e3)) return c.d;
+  ADMC.set(id, { at: Date.now(), d: c?.d || null, busy: true });
+  getDocFromServer(doc(fs, 'players', id)).then(s => { const x = s.data() || {}; ADMC.set(id, { at: Date.now(), d: { adm: x.adm || [], ks: x.ks || null, n: Object.fromEntries(Object.keys(ADM_NUM).map(k => [k, typeof x[k] === 'number' ? x[k] : null])) } }); renderAll(); })
+    .catch(e => { console.warn(e); ADMC.set(id, { at: Date.now(), d: c?.d || null }); });
+  return c?.d || null;
+}
+const admDT = t => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+const admVal = (f, v) => v == null ? '–' : fmt(v) + (ADM_NUM[f][1] === 'XP' ? ' XP' : ' ' + ADM_NUM[f][1]);
+const admCh = ch => ch.map(c => { const dlt = (c.b ?? 0) - (c.a ?? 0); return `${ADM_NUM[c.f]?.[0] || c.f} ${admVal(c.f, c.a)} → ${admVal(c.f, c.b)} <b class="num" style="color:${dlt >= 0 ? 'var(--win)' : 'var(--lose)'}">(${sgn(dlt)})</b>`; }).join(' · ');
+function admH(id){
+  const D = admLoad(id), me = id === uid;
+  const head = `<h3>🛡️ Admin-Verlauf</h3><p class="muted small">Jede Gutschrift vom Casino und jede Änderung an ${me ? 'deinem' : 'diesem'} Konto, die nicht durchs Spielen entsteht (auch direkt in der Datenbank), steht hier dauerhaft. Löschen kann sie niemand, auch der Betreiber nicht.</p>`;
+  if (!D) return `<div class="panel stack">${head}<p class="muted small">Lädt …</p></div>`;
+  const pend = D.ks?.n ? Object.keys(ADM_NUM).filter(f => (D.ks.n[f] ?? null) !== D.n[f]).map(f => ({ f, a: D.ks.n[f] ?? null, b: D.n[f] })) : [];
+  const row = e => e.k === 'comp'
+    ? `<div class="ae"><span class="ic">🎁</span><span>Gutschrift vom Casino <b class="num" style="color:var(--win)">+${fmt(e.a)} ℒ</b>${e.why ? ` · ${esc(e.why)}` : ''}</span><small>${admDT(e.t)}</small></div>`
+    : `<div class="ae"><span class="ic">🛠️</span><span>Änderung am Spiel vorbei${e.ch?.length ? ': ' + admCh(e.ch) : ''}${e.f?.length ? `${e.ch?.length ? ' · außerdem' : ':'} ${e.f.map(f => esc(ADM_F[f] || f)).join(', ')} geändert` : ''}</span><small>festgestellt ${admDT(e.t)}</small></div>`;
+  const all = (D.adm || []).slice().reverse(), first = all.slice(0, 5), more = all.slice(5);
+  return `<div class="panel stack">${head}
+    ${pend.length ? `<div class="admlog"><div class="ae pend"><span class="ic">⏳</span><span>Noch nicht eingetragen: ${admCh(pend)}</span><small>Wird bei der nächsten Buchung fest eingetragen</small></div></div>` : ''}
+    ${all.length ? `<div class="admlog">${first.map(row).join('')}</div>${more.length ? `<details class="zmore"><summary>Ältere Einträge · ${more.length}</summary><div class="admlog" style="margin-top:8px">${more.map(row).join('')}</div></details>` : ''}`
+      : pend.length ? '' : `<p class="small" style="margin:0">✅ Bisher keine Gutschriften oder Änderungen durch den Betreiber${D.ks ? '' : ' (wird ab der nächsten Buchung überwacht)'}.</p>`}
+  </div>`;
+}
 function adminServerHTML(){
   if (!ADMIN) return '';
   const k = SRV.kosten, c = SRV.closed, open = !(c?.until > NOW());
-  return `<div class="panel stack"><h3>Admin · Server</h3>
+  return `${adminPowerHTML()}<div class="panel stack"><h3>Admin · Server</h3>
     <div class="row"><button class="btn" data-act="adping">Server testen</button>${SRV.ping ? `<span>${esc(SRV.ping)}</span>` : ''}</div>
     ${k ? `<p class="muted small">Kosten laut Google: heute ${(k.today || 0).toLocaleString('de-DE', { style: 'currency', currency: k.cur || 'EUR' })} (erlaubt ${(k.allow || 0).toLocaleString('de-DE', { style: 'currency', currency: k.cur || 'EUR' })}), diesen Monat ${(k.last || 0).toLocaleString('de-DE', { style: 'currency', currency: k.cur || 'EUR' })} · Stand ${new Date(k.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</p>` : ''}
     <p>Casino: <b>${open ? '🟢 offen' : c.why === 'wartung' ? '🛠️ geschlossen wegen Wartungsarbeiten' : c.why === 'admin' ? '🔒 geschlossen' : `🔒 geschlossen vom Kostenwächter bis ${new Date(c.until).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`}</b></p>
@@ -10864,6 +11010,7 @@ function renderAccount(){
       <p class="muted small">Angemeldet als ${esc(authUser?.email||'')} · Version ${APP_VERSION}</p></div>
     ${loginHTML()}
     <div class="panel stack"><h3>Deine Finanzen</h3><div id="acc-stats"></div></div>
+    ${admH(uid)}
     ${settingsHTML()}
     ${KASSE_ON ? `<div class="panel stack"><h3>Dein Bonuslink</h3>
       <p class="muted small">Wer sich über deinen Link neu im Casino anmeldet, bekommt <b>2 Messing-Kisten</b>. Du bekommst für den ersten Beitritt eine <b>Samt-Kiste</b>, für den zweiten einen <b>Tresor</b> und danach für jeden weiteren eine <b>Messing-Kiste</b>.</p>
@@ -10962,6 +11109,7 @@ function profileHTML(id){
     ${gameStatsHTML(p)}
     ${suspicious(p) ? '<div class="note bad"><b>⚠️ Kontostand passt nicht zum Kontobuch.</b> Das Guthaben wurde vermutlich am Spiel vorbei geändert.</div>' : ''}
     ${p.ban ? '<div class="note bad"><b>🚫 Dieses Konto ist gesperrt.</b></div>' : ''}
+    ${admH(id)}
     ${ADMIN ? `<div class="panel stack"><h3>Admin · Gutschrift</h3><p class="muted small">Zum Beispiel nach einem Fehler. Kommt beim Spieler an, sobald er online ist, und steht als „Gutschrift vom Casino“ im Kontobuch.</p>
       <div class="row"><div class="field" style="flex:0 1 130px"><label for="admamt">Legats</label><input id="admamt" type="number" min="1" step="100" inputmode="numeric" placeholder="z. B. 5000"></div>
       <div class="field" style="flex:1 1 160px"><label for="admwhy">Grund</label><input id="admwhy" maxlength="80" placeholder="z. B. Crash-Fehler"></div></div>
@@ -11211,6 +11359,9 @@ document.addEventListener('click', async e => {
     case 'adreset': adminAct(b.dataset.id, 'reset'); break;
     case 'adcomp': adminComp(b.dataset.id); break;
     case 'adping': adminPing(); break;
+    case 'phstart': adminPower(); break;   // 3.3
+    case 'phinfo': setTimeout(() => { if (islandMode() === 'power'){ ISL.big = true; ISL.pkey = ''; renderIsland(); } }, 0); break;
+    case 'plstop': plIsl.stop(); break;
     case 'adclose': adminCasino(b.dataset.v); break;
     case 'adopen': adminCasino('open'); break;
     case 'adnote': adminNotice(true); break;
