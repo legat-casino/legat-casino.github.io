@@ -10984,6 +10984,20 @@ function adminPowerHTML(){
     ${p ? `<p>⚡ <b>Läuft gerade</b>, noch ${phLeftT(p)} (bis ${phTime(p.end)} Uhr).</p>` : used ? `<p class="muted">Heute gab es schon eine Power Hour (${phTime(q.start)} bis ${phTime(q.end)} Uhr). Morgen wieder.</p>` : `<button class="btn gold" data-act="phstart">⚡ Power Hour jetzt starten</button>`}
     ${q?.win ? `<p class="muted small">Letzter Sieger: ${esc(q.win.name)} mit ${fmt(q.win.won)} ℒ Bonus (${q.players || 1} Spieler mit Bonus).</p>` : ''}</div>`;
 }
+/* 3.4.2: eigene Roulette-Runden zurücknehmen (z. B. wenn jemand anderes am eigenen Gerät gespielt hat). Nur eigenes Konto, einmal am Tag */
+function adminUndoHTML(){
+  const now = NOW(), rows = [1, 3, 6].map(h => { const L = (P.log || []).filter(x => x.t >= now - h * 3600e3 && (x.r === 'Roulette' || x.r === 'Roulette ohne Limit')); return { h, n: L.length, sum: L.reduce((a, x) => a + x.b, 0) }; });
+  if (!rows[2].n) return '';
+  return `<div class="panel stack"><h3>Admin · Eigene Roulette-Runden zurücknehmen</h3>
+    <p class="muted small">Für dein eigenes Konto, einmal am Tag: Die Runden verschwinden aus Kontobuch und Verlauf, der Kontostand ist wie vorher.</p>
+    <div class="row">${rows.filter(r => r.n).map(r => `<button class="btn" data-act="adundo" data-v="${r.h}">Letzte ${r.h} Std · ${r.n} ${r.n === 1 ? 'Runde' : 'Runden'} · ${sgn(-r.sum)} ℒ</button>`).join('')}</div></div>`;
+}
+async function adminUndo(h){
+  if (!ADMIN) return;
+  if (!confirm(`Alle Roulette-Runden der letzten ${h} Stunden zurücknehmen?`)) return;
+  try { const r = await kasse('undoroul', { since: Math.floor(NOW() - h * 3600e3) }); toast(`${r.rounds} ${r.rounds === 1 ? 'Runde' : 'Runden'} zurückgenommen: ${sgn(r.back)} ℒ`); renderAll(); }
+  catch (e){ toast(e.message); }
+}
 async function adminPower(){
   if (!ADMIN || phNow()) return;
   if (!confirm('Power Hour jetzt für alle starten? Sie läuft 45 Minuten und geht nur einmal am Tag.')) return;
@@ -11043,7 +11057,7 @@ async function starTake(){
 function adminServerHTML(){
   if (!ADMIN) return '';
   const k = SRV.kosten, c = SRV.closed, open = !(c?.until > NOW());
-  return `${adminPowerHTML()}<div class="panel stack"><h3>Admin · Server</h3>
+  return `${adminPowerHTML()}${adminUndoHTML()}<div class="panel stack"><h3>Admin · Server</h3>
     <div class="row"><button class="btn" data-act="adping">Server testen</button>${SRV.ping ? `<span>${esc(SRV.ping)}</span>` : ''}</div>
     ${k ? `<p class="muted small">Kosten laut Google: heute ${(k.today || 0).toLocaleString('de-DE', { style: 'currency', currency: k.cur || 'EUR' })} (erlaubt ${(k.allow || 0).toLocaleString('de-DE', { style: 'currency', currency: k.cur || 'EUR' })}), diesen Monat ${(k.last || 0).toLocaleString('de-DE', { style: 'currency', currency: k.cur || 'EUR' })} · Stand ${new Date(k.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</p>` : ''}
     <p>Casino: <b>${open ? '🟢 offen' : c.why === 'wartung' ? '🛠️ geschlossen wegen Wartungsarbeiten' : c.why === 'admin' ? '🔒 geschlossen' : `🔒 geschlossen vom Kostenwächter bis ${new Date(c.until).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`}</b></p>
@@ -11419,6 +11433,7 @@ document.addEventListener('click', async e => {
     case 'adcomp': adminComp(b.dataset.id); break;
     case 'adping': adminPing(); break;
     case 'phstart': adminPower(); break;   // 3.3
+    case 'adundo': adminUndo(+b.dataset.v); break;   // 3.4.2
     case 'star': starTake(); break;   // 3.4
     case 'startab': setTab('account'); setTimeout(() => $('starpanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); break;
     case 'phinfo': setTimeout(() => { if (islandMode() === 'power'){ ISL.big = true; ISL.pkey = ''; renderIsland(); } }, 0); break;
