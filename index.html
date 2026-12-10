@@ -11094,7 +11094,7 @@ addEventListener('resize', () => moveTabInd());
     if (!P) return; const p = P; P = null; clearTimeout(p.t);
     nav.classList.remove('pressing'); p.hov?.classList.remove('hov'); ind.classList.remove('press', 'drag');
     if (p.on) noClick = Date.now() + 450;   // der Tab ist hier schon gewechselt, der nachfolgende Klick darf ihn nicht nochmal auslösen
-    if (pick && p.on && p.hov && p.hov.dataset.tab !== tab) setTab(p.hov.dataset.tab); else moveTabInd();
+    if (pick && p.on && p.hov) tabTap(p.hov.dataset.tab); else moveTabInd();
   };
   nav.addEventListener('pointerdown', e => {
     if (e.button !== 0 || !e.isPrimary) return;
@@ -11133,8 +11133,12 @@ function setTab(t){
   }
   if (t==='table') { lastTableHTML = ''; anim.prime = true; }
   renderAll();
-  // „Casino“ in der Leiste führt jederzeit zur Startseite, mit denselben Sicherungen wie „← Casino“ (Blackjack-Hand, Loono)
-  if (t === 'table' && game){ const h = document.createElement('button'); h.dataset.act = 'home'; h.hidden = true; document.body.appendChild(h); h.click(); h.remove(); }
+}
+/** nur wenn der Spieler selbst in der Leiste auf einen Tab drückt (nicht bei setTab aus dem Code, z. B. Tisch eröffnen):
+    „Casino“ führt dann jederzeit zur Startseite, mit denselben Sicherungen wie „← Casino“ (Blackjack-Hand, Loono) */
+function tabTap(t){
+  setTab(t);
+  if (t === 'table' && tab === 'table' && game){ const h = document.createElement('button'); h.dataset.act = 'home'; h.hidden = true; document.body.appendChild(h); h.click(); h.remove(); }
 }
 
 /* ---------- events ---------- */
@@ -11150,7 +11154,7 @@ document.addEventListener('change', e => {
   }
 });
 document.addEventListener('click', async e => {
-  const tb = e.target.closest('[data-tab]'); if (tb){ setTab(tb.dataset.tab); return; }
+  const tb = e.target.closest('[data-tab]'); if (tb){ tabTap(tb.dataset.tab); return; }
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act;
   if (a!=='leave' && a!=='home' && a!=='game') confirmLeave = false;
