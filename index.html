@@ -9831,10 +9831,10 @@ renderRubbel = () => {
 
 /* ===== Plinko ===== */
 const PL_ROWS = 12, PL_BETS = [100, 250, 500, 1000, 2500, 5000];
-const PL_T = {   // wie functions/xmas.js, 3.4.4: Rückzahlung je ca. 99,9 %
-  low: { name: 'Niedrig', m: [8.5, 3, 1.6, 1.3, 1.1, 1, 0.59, 1, 1.1, 1.3, 1.6, 3, 8.5] },
-  mid: { name: 'Mittel', m: [33, 11, 4, 2, 1, 0.6, 0.45, 0.6, 1, 2, 4, 11, 33] },
-  high: { name: 'Hoch', m: [150, 24, 8, 1.9, 0.75, 0.25, 0.2, 0.25, 0.75, 1.9, 8, 24, 150] },
+const PL_T = {   // wie functions/xmas.js, 3.4.6: Rückzahlung je ca. 98 %
+  low: { name: 'Niedrig', m: [8.5, 3, 1.6, 1.3, 1.05, 1, 0.56, 1, 1.05, 1.3, 1.6, 3, 8.5] },
+  mid: { name: 'Mittel', m: [33, 11, 4, 2, 1, 0.55, 0.45, 0.55, 1, 2, 4, 11, 33] },
+  high: { name: 'Hoch', m: [150, 24, 8, 1.8, 0.72, 0.25, 0.2, 0.25, 0.72, 1.8, 8, 24, 150] },
 };
 const PL = { root: null, mounted: false, xmas: null, bi: Math.max(0, PL_BETS.indexOf(ls.get('plbet', 500))), risk: PL_T[ls.get('plrisk', 'mid')] ? ls.get('plrisk', 'mid') : 'mid',
   auto: false, balls: [], glow: new Map(), pend: 0, gen: 0, n: 0, sIn: 0, sOut: 0, hist: [], W: 0, H: 0, S: 0, RH: 0, TOP: 0, raf: 0, last: 0, snow: [] };
