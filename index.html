@@ -3479,8 +3479,6 @@ const APP_VERSION = '3.5';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2' };
 const CHANGELOGS = {
   '3.5': [
-    'Neu: AFK-Sperre. Wer 10 Minuten nichts antippt, wird gefragt „Bist du noch da?“. Auto-Spins laufen dabei weiter',
-    'Kommt 60 Sekunden lang kein Tipp, stoppen alle Auto-Funktionen (Automat, Plinko, Advanced Loot, Loot Lite, Blackjack-Auto-Einsatz)',
     'Luck Booster und Max Spezial Spritze gelten jetzt auch für Plinko. Neue Booster können auch Plinko-Booster sein',
     'Überweisen (Schenken, Leihen, Zurückzahlen) geht jetzt ab Level 20 und höchstens 250.000 ℒ pro Tag senden und empfangen',
   ],
@@ -10894,20 +10892,10 @@ function afkYes(){
   afkGet();
 }
 /** der Server hat ein Auto-Spiel abgelehnt (Ausweis zu alt) */
-function afkExpired(){
-  if (!AFK.off){ AFK.ask = AFK.ask || Date.now(); AFK.off = true; afkStopAll(); }
-  afkShow();
-}
-function afkTick(){
+function afkExpired(){ AFK.fail = 0; AFK.tok = null; afkGet(); }   // 11.12.: keine Frage mehr, nur neuen Ausweis holen
+function afkTick(){   // 11.12.: AFK-Sperre auf Jans Wunsch wieder aus. Der Ausweis wird still erneuert (der Server verlangt ihn noch, und der Aufruf liefert den WLAN-Hinweis)
   if (!uid || !P) return;
-  const now = Date.now();
-  if (!AFK.tok){ afkGet(); return; }   // nach dem Start: wer die App öffnet, ist da
-  if (AFK.ask){
-    if (!AFK.off && now - AFK.ask >= AFK_WAIT){ AFK.off = true; const n = afkStopAll(); afkShow(); if (n) notify('👋', 'Auto-Funktionen gestoppt: Du warst 10 Minuten nicht da.', { tab: 'table' }); }
-    return;
-  }
-  if (now - AFK.at >= AFK_ASK - 30e3 && AFK.act > AFK.at){ afkGet(); return; }   // wer zwischendurch selbst getippt hat, wird nicht gefragt
-  if (now - AFK.at >= AFK_ASK){ AFK.ask = now; afkShow(); }
+  if (!AFK.tok || Date.now() - AFK.at >= 8 * 60e3) afkGet();
 }
 setInterval(afkTick, 5e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) afkTick(); });
