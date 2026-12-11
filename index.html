@@ -3481,6 +3481,7 @@ const CHANGELOGS = {
   '3.5': [
     'Neu: AFK-Sperre. Wer 10 Minuten nichts antippt, wird gefragt „Bist du noch da?“. Auto-Spins laufen dabei weiter',
     'Kommt 60 Sekunden lang kein Tipp, stoppen alle Auto-Funktionen (Automat, Plinko, Advanced Loot, Loot Lite, Blackjack-Auto-Einsatz)',
+    'Luck Booster und Max Spezial Spritze gelten jetzt auch für Plinko. Neue Booster können auch Plinko-Booster sein',
     'Überweisen (Schenken, Leihen, Zurückzahlen) geht jetzt ab Level 20 und höchstens 250.000 ℒ pro Tag senden und empfangen',
   ],
   '3.4': [
@@ -9969,7 +9970,7 @@ async function plDrop(n){
   finally { PL.pend--; }
   if (PL.auto && !plHere()){ plBg(res, bet); return res.balls.length; }   // 3.3: Auto läuft im Hintergrund weiter, die Dynamic Island zeigt es
   if (gen !== PL.gen || !plHere()){ hold = 0; return false; }   // booked, but nobody is watching any more
-  const tot = res.balls.reduce((s, b) => s + b.pay, 0);
+  const tot = res.balls.reduce((s, b) => s + b.pay + (b.bonus || 0), 0);   // 3.5: Booster-Bonus je Kugel
   PL.inHold = (PL.inHold || 0) + tot; hold = PL.inHold; plBet(); renderAll();
   res.balls.forEach((b, i) => setTimeout(() => { if (gen !== PL.gen) return;
     PL.n++; PL.sIn += bet; plStats();
@@ -9982,7 +9983,7 @@ function plBg(res, bet){
   hold = 0; PL.inHold = 0;
   res.balls.forEach((b, i) => setTimeout(() => {
     const m = PL_T[res.risk || PL.risk].m[b.k];
-    PL.n++; PL.sIn += bet; PL.sOut += b.pay; PL.hist.unshift(m); PL.hist = PL.hist.slice(0, 14);
+    PL.n++; PL.sIn += bet; PL.sOut += b.pay + (b.bonus || 0); PL.hist.unshift(m); PL.hist = PL.hist.slice(0, 14);
     PL.isl = { m, pay: b.pay, bet, t: Date.now() + Math.random() }; renderIsland();
   }, i * 300));
   renderAll();
@@ -10084,12 +10085,12 @@ function plFrame(now){
 }
 function plLand(b){
   const m = PL_T[b.risk].m[b.k], $p = id => PL.root.getElementById(id);
-  PL.inHold = Math.max(0, (PL.inHold || 0) - b.pay); hold = PL.inHold; PL.sOut += b.pay;
+  const bo = b.bonus || 0; PL.inHold = Math.max(0, (PL.inHold || 0) - b.pay - bo); hold = PL.inHold; PL.sOut += b.pay + bo;
   PL.hist.unshift(m); PL.hist = PL.hist.slice(0, 14);
   plStats(); plBet(); setBal(PL.root, m >= 1); renderAll();
   if (b.risk === PL.risk){ const s = $p('s' + b.k); if (s){ s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit'); } }
   const f = document.createElement('div'); f.className = 'float' + (m < 1 ? ' l' : '');
-  f.textContent = (b.pay - b.bet >= 0 ? '+' : '') + fmtL(b.pay - b.bet);
+  f.textContent = (b.pay - b.bet >= 0 ? '+' : '') + fmtL(b.pay - b.bet) + (bo ? ` 🍀+${fmtL(bo)}` : '');
   f.style.left = (PL.W / 2 + (b.k - 6) * PL.S) + 'px'; f.style.top = (PL.H - PL.RH * .5) + 'px';
   $p('board').appendChild(f); setTimeout(() => f.remove(), 1150);
   if (m >= 2) SFX.win(); else SFX.pop();
@@ -10713,7 +10714,7 @@ function chartHTML(hist){
 }
 /* ---------- 3.1: Luck Booster und Max Spezial Spritze (Server: boost.js, gleiche Zahlen) ---------- */
 const BST = {
-  games: ['slots', 'roulette', 'horses', 'mines', 'hilo', 'crash', 'bj', 'lite', 'loot'],
+  games: ['slots', 'roulette', 'horses', 'mines', 'hilo', 'crash', 'bj', 'lite', 'loot', 'plinko'],   // 3.5: Plinko dazu
   r: { c: { n: 'Gewöhnlich', b: .25, v: 10000 }, s: { n: 'Selten', b: .30, v: 25000 }, e: { n: 'Episch', b: .40, v: 60000 }, l: { n: 'Legendär', b: .50, v: 200000 }, x: { n: 'Legat', b: .75, v: 500000 } },
   spr: { 1: { pct: .10, b: .30, m: 12, max: 50000 }, 2: { pct: .20, b: .40, m: 10, max: 100000 }, 3: { pct: .35, b: .50, m: 8, max: 200000 } },
   sprMin: 5000, sprMax: 100000, help: 25000, max: 10, ttl: 7 * 864e5,
@@ -10784,7 +10785,7 @@ function spritzePanelH(){
 }
 /** the little bar above a game: booster running, or one waiting in the inventory */
 function bchipH(g){
-  { const p = phNow(); if (p && P && !NICO.on && BST.games.includes(g)){ const won = phMine(p);
+  { const p = phNow(); if (p && P && !NICO.on && BST.games.includes(g) && g !== 'plinko'){ const won = phMine(p);
     return `<button class="bchip ph" data-act="phinfo">⚡ Power Hour: +100 % auf Gewinne, doppelte XP · bis ${phTime(p.end)} Uhr${won ? ` · dein Bonus ${fmt(won)} ℒ${won >= PH_CAP ? ' (voll)' : ''}` : ''}</button>`; } }   // 3.3
   if (!P || NICO.on || !BST.games.includes(g)) return '';
   const f = bstFor(g);
@@ -10967,7 +10968,7 @@ async function kasseRun(a, p = {}, stillOk){
     applySrv(r.doc);
     if (r.prog) srvProg(r.prog);
     SRV.boost = r.boost || 0;
-    if (r.boost > 0 && a !== 'slots') boostWonToast(r.boost, a, r.ph || 0);
+    if (r.boost > 0 && a !== 'slots' && a !== 'plinko') boostWonToast(r.boost, a, r.ph || 0);
     if (r.ext) ADMC.delete(uid);   // 3.3: der Admin-Verlauf hat einen neuen Eintrag
     if (r.nicoPaid) nicoPaidToast(r.nicoPaid);
     if (r.owed){ const tx = `${fmt(r.owed)} ℒ aus dem alten Tageslimit gutgeschrieben${P.owed ? `, noch ${fmt(P.owed)} ℒ ausstehend` : ''}.`; setTimeout(() => toast(tx), 1500); }
@@ -11035,7 +11036,7 @@ setInterval(() => { const e = document.querySelector('[data-ph]'), p = phNow(); 
 function adminPowerHTML(){
   const p = phNow(), q = SRV.power, today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }), used = q?.day === today;
   return `<div class="panel stack"><h3>Admin · Power Hour</h3>
-    <p class="muted small">45 Minuten für alle: +100 % auf jeden Reingewinn in allen Booster-Spielen, doppelte XP in allen Spielen außer Plinko, höchstens ${fmt(PH_CAP)} ℒ Bonus pro Spieler. Einmal am Tag. Wer am meisten Bonus holt, bekommt danach einen Tresor und den Erfolg „Power-Hour-Sieger“.</p>
+    <p class="muted small">45 Minuten für alle: +100 % auf jeden Reingewinn in allen Booster-Spielen außer Plinko, doppelte XP in allen Spielen außer Plinko, höchstens ${fmt(PH_CAP)} ℒ Bonus pro Spieler. Einmal am Tag. Wer am meisten Bonus holt, bekommt danach einen Tresor und den Erfolg „Power-Hour-Sieger“.</p>
     ${p ? `<p>⚡ <b>Läuft gerade</b>, noch ${phLeftT(p)} (bis ${phTime(p.end)} Uhr).</p>` : used ? `<p class="muted">Heute gab es schon eine Power Hour (${phTime(q.start)} bis ${phTime(q.end)} Uhr). Morgen wieder.</p>` : `<button class="btn gold" data-act="phstart">⚡ Power Hour jetzt starten</button>`}
     ${q?.win ? `<p class="muted small">Letzter Sieger: ${esc(q.win.name)} mit ${fmt(q.win.won)} ℒ Bonus (${q.players || 1} Spieler mit Bonus).</p>` : ''}</div>`;
 }
