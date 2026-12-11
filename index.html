@@ -3475,9 +3475,14 @@ function animateCards(root){
 /* =====================================================================
    v1.1 – Casino home, Glücksrad, Roulette, Automat, Pferderennen, Sportwetten
    ===================================================================== */
-const APP_VERSION = '3.4';
+const APP_VERSION = '3.5';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2' };
 const CHANGELOGS = {
+  '3.5': [
+    'Neu: AFK-Sperre. Wer 10 Minuten nichts antippt, wird gefragt „Bist du noch da?“. Auto-Spins laufen dabei weiter',
+    'Kommt 60 Sekunden lang kein Tipp, stoppen alle Auto-Funktionen (Automat, Plinko, Advanced Loot, Loot Lite, Blackjack-Auto-Einsatz)',
+    'Überweisen (Schenken, Leihen, Zurückzahlen) geht jetzt ab Level 20 und höchstens 250.000 ℒ pro Tag senden und empfangen',
+  ],
   '3.4': [
     'Neu: Sterne. Ab Level 99 kannst du im Konto einen Stern holen: Du fängst wieder bei Level 1 an und bekommst einen ⭐, bis zu 5 Sterne',
     'Jeder Stern bringt Legats und Tresore: ⭐1 250.000 ℒ, ⭐2 500.000 ℒ, ⭐3 1 Mio, ⭐4 2 Mio, ⭐5 5 Mio. Legats, Items und freigeschaltete Spiele bleiben, die Level-Belohnungen gibt es wieder',
@@ -8568,6 +8573,7 @@ const LOOT_HTML = `<div class="app" id="app">
 const FACES = LOOT_FACES;
 const BETS = [10000, 25000, 50000, 100000, 250000, 500000];
 const st = { bi: Math.max(0, BETS.indexOf(ls.get('lootbet', 25000))), busy: false, auto: 0, turbo: false, sound: ls.get('lootsnd', true), grid: null, fv: null, mis: 0, root: null, mode: null };
+addEventListener('afkstop', e => { if (st.auto){ st.auto = 0; setAutoUI(); e.detail?.(); } });   // 3.5: AFK-Sperre
 const $ = id => st.root?.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('de-DE');
 const short = n => { const a = Math.abs(n); const f = (v, s) => (v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10)).toLocaleString('de-DE') + s; return a >= 1e9 ? f(n / 1e9, 'B') : a >= 1e6 ? f(n / 1e6, 'M') : a >= 1e3 ? f(n / 1e3, 'K') : String(Math.round(n)); };
@@ -9115,6 +9121,7 @@ const LOOT_HTML = `<div class="app" id="app">
 const FACES = LOOT_FACES;
 const BETS = [250, 500, 1000, 2500, 5000];
 const st = { bi: Math.max(0, BETS.indexOf(ls.get('litebet', 1000))), busy: false, auto: 0, turbo: false, sound: ls.get('litesnd', true), grid: null, fv: null, mis: 0, root: null, mode: null };
+addEventListener('afkstop', e => { if (st.auto){ st.auto = 0; setAutoUI(); e.detail?.(); } });   // 3.5: AFK-Sperre
 const $ = id => st.root?.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('de-DE');
 const short = n => { const a = Math.abs(n); const f = (v, s) => (v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10)).toLocaleString('de-DE') + s; return a >= 1e9 ? f(n / 1e9, 'B') : a >= 1e6 ? f(n / 1e6, 'M') : a >= 1e3 ? f(n / 1e3, 'K') : String(Math.round(n)); };
@@ -10837,11 +10844,79 @@ function renderShop(){
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 let shopConfirm = null;
+/* ---------- 3.5: AFK-Sperre. Wer 10 Minuten nichts angetippt hat, wird gefragt „Bist du noch da?“.
+   Während der Frage laufen Auto-Spins weiter; kommt 60 Sekunden kein Tipp, stoppen alle Auto-Funktionen.
+   Der Server lässt Auto-Spiele nur mit einem frischen Ausweis (a:'afk') zu. Der Ausweis kostet keinen Datenbank-Zugriff. ---------- */
+const AFK = { tok: null, at: 0, act: 0, ask: 0, off: false, busy: false, fail: 0, iv: 0 };
+const AFK_ASK = 10 * 60e3, AFK_WAIT = 60e3;
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, e => { if (e.isTrusted) AFK.act = Date.now(); }, true));
+async function afkGet(){
+  if (AFK.busy || !uid || !P || Date.now() - AFK.fail < 30e3) return;
+  AFK.busy = true;
+  try { const r = await srvCall('kasse', { a: 'afk' }); if (r?.out?.afk){ AFK.tok = r.out.afk; AFK.at = Date.now(); } else AFK.fail = Date.now(); }
+  catch (e){ console.warn('afk', e); AFK.fail = Date.now(); }
+  finally { AFK.busy = false; }
+}
+function afkStopAll(){
+  let n = 0;
+  if (typeof S !== 'undefined' && S.auto){ S.auto = 0; n++; }
+  if (plIsl.on()){ plIsl.stop(); n++; }
+  window.dispatchEvent(new CustomEvent('afkstop', { detail: () => n++ }));   // Advanced Loot und Loot Lite
+  if (auto){ auto = false; ls.set('autobet', false); n++; }
+  renderAll();
+  return n;
+}
+function afkShow(){
+  let o = document.getElementById('afkov');
+  if (!o){
+    o = document.createElement('div'); o.id = 'afkov'; o.setAttribute('role', 'alertdialog');
+    o.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(6,14,10,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);touch-action:manipulation;cursor:pointer';
+    o.innerHTML = '<div style="max-width:340px;width:100%;text-align:center;padding:22px 20px;border-radius:20px;background:linear-gradient(#1d3a2b,#10251a);border:2px solid #d9b45a;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#fff;font:15px/1.45 Manrope,system-ui,sans-serif"><div style="font-size:42px;line-height:1">👋</div><div id="afkt" style="font:24px Lilita One,system-ui,sans-serif;color:#ffd45a;margin:8px 0 6px">Bist du noch da?</div><div id="afkx"></div><div style="margin-top:14px;padding:12px;border-radius:14px;background:#d9b45a;color:#1a1206;font-weight:800">Antippen zum Weiterspielen</div></div>';
+    o.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); afkYes(); });
+    o.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+    document.body.appendChild(o);
+    try { buzz([30, 60, 30]); } catch {}
+  }
+  afkText();
+  clearInterval(AFK.iv); AFK.iv = setInterval(afkText, 1000);
+}
+function afkText(){
+  const t = document.getElementById('afkt'), x = document.getElementById('afkx'); if (!t || !x) return;
+  if (AFK.off){ t.textContent = 'Pause'; x.textContent = 'Du hast 10 Minuten nichts angetippt. Alle Auto-Funktionen wurden gestoppt.'; return; }
+  const left = Math.max(0, Math.ceil((AFK.ask + AFK_WAIT - Date.now()) / 1000));
+  t.textContent = 'Bist du noch da?';
+  x.textContent = `Tippe in ${left} Sekunden, sonst stoppen Auto-Spins und Auto-Einsatz. Bis dahin läuft alles weiter.`;
+}
+function afkYes(){
+  AFK.act = Date.now(); AFK.ask = 0; AFK.off = false; AFK.fail = 0;
+  clearInterval(AFK.iv); document.getElementById('afkov')?.remove();
+  afkGet();
+}
+/** der Server hat ein Auto-Spiel abgelehnt (Ausweis zu alt) */
+function afkExpired(){
+  if (!AFK.off){ AFK.ask = AFK.ask || Date.now(); AFK.off = true; afkStopAll(); }
+  afkShow();
+}
+function afkTick(){
+  if (!uid || !P) return;
+  const now = Date.now();
+  if (!AFK.tok){ afkGet(); return; }   // nach dem Start: wer die App öffnet, ist da
+  if (AFK.ask){
+    if (!AFK.off && now - AFK.ask >= AFK_WAIT){ AFK.off = true; const n = afkStopAll(); afkShow(); if (n) notify('👋', 'Auto-Funktionen gestoppt: Du warst 10 Minuten nicht da.', { tab: 'table' }); }
+    return;
+  }
+  if (now - AFK.at >= AFK_ASK - 30e3 && AFK.act > AFK.at){ afkGet(); return; }   // wer zwischendurch selbst getippt hat, wird nicht gefragt
+  if (now - AFK.at >= AFK_ASK){ AFK.ask = now; afkShow(); }
+}
+setInterval(afkTick, 5e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) afkTick(); });
 /* ---------- 2.0 step 0: server connection (Cloud Functions in Frankfurt) ---------- */
 const SRV = { fn: null, closed: null, ping: '', kosten: null };
 async function srvCall(name, data = {}){
   if (!SRV.fn){ SRV.fnLoad ||= import('https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js'); const m = await SRV.fnLoad; SRV.fn ||= { m, f: m.getFunctions(app, 'europe-west3') }; }
-  return (await SRV.fn.m.httpsCallable(SRV.fn.f, name)(data)).data;
+  if (name === 'kasse' && data.a !== 'afk' && data.a !== 'warm') data = { ...data, afk: AFK.tok };   // 3.5: AFK-Ausweis
+  try { return (await SRV.fn.m.httpsCallable(SRV.fn.f, name)(data)).data; }
+  catch (e){ if (/^AFK/.test(e?.message || '')) afkExpired(); throw e; }
 }
 /* ---------- 2.0: Server-Kasse. The server draws, books and saves; the app only shows it ---------- */
 /* 2.3: these fields of the player document only the Server-Kasse changes (the same list is in the Firebase rules) */
@@ -10964,6 +11039,24 @@ function adminPowerHTML(){
     ${p ? `<p>⚡ <b>Läuft gerade</b>, noch ${phLeftT(p)} (bis ${phTime(p.end)} Uhr).</p>` : used ? `<p class="muted">Heute gab es schon eine Power Hour (${phTime(q.start)} bis ${phTime(q.end)} Uhr). Morgen wieder.</p>` : `<button class="btn gold" data-act="phstart">⚡ Power Hour jetzt starten</button>`}
     ${q?.win ? `<p class="muted small">Letzter Sieger: ${esc(q.win.name)} mit ${fmt(q.win.won)} ℒ Bonus (${q.players || 1} Spieler mit Bonus).</p>` : ''}</div>`;
 }
+/* 3.5: Admin-Hinweis Mehrfach-Konten. Konten, die übers gleiche Internet (WLAN) spielen, und Überweisungen zwischen ihnen */
+function adminNetHTML(){
+  const r = SRV.net;
+  const list = !r ? '' : r.err ? `<p class="muted small">${esc(r.err)}</p>` : !r.groups.length ? '<p class="muted small">Keine Konten im gleichen WLAN gefunden (letzte 30 Tage).</p>'
+    : r.groups.map((g, i) => `<div class="panel" style="padding:10px"><b>WLAN ${i + 1}:</b> ${g.u.map(x => `<span data-act="profile" data-id="${esc(x.id)}" style="text-decoration:underline;cursor:pointer">${esc(x.n)}</span>`).join(', ')}
+        <div class="muted small">${g.sum ? `Untereinander überwiesen (14 Tage): <b class="num">${fmt(g.sum)} ℒ</b>` : 'Keine Überweisungen untereinander (14 Tage)'}</div>
+        ${r.moves.filter(m => m.g === i).slice(0, 8).map(m => `<div class="small">${new Date(m.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${esc(m.fn || '?')} → ${esc(m.tn || '?')} · <span class="num">${fmt(m.a)} ℒ</span></div>`).join('')}</div>`).join('');
+  return `<div class="panel stack"><h3>Admin · Mehrfach-Konten</h3>
+    <p class="muted small">Konten, die in den letzten 30 Tagen übers gleiche Internet gespielt haben. Das können auch Geschwister oder Freunde zu Besuch sein, also erst anschauen, dann entscheiden.</p>
+    <div class="row"><button class="btn" data-act="adnet">${r ? 'Neu prüfen' : 'Jetzt prüfen'}</button>${SRV.netBusy ? '<span class="muted small">⏳ Prüfe …</span>' : ''}</div>${list}</div>`;
+}
+async function adminNet(){
+  if (!ADMIN || SRV.netBusy) return;
+  SRV.netBusy = true; renderAll();
+  try { SRV.net = (await srvCall('kasse', { a: 'admnet' })).out; }
+  catch (e){ SRV.net = { err: 'Fehler: ' + (e?.message || e) }; }
+  finally { SRV.netBusy = false; renderAll(); }
+}
 /* 3.4.2: eigene Roulette-Runden zurücknehmen (z. B. wenn jemand anderes am eigenen Gerät gespielt hat). Nur eigenes Konto, einmal am Tag */
 async function adminPower(){
   if (!ADMIN || phNow()) return;
@@ -11024,7 +11117,7 @@ async function starTake(){
 function adminServerHTML(){
   if (!ADMIN) return '';
   const k = SRV.kosten, c = SRV.closed, open = !(c?.until > NOW());
-  return `${adminPowerHTML()}<div class="panel stack"><h3>Admin · Server</h3>
+  return `${adminPowerHTML()}${adminNetHTML()}<div class="panel stack"><h3>Admin · Server</h3>
     <div class="row"><button class="btn" data-act="adping">Server testen</button>${SRV.ping ? `<span>${esc(SRV.ping)}</span>` : ''}</div>
     ${k ? `<p class="muted small">Kosten laut Google: heute ${(k.today || 0).toLocaleString('de-DE', { style: 'currency', currency: k.cur || 'EUR' })} (erlaubt ${(k.allow || 0).toLocaleString('de-DE', { style: 'currency', currency: k.cur || 'EUR' })}), diesen Monat ${(k.last || 0).toLocaleString('de-DE', { style: 'currency', currency: k.cur || 'EUR' })} · Stand ${new Date(k.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</p>` : ''}
     <p>Casino: <b>${open ? '🟢 offen' : c.why === 'wartung' ? '🛠️ geschlossen wegen Wartungsarbeiten' : c.why === 'admin' ? '🔒 geschlossen' : `🔒 geschlossen vom Kostenwächter bis ${new Date(c.until).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`}</b></p>
@@ -11163,7 +11256,8 @@ function profileHTML(id){
       <div class="field"><label for="gamt">Betrag</label><input id="gamt" type="number" min="100" step="100" inputmode="numeric" placeholder="z. B. 1000"></div>
       <div class="row"><button class="btn gold" data-act="gift" data-id="${esc(id)}">Schenken</button><button class="btn" data-act="loan" data-id="${esc(id)}">Leihen</button>
       ${iOwe ? `<button class="btn" data-act="repay" data-id="${esc(id)}" data-v="${iOwe}">Schulden zurückzahlen</button>` : ''}</div>
-      <p class="muted small">Geliehene Legats stehen als Schulden in der Rangliste, bis sie zurückgezahlt sind.</p></div>`
+      <p class="muted small">Geliehene Legats stehen als Schulden in der Rangliste, bis sie zurückgezahlt sind.</p>
+      <p class="muted small">Überweisen geht ab Level 20, höchstens 250.000 ℒ pro Tag senden und empfangen (Schenken, Leihen und Zurückzahlen zusammen).${!ADMIN && lvlGate(P) < 20 ? ` <b>Du bist Level ${lvlGate(P)}.</b>` : ''}</p></div>`
     : !me ? `<button class="btn gold" data-act="befriend" data-id="${esc(id)}">Als Freund hinzufügen</button>` : ''}
   </div>`;
 }
@@ -11400,6 +11494,7 @@ document.addEventListener('click', async e => {
     case 'adcomp': adminComp(b.dataset.id); break;
     case 'adping': adminPing(); break;
     case 'phstart': adminPower(); break;   // 3.3
+    case 'adnet': adminNet(); break;   // 3.5
     case 'star': starTake(); break;   // 3.4
     case 'startab': setTab('account'); setTimeout(() => $('starpanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); break;
     case 'phinfo': setTimeout(() => { if (islandMode() === 'power'){ ISL.big = true; ISL.pkey = ''; renderIsland(); } }, 0); break;
