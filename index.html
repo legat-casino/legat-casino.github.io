@@ -930,6 +930,20 @@ html.xmas .xhero{width:100%;text-align:left;font:inherit;cursor:pointer;display:
 @keyframes phzap{50%{transform:scale(1.18);filter:drop-shadow(0 0 4px #ffd76a)}}
 .iphbig{color:#ffd76a}
 .ipl .ipm{flex:none;font:700 12px/1 "IBM Plex Mono",monospace;color:#1b1209;border-radius:6px;padding:4px 6px}
+.rsbanner{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;border:1px solid rgba(255,90,60,.75);background:linear-gradient(100deg,rgba(150,20,20,.55),rgba(60,10,10,.35) 60%,rgba(233,184,74,.18));border-radius:16px;padding:12px 16px;color:#ffe2d6;line-height:1.35;box-shadow:0 0 22px rgba(255,70,40,.18)}
+.rsbanner .rsic{font-size:30px;animation:phzap 1.8s ease-in-out infinite}
+.rsbanner b.rst{font-family:'IBM Plex Mono',monospace;font-size:20px;color:#fff;background:rgba(0,0,0,.35);border-radius:10px;padding:4px 10px;white-space:nowrap}
+.rsbanner.neu{border-color:rgba(126,224,176,.6);background:linear-gradient(100deg,rgba(20,90,60,.5),rgba(10,40,30,.3));color:#dff7ea;box-shadow:none}
+.rsbig{font-family:'IBM Plex Mono',monospace;font-size:clamp(34px,9vw,58px);font-weight:700;text-align:center;color:#fff;letter-spacing:1px;text-shadow:0 0 18px rgba(255,80,50,.6)}
+.rshead{text-align:center;font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(28px,7vw,44px);line-height:1.05;margin:4px 0 0;background:linear-gradient(100deg,#ff5a3d,#ffd76a,#ff5a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rsunits{display:flex;justify-content:center;gap:18px;font-size:12px;opacity:.7;margin-top:-6px}
+.rsrules{margin:0;padding-left:20px;line-height:1.5}
+.rstop{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.rstop>div{flex:1;min-width:90px;max-width:160px;text-align:center;border:1px solid rgba(233,184,74,.4);border-radius:12px;padding:8px;background:rgba(233,184,74,.07)}
+.rstop .md{font-size:28px;display:block}
+.island.reset{border-color:#ff5a3d;box-shadow:0 0 0 1px rgba(255,90,60,.35),0 0 18px rgba(255,90,60,.35),0 6px 18px rgba(0,0,0,.55)}
+.irs b{color:#ffb39f}.irs .irsc{font-size:14px;color:#fff;background:#2a1412;border-radius:999px;padding:3px 8px}
+@media (max-width:560px){.irs .irsl{display:none}.rsbanner{flex-wrap:wrap;gap:8px 12px}.rsbanner b.rst{font-size:17px;margin-left:auto}}
 .phbanner{display:flex;align-items:center;gap:12px;border:1px solid rgba(233,184,74,.7);background:linear-gradient(90deg,rgba(233,184,74,.22),rgba(233,184,74,.06));border-radius:14px;padding:10px 14px;color:#ffe7a3;font-weight:600;line-height:1.35}
 .phbanner .phz{font-size:24px;animation:phzap 1.6s ease-in-out infinite}
 .phbanner b.num{font-size:18px;color:#ffd76a}
@@ -1612,11 +1626,12 @@ html.stkopen body{overflow:hidden}
 .nm-regenbogen{background:linear-gradient(90deg,#ff5a5a,#ffb84d,#fff35a,#6dff8a,#5ad1ff,#a17bff,#ff5a5a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshine 3s linear infinite}
 .nm-royal{background:linear-gradient(180deg,#e7c8ff,#a66bff 60%,#6e3bd1);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2px rgba(242,201,76,.8))}
 .nm-diamant{background:linear-gradient(100deg,#9fe8ff 20%,#ffffff 40%,#b9f3ff 50%,#ffffff 60%,#9fe8ff 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshine 2.2s linear infinite;filter:drop-shadow(0 0 4px rgba(160,232,255,.55))}
+.nm-legende{background:linear-gradient(100deg,#ff4d3d 10%,#ffd76a 30%,#fff6d6 45%,#ffd76a 60%,#ff4d3d 85%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshine 2.4s linear infinite;filter:drop-shadow(0 0 4px rgba(255,90,60,.55))}
 .nm-saison{background:linear-gradient(100deg,#d1ad62 15%,#fff6d6 35%,#7ee0b0 50%,#fff6d6 65%,#d1ad62 85%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshine 3s linear infinite;filter:drop-shadow(0 0 3px rgba(209,173,98,.5))}
 .nm-legat{font-family:var(--f-display);letter-spacing:.02em;background:linear-gradient(100deg,#8f7643 20%,#fff3c4 45%,#d1ad62 55%,#8f7643 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nmshine 2.4s linear infinite;filter:drop-shadow(0 0 3px rgba(209,173,98,.6))}
 @keyframes nmshine{to{background-position:-250% 0}}
 @keyframes nmfire{to{background-position:0 100%}}
-@media (prefers-reduced-motion:reduce){.nm-feuer,.nm-regenbogen,.nm-diamant,.nm-legat,.nm-saison{animation:none}}
+@media (prefers-reduced-motion:reduce){.nm-feuer,.nm-regenbogen,.nm-diamant,.nm-legat,.nm-saison,.nm-legende{animation:none}}
 .nmprev{font:700 17px/1.2 var(--f-body);display:block;padding:14px 4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* ---------- 2.4: today in the casino ---------- */
 .heute{display:flex;flex-direction:column;gap:12px}
@@ -2009,7 +2024,15 @@ const SHOP = {
          ['purple','Violett',15000,'#4b2a78','#3b2060'],['black','Schwarz-Gold',15000,'#1a1a1a','#6b5520'],['gold','Gold',50000,'#c99a35','#8f6c1f']],
   nm: [['plain','Normal',0],['gold','Gold',5000],['eis','Eis',7500],['neon','Neon',10000],['feuer','Feuer',15000],['gift','Giftgrün',15000],['regenbogen','Regenbogen',25000],['royal','Royal',40000],['diamant','Diamant',60000],['legat','Legat',100000]],
 };
+/* 3.7: Der große Reset (gleiche Zeiten wie functions/reset.js) */
+const RS = { id: 'reset1', start: Date.UTC(2026, 11, 17, 12, 0), phStart: Date.UTC(2026, 11, 18, 18, 0), freeze: Date.UTC(2026, 11, 18, 19, 0),
+  stop: Date.UTC(2026, 11, 20, 22, 59), end: Date.UTC(2026, 11, 20, 23, 0), balance: 100000, euro: 2000, keep: 3, keepTop: 10, race: 1000000 };
+const RS_AV = ['🏆', '🥈', '🥉'];
 const ACH = [
+  ['gruender','🌱','Gründer','War vor dem großen Reset dabei'],
+  ['legende','🏆','Legende','Platz 1 bis 3, als die Rangliste vor dem großen Reset eingefroren wurde'],
+  ['rennen','🏁','Neustart-Sieger','Nach dem großen Reset als Erstes 1 Million Vermögen'],
+  ['verzockt','💸','Alles verzockt','Vor dem großen Reset alles verspielt', 1],
   ['first_win','🥇','Erster Sieg','Deine erste gewonnene Hand'],
   ['bj','🂡','Blackjack!','Deinen ersten Blackjack bekommen'],
   ['bj3','🎩','Hattrick','Drei Runden in Folge mit Blackjack'],
@@ -2459,7 +2482,7 @@ function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.remov
 function genCode(len, alpha='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'){ let s=''; for(let i=0;i<len;i++) s+=alpha[rnd(alpha.length)]; return s; }
 /** the newer of two copies of a player (public copy, full document, or an older load) */
 const fresher = (a, b) => !a ? b : !b ? a : ((b.updated || 0) >= (a.updated || 0) ? b : a);
-const pl = id => id===uid ? (NICO.on && P ? { ...P, balance: NICO.real } : P) : fresher(PL.all?.[id], players[id]);
+const pl = id => id===uid ? (NICO.on && P ? { ...P, balance: NICO.real } : P) : rsView(fresher(PL.all?.[id], players[id]));   // 3.7: noch nicht zurückgesetzte Spieler mit den neuen Werten
 const nameOf = id => pl(id)?.name || 'Spieler';
 const avOf = id => pl(id)?.avatar || '🙂';
 const isOnline = id => id===uid || (players[id] && Date.now() - (players[id].seen||0) < ONLINE_MS);
@@ -2507,7 +2530,9 @@ function feltStyle(ownerId){
 function debts(){
   const m = {};
   const add = (a,b,v) => { (m[a] ||= {}); m[a][b] = (m[a][b]||0) + v; };
+  const rsCut = NOW() >= RS.end ? RS.end : 0;   // 3.7: Schulden von vor dem großen Reset sind weg
   for (const g of Object.values(gifts)){
+    if (rsCut && !((g.t || 0) >= rsCut)) continue;
     if (g.kind==='loan') add(g.to, g.from, g.amount);
     if (g.kind==='repay') add(g.from, g.to, -g.amount);
   }
@@ -2624,6 +2649,7 @@ function startPlayers(){
   getDoc(doc(fs, 'meta', 'admin')).then(() => { ADMIN = true; if ($('closedadmin')){ $('closedadmin').hidden = false; $('closedpeek').hidden = false; } renderAll(); }).catch(() => {});   // only the owner of the casino may read it
   // a notice on the start page (set by the admin)
   onSnapshot(doc(fs, 'meta', 'notice'), s => { SRV.notice = s.data() || null; renderAll(); }, e => console.warn(e));
+  onSnapshot(doc(fs, 'meta', 'reset'), s => { SRV.reset = s.data() || null; renderAll(); }, e => console.warn(e));   // 3.7
   onSnapshot(doc(fs, 'meta', 'power'), s => { const was = !!phNow(); SRV.power = s.data() || null; if (!was && phNow() && Date.now() - SRV.power.start < 60e3){ toast('⚡ Die Power Hour hat begonnen: +100 % auf Gewinne und doppelte XP!'); buzz([20, 40, 20]); } renderAll(); renderIsland(); }, e => console.warn(e));   // 3.3
   // emergency closing by the cost guard on the server (or by the admin): until the next morning
   onSnapshot(doc(fs, 'meta', 'closed'), s => { const c = s.data(); SRV.closed = c || null;
@@ -2765,6 +2791,7 @@ function afterLogin(){
       else openModal('news');
     }
   }
+  rsLoginCheck();   // 3.7: großer Reset
   if (!P.k17) withPlayer(d => { if (d.k17) return false; d.k17 = 1; kGive(d, 'messing'); return true; }, 'Kisten-Update');   // a free crate for everyone
   setPlaying(game);
   applyPrefs(); loWatch();
@@ -3489,9 +3516,15 @@ function animateCards(root){
 /* =====================================================================
    v1.1 – Casino home, Glücksrad, Roulette, Automat, Pferderennen, Sportwetten
    ===================================================================== */
-const APP_VERSION = '3.6';
+const APP_VERSION = '3.7';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2' };
 const CHANGELOGS = {
+  '3.7': [
+    'Der große Reset! Am Montag, 21.12. um 0:00 Uhr fangen alle neu an: Level 1 ohne Stern, 100.000 ℒ und 2.000 €. Kisten und Booster sind weg, von deinen Kisten-Items bleiben 3 zufällige. Shop-Käufe, Luxus, Erfolge, Saison-Pass und Ruhmeshalle bleiben',
+    'Freitag, 18.12. von 19 bis 20 Uhr: Finale mit Power Hour. Um 20 Uhr friert die Rangliste ein: Platz 1 bis 3 bekommen einen eigenen Avatar, das Namensdesign „Legende“, den Erfolg „Legende“, einen Platz in der Ruhmeshalle und behalten 10 statt 3 Items',
+    'Danach bis Sonntag 23:59 Uhr: alles verzocken, was geht. Wer pleite geht, bekommt den Erfolg „Alles verzockt“. Alle, die dabei waren, bekommen beim Reset den Erfolg „Gründer“',
+    'Ab Montag: das Neustart-Rennen. Wer als Erstes 1 Million Vermögen hat, bekommt einen Tresor und den Erfolg „Neustart-Sieger“',
+  ],
   '3.6': [
     'Neu: die Glücksrad-Show. Das ganze Casino spielt dieselbe Runde: 15 Sekunden setzen, dann dreht sich das große Rad. Mit Top-Feldern bis ×5, Schatzkisten und Multi-Rad bis ×60, Einsätze bis 500.000 ℒ pro Runde',
     'Neu: Christmas Loot (ab Level 50) bei den Loot-Automaten. Plätzchen füllen drei Strümpfe: Tannen-Freispiele, Frost-Freispiele bis ×7 und die Jackpot-Bescherung mit Mini, Minor, Major und Grand',
@@ -4691,11 +4724,12 @@ function islandMode(){
   if ((S.busy || S.auto > 0 || Date.now() < (S.endAt || 0)) && !islandHere('slots')) return 'slots';
   if (plIsl.on() && !islandHere('plinko')) return 'plinko';   // 3.3
   if (phNow()) return 'power';   // 3.3: Power Hour, für alle
-  return islandItems().length ? 'live' : null;
+  if (islandItems().length) return 'live';
+  return rsIsland() ? 'reset' : null;   // 3.7: Countdown zum großen Reset
 }
 /* ---------- 3.3: Power Hour ---------- */
 const PH_CAP = 1000000;
-const phNow = () => { const p = SRV.power, t = NOW(); return p && t >= p.start && t < p.end ? p : null; };
+const phNow = () => { const p = SRV.power, t = NOW(); if (p && t >= p.start && t < p.end) return p; return t >= RS.phStart && t < RS.freeze ? { id: 'ph-' + RS.id, start: RS.phStart, end: RS.freeze, auto: true } : null; };   // 3.7: Freitag 19–20 Uhr automatisch
 const phLeftT = p => { const s = Math.max(0, Math.ceil((p.end - NOW()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const phMine = p => P?.ph?.id === p.id ? P.ph.won || 0 : 0;
 const phTime = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -4708,7 +4742,7 @@ function islandPowerHTML(big){
     <b class="num icrbig iphbig">${phLeftT(p)}</b>
     <p style="margin:0;text-align:center">+100 % auf jeden Reingewinn (alle Booster-Spiele, nicht Plinko) und doppelte XP</p>
     <span class="muted small">Dein Bonus bisher: <b class="num" style="color:var(--win)">${fmt(won)} ℒ</b> von höchstens ${fmt(PH_CAP)} ℒ</span>
-    <span class="muted small">Wer am meisten Bonus holt, bekommt einen Tresor</span>
+    <span class="muted small">${p.auto ? 'Das Finale vor dem großen Reset: um 20 Uhr friert die Rangliste ein' : 'Wer am meisten Bonus holt, bekommt einen Tresor'}</span>
   </div>`;
 }
 const SLOT_STRIP = () => `<span class="istrip">${[...SLOT_SYMS, SLOT_SYMS[0]].map(x => `<i>${x}</i>`).join('')}</span>`;
@@ -4770,7 +4804,7 @@ function renderIsland(){
   el.classList.remove('out');
   top.classList.add('has-island'); el.hidden = false;
   const ask = mode === 'msg' && ISL.msg.kind !== 'chat';
-  for (const k of ['msg', 'slots', 'crash', 'loono', 'auc', 'power', 'plinko']) el.classList.toggle(k, mode === k);
+  for (const k of ['msg', 'slots', 'crash', 'loono', 'auc', 'power', 'plinko', 'reset']) el.classList.toggle(k, mode === k);
   let key, html, label, swapKey;
   if (mode === 'msg'){
     const m = ISL.msg; swapKey = key = 'msg' + m.t;
@@ -4792,6 +4826,10 @@ function renderIsland(){
     const p = phNow(); swapKey = 'power' + p.id; key = 'power' + phLeftT(p);
     label = `Power Hour, noch ${phLeftT(p)}. Antippen für mehr`;
     html = islandPowerHTML(false);
+  } else if (mode === 'reset'){
+    const ph = rsPhase(), tt = rsLeft(rsTarget()); swapKey = 'reset' + ph; key = 'reset' + tt;
+    label = `${ph === 'pre' ? 'Rangliste friert ein in' : 'Großer Reset in'} ${tt}. Antippen für mehr`;
+    html = `<span class="islide irs"><span class="iav">${ph === 'pre' ? '🧊' : '💣'}</span><b class="irsl">${ph === 'pre' ? 'Einfrieren' : 'Reset'}<span> in</span></b><b class="num irsc">${tt}</b></span>`;
   } else if (mode === 'plinko'){
     swapKey = 'plinko'; key = 'plinko' + plIsl.key();
     label = 'Plinko Auto läuft. Antippen: zu Plinko, lange drücken: vergrößern';
@@ -4884,6 +4922,7 @@ document.addEventListener('click', e => {
     if (mode === 'slots') return openSlotsFromIsland();
     if (mode === 'plinko') return goTo('table', 'plinko');   // 3.3
     if (mode === 'power'){ ISL.big = !ISL.big; ISL.pkey = ''; renderIsland(); return; }   // 3.3: Antippen klappt die Power Hour auf
+    if (mode === 'reset'){ openModal('reset'); return; }   // 3.7
     const items = islandItems(); if (items.length === 1){ openMatch(keyOf(items[0].m)); } else { ISL.open = !ISL.open; ISL.pkey = ''; renderIsland(); }
     return;
   }
@@ -9726,6 +9765,7 @@ async function ruhmLoad(force){
 const MEDAL = ['🥇', '🥈', '🥉'];
 function ruhmLine(r){
   const who = `<b>${nameH(r.uid, r.name || 'Spieler')}</b>`;
+  if (r.kind === 'reset') return r.place ? [RS_AV[r.place - 1] || '🏅', `${who} · Platz ${r.place} vor dem großen Reset`, `<span class="num">${fmt(r.w || 0)}</span>`] : ['🏁', `${who} · Neustart-Sieger (als Erstes 1 Mio nach dem Reset)`, ''];   // 3.7
   if (r.kind === 'ev') return [MEDAL[r.place - 1] || '🏅', `${who} · Platz ${r.place} in der Eventwoche (${esc(GAME_NAMES[r.g] || r.g)})`, `<span class="num">${sgn(r.net || 0)}</span>`];
   if (r.kind === 'tipp') return ['📋', `${who} · Spieltagssieger in der Tipprunde (${r.k}. Spieltag)`, `<span class="num">${r.pts} P.</span>`];
   if (r.kind === 'pass') return [avH(PASS_AV[+String(r.mon).slice(5, 7) - 1] || '🎖️'), `${who} · Saison-Pass ${esc(monthName(String(r.mon), true))} komplett`, ''];
@@ -9740,7 +9780,7 @@ function ruhmPanelH(){
     ${L == null ? '<p class="muted" style="margin:0">Lädt …</p>' : L.length ? L.slice(0, 4).map(ruhmRow).join('') : '<p class="muted" style="margin:0">Hier stehen für immer alle Sieger der Eventwochen und der Tipprunde, wer einen Saison-Pass durchspielt und wer ein Set komplett sammelt. Noch ist die Halle leer: Werde der Erste!</p>'}</div>`;
 }
 function ruhmHTML(){
-  const L = RUHM.list || [], grp = [['ev', 'Eventwoche'], ['tipp', 'Tipprunde'], ['pass', 'Saison-Pass'], ['set', 'Sammel-Sets']];
+  const L = RUHM.list || [], grp = [['reset', 'Großer Reset'], ['ev', 'Eventwoche'], ['tipp', 'Tipprunde'], ['pass', 'Saison-Pass'], ['set', 'Sammel-Sets']];
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Ruhmeshalle</h2><button class="btn sm" data-act="closemodal">Schließen</button></div>
     ${grp.map(([k, n]) => { const rows = L.filter(r => r.kind === k); return rows.length ? `<h3 style="margin:6px 0 0">${n}</h3>${rows.map(ruhmRow).join('')}` : ''; }).join('') || '<p class="muted">Noch leer.</p>'}</div>`;
 }
@@ -10827,6 +10867,7 @@ function renderHome(){
   };
   const html = `<div class="stack">
     ${SRV.notice?.text ? `<div class="sitenote" role="status">📢 ${esc(SRV.notice.text)}</div>` : ''}
+    ${rsBannerH()}
     ${phBannerH()}
     <section class="hero">
       <div><p class="eyebrow">${greet}, ${esc(P?.name || '')}</p><h1>Legat <span>Casino</span></h1></div>
@@ -11540,10 +11581,10 @@ function renderShop(){
     ${boostPanelH()}
     ${luxShopH()}
     ${spritzePanelH()}
-    <div class="panel stack"><h3>Avatar</h3><div class="shopgrid">${SHOP.av.map(([e,p]) => item('av', e, p, `<span class="big" title="${esc(avText(e))}">${avH(e)}</span>`)).join('')}${(P.owned || []).filter(k => k.startsWith('av:') && PASS_AV.includes(k.slice(3))).map(k => item('av', k.slice(3), 0, `<span class="big">${avH(k.slice(3))}</span>`, 'Saison')).join('')}</div></div>
+    <div class="panel stack"><h3>Avatar</h3><div class="shopgrid">${SHOP.av.map(([e,p]) => item('av', e, p, `<span class="big" title="${esc(avText(e))}">${avH(e)}</span>`)).join('')}${(P.owned || []).filter(k => k.startsWith('av:') && PASS_AV.includes(k.slice(3))).map(k => item('av', k.slice(3), 0, `<span class="big">${avH(k.slice(3))}</span>`, 'Saison')).join('')}${(P.owned || []).filter(k => k.startsWith('av:') && RS_AV.includes(k.slice(3))).map(k => item('av', k.slice(3), 0, `<span class="big">${avH(k.slice(3))}</span>`, 'Legende')).join('')}</div></div>
     <div class="panel stack"><h3>Tischfilz</h3><div class="shopgrid">${SHOP.felt.map(([id,l,p,a,b]) => item('felt', id, p, `<span class="sw" style="background:radial-gradient(circle at 50% 20%,${a},${b})"></span>`, l)).join('')}</div></div>
     <div class="panel stack"><h3>Kartenrücken</h3><div class="shopgrid">${SHOP.back.map(([id,l,p,a,b]) => item('back', id, p, `<span class="bk" style="background:repeating-linear-gradient(45deg,${a} 0 6px,${b} 6px 12px)"></span>`, l)).join('')}</div></div>
-    <div class="panel stack"><h3>Namens-Design</h3><p class="muted small" style="margin:0">So sehen alle deinen Namen: am Pokertisch, in der Rangliste, im Profil und bei „Heute im Casino“.</p><div class="shopgrid">${SHOP.nm.map(([id,l,p]) => item('nm', id, p, `<span class="nmprev${id === 'plain' ? '' : ' nm-' + id}">${esc(P.name || 'Dein Name')}</span>`, l)).join('')}${P.owned.includes('nm:saison') ? item('nm', 'saison', 0, `<span class="nmprev nm-saison">${esc(P.name || 'Dein Name')}</span>`, 'Saison-Gold · Premium') : ''}</div></div>
+    <div class="panel stack"><h3>Namens-Design</h3><p class="muted small" style="margin:0">So sehen alle deinen Namen: am Pokertisch, in der Rangliste, im Profil und bei „Heute im Casino“.</p><div class="shopgrid">${SHOP.nm.map(([id,l,p]) => item('nm', id, p, `<span class="nmprev${id === 'plain' ? '' : ' nm-' + id}">${esc(P.name || 'Dein Name')}</span>`, l)).join('')}${P.owned.includes('nm:saison') ? item('nm', 'saison', 0, `<span class="nmprev nm-saison">${esc(P.name || 'Dein Name')}</span>`, 'Saison-Gold · Premium') : ''}${P.owned.includes('nm:legende') ? item('nm', 'legende', 0, `<span class="nmprev nm-legende">${esc(P.name || 'Dein Name')}</span>`, 'Legende · Top 3') : ''}</div></div>
   </div>`;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
@@ -11614,7 +11655,7 @@ async function srvCall(name, data = {}){
 }
 /* ---------- 2.0: Server-Kasse. The server draws, books and saves; the app only shows it ---------- */
 /* 2.3: these fields of the player document only the Server-Kasse changes (the same list is in the Firebase rules) */
-const LOCKED_F = ['balance', 'euro', 'log', 'stats', 'lowMark', 'week', 'tasks', 'streaks', 'owned', 'hist', 'crash', 'brokeAt', 'shift', 'owed', 'owedDay', 'games', 'crates', 'bjOpen', 'bank', 'auc', 'ach', 'xp', 'wch', 'tips', 'tipWon', 'revives', 'kst', 'items', 'giftedTotal', 'db', 'd0', 'daily', 'bets', 'ref', 'ban', 'ledger', 'mines', 'hilo', 'hrace', 'rmax', 'tegel', 'ev', 'tgu', 'nico', 'bst'];
+const LOCKED_F = ['balance', 'euro', 'log', 'stats', 'lowMark', 'week', 'tasks', 'streaks', 'owned', 'hist', 'crash', 'brokeAt', 'shift', 'owed', 'owedDay', 'games', 'crates', 'bjOpen', 'bank', 'auc', 'ach', 'xp', 'wch', 'tips', 'tipWon', 'revives', 'kst', 'items', 'giftedTotal', 'db', 'd0', 'daily', 'bets', 'ref', 'ban', 'ledger', 'mines', 'hilo', 'hrace', 'rmax', 'tegel', 'ev', 'tgu', 'nico', 'bst', 'rs'];
 const KASSE_ON = true;   // false = everything is played on the device again, as in 1.7 (the way back)
 /** wake the Server-Kasse early (after login and when coming back), so the first crate or spin doesn't wait for a cold start. No database involved */
 function srvWarm(){
@@ -11726,6 +11767,116 @@ function phBannerH(){
   const q = SRV.power; if (!q || !q.win || NOW() - q.end > 3 * 3600e3) return '';
   return `<div class="phbanner done" role="status"><span class="phz" style="animation:none">⚡</span><div>Power-Hour-Sieger: <b>${esc(q.win.name)}</b> mit ${fmt(q.win.won)} ℒ Bonus</div></div>`;
 }
+/* ---------- 3.7: Der große Reset. Server: reset.js (Reset im ersten Server-Aufruf nach Montag 0:00, Top 3 Freitag 20:00) ---------- */
+const RS_C = { at: 0, busy: false, ph: null };
+function rsPhase(t = NOW()){ return t < RS.start ? null : t < RS.phStart ? 'pre' : t < RS.freeze ? 'ph' : t < RS.end ? 'zock' : t < RS.end + 14 * 864e5 ? 'neu' : null; }
+function rsDone(p){ return p?.rs?.id === RS.id; }
+function rsTarget(){ return NOW() < RS.freeze ? RS.freeze : RS.end; }
+function rsParts(to){ const s = Math.max(0, Math.ceil((to - NOW()) / 1000)); return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]; }
+function rsLeft(to){ const [d, h, m, x] = rsParts(to), p2 = n => String(n).padStart(2, '0'); return d ? `${d}T ${p2(h)}:${p2(m)}:${p2(x)}` : `${p2(h)}:${p2(m)}:${p2(x)}`; }
+/** other players who have not opened the casino since the reset: shown with the new values already */
+function rsView(p){ if (!p || NOW() < RS.end || rsDone(p) || p.ban) return p; return { ...p, balance: RS.balance, euro: RS.euro, xp: 0, star: 0, owed: 0 }; }
+function rsIsland(){ const ph = rsPhase(); return ph === 'pre' || ph === 'zock'; }
+const rsTimeT = t => new Date(t).toLocaleString('de-DE', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+/** who is ahead right now (before Friday 20:00) or the frozen top 3 */
+function rsTop(){
+  if (SRV.reset?.top) return { frozen: true, rows: SRV.reset.top };
+  const ids = [...new Set([uid, ...Object.keys(PL.all || players)])];
+  const rows = ids.map(id => [id, pl(id)]).filter(r => r[1] && !r[1].ban).map(([id, p]) => ({ uid: id, name: p.name || 'Spieler', w: wealth(p) })).sort((a, b) => b.w - a.w).slice(0, 3).map((r, i) => ({ ...r, place: i + 1 }));
+  return { frozen: false, rows };
+}
+function rsTopH(){
+  const T = rsTop(); if (!T.rows.length) return '';
+  return `<div class="stack" style="gap:6px"><h3 style="margin:0;text-align:center">${T.frozen ? '🧊 Eingefroren: die Top 3' : 'Stand jetzt'}</h3>
+    <div class="rstop">${T.rows.map(r => `<div><span class="md">${RS_AV[r.place - 1]}</span><b>${nameH(r.uid, r.name)}</b><br><span class="num small">${fmt(r.w)}</span></div>`).join('')}</div>
+    ${T.frozen ? '' : `<p class="muted small" style="margin:0;text-align:center">Zählt, was am Freitag um 20 Uhr auf der Rangliste steht (Legats + Euro)</p>`}</div>`;
+}
+function rsBannerH(){
+  const ph = rsPhase(); if (!ph || !P) return '';
+  if (ph === 'neu'){
+    const r = SRV.reset?.race;
+    return `<button class="rsbanner neu" data-act="rsopen"><span class="rsic" style="animation:none">🏁</span><div style="flex:1"><b>Neue Saison!</b> ${r ? `Das Neustart-Rennen hat <b>${nameH(r.uid, r.name)}</b> gewonnen.` : `Neustart-Rennen: Wer als Erstes ${fmt(RS.race)} Vermögen hat, bekommt einen Tresor.`}</div></button>`;
+  }
+  const head = ph === 'pre' ? 'Der große Reset kommt!' : ph === 'ph' ? '⚡ Finale: Power Hour bis 20 Uhr' : 'Alles verzocken, bevor es weg ist!';
+  const sub = ph === 'zock' ? 'Montag 0:00 Uhr: alle zurück auf Level 1 und 100.000 ℒ' : 'Freitag 20 Uhr friert die Rangliste ein, die Top 3 bekommen Preise';
+  return `<button class="rsbanner" data-act="rsopen"><span class="rsic">${ph === 'zock' ? '💣' : '🔥'}</span><div style="flex:1"><b>${head}</b><br><span class="small" style="opacity:.85">${sub}</span></div><b class="rst" data-rs="1">${rsLeft(rsTarget())}</b></button>`;
+}
+function rsHTML(){
+  const ph = rsPhase() || 'neu', to = rsTarget(), [d, h, m, x] = rsParts(to), p2 = n => String(n).padStart(2, '0');
+  if (PL && !PL.all && ph !== 'neu') loadAllPlayers();
+  const close = '<div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="closemodal">Schließen</button></div>';
+  if (ph === 'neu'){
+    const r = SRV.reset?.race;
+    return `<div class="stack">${close}<div class="rshead">Neue Saison</div>
+      <p style="margin:0;text-align:center">Seit Montag 0:00 Uhr fangen alle bei Level 1 mit ${fmt(RS.balance)} ℒ an.</p>
+      ${rsTopH()}
+      <div class="panel stack" style="margin:0"><h3 style="margin:0">🏁 Neustart-Rennen</h3><p style="margin:0">${r ? `Gewonnen von <b>${nameH(r.uid, r.name)}</b> (${fmt(r.w)} Vermögen). Glückwunsch!` : `Wer als Erstes ${fmt(RS.race)} Vermögen (Legats + Euro) hat, bekommt einen Tresor, den Erfolg „Neustart-Sieger“ und einen Platz in der Ruhmeshalle. Noch hat es niemand geschafft!`}</p></div>
+      <button class="btn gold" data-act="closemodal">Los geht's</button></div>`;
+  }
+  return `<div class="stack">${close}
+    <div class="rshead">Der große Reset</div>
+    <p style="margin:0;text-align:center;font-weight:600">${ph === 'zock' ? 'Reset in' : 'Die Rangliste friert ein in'}</p>
+    <div class="rsbig" data-rsbig="1">${d ? d + ':' : ''}${p2(h)}:${p2(m)}:${p2(x)}</div>
+    <div class="rsunits">${d ? '<span>Tage</span>' : ''}<span>Std</span><span>Min</span><span>Sek</span></div>
+    <ul class="rsrules">
+      <li><b>Freitag 19–20 Uhr:</b> ⚡ Finale mit Power Hour (+100 % auf Gewinne, doppelte XP)</li>
+      <li><b>Freitag 20 Uhr:</b> 🧊 Die Rangliste friert ein. Platz 1 bis 3 bekommen eigenen Avatar (🏆 🥈 🥉), das Namensdesign <span class="nm-legende">Legende</span>, den Erfolg, die Ruhmeshalle und behalten 10 statt 3 Items</li>
+      <li><b>Bis Sonntag 23:59 Uhr:</b> 💸 Alles verzocken, was geht! Wer pleite geht, bekommt den Erfolg „Alles verzockt“</li>
+      <li><b>Montag 0:00 Uhr:</b> 💣 Alle auf Level 1 ohne Stern, ${fmt(RS.balance)} ℒ und ${fmt(RS.euro)} €. Kisten und Booster weg, von den Kisten-Items bleiben ${RS.keep} zufällige</li>
+      <li><b>Bleibt:</b> Shop-Käufe, Luxus, Erfolge, Saison-Pass, Ruhmeshalle, Freunde. Alle bekommen den Erfolg „Gründer“</li>
+      <li><b>Danach:</b> 🏁 Neustart-Rennen. Wer als Erstes ${fmt(RS.race)} Vermögen hat, bekommt einen Tresor</li>
+    </ul>
+    ${rsTopH()}
+    <button class="btn gold" data-act="closemodal">${ph === 'zock' ? 'Los, verzocken!' : 'Bin dabei'}</button></div>`;
+}
+function rsWelcomeH(){
+  const r = P?.rs || {}, kept = r.kept || [];
+  return `<div class="stack"><div class="rshead">Willkommen in der neuen Saison</div>
+    <p style="margin:0;text-align:center">Vorher hattest du <b class="num">${fmt(r.b || 0)} ℒ</b> und <b class="num">${fmt(r.e || 0)} €</b>. Jetzt startest du mit <b class="num">${fmt(RS.balance)} ℒ</b> und <b class="num">${fmt(RS.euro)} €</b> bei Level 1.</p>
+    ${r.top ? `<div class="panel stack" style="margin:0;text-align:center"><span style="font-size:44px;line-height:1">${RS_AV[r.top - 1]}</span><b>Platz ${r.top} vor dem Reset!</b><span class="small">Dein Avatar ${RS_AV[r.top - 1]} und das Namensdesign <span class="nm-legende">Legende</span> liegen im Shop. Du durftest ${RS.keepTop} Items behalten.</span></div>` : ''}
+    <h3 style="margin:0">Behalten (${kept.length})</h3>
+    ${kept.length ? `<div class="rstop">${kept.map(k => KITEM[k] ? `<div><span class="md">${KITEM[k].ic}</span><span class="small">${esc(KITEM[k].n)}</span></div>` : '').join('')}</div>` : '<p class="muted" style="margin:0">Du hattest keine Kisten-Items.</p>'}
+    ${r.lost ? `<p class="muted small" style="margin:0">${r.lost} ${r.lost === 1 ? 'Item ist' : 'Items sind'} weg.</p>` : ''}
+    <p style="margin:0">🏁 <b>Neustart-Rennen:</b> Wer als Erstes ${fmt(RS.race)} Vermögen hat, bekommt einen Tresor. Viel Glück!</p>
+    <button class="btn gold" data-act="closemodal">Los geht's</button></div>`;
+}
+/** after the reset: take off items that are gone */
+function rsUnequip(){
+  withPlayer(d => {
+    const e = { ...(d.eq || {}) }, have = new Set((d.items || []).map(x => x.id)); let ch = false;
+    if (e.av && !have.has(e.av)){ d.avatar = '🙂'; delete e.av; ch = true; }
+    if (e.felt && !have.has(e.felt)){ d.sel = { ...d.sel, felt: 'green' }; delete e.felt; ch = true; }
+    if (e.back && !have.has(e.back)){ d.sel = { ...d.sel, back: 'red' }; delete e.back; ch = true; }
+    if (e.name && !have.has(e.name)){ d.ncol = null; delete e.name; ch = true; }
+    if (ch) d.eq = e;
+    return ch;
+  });
+}
+function rsCheck(){
+  if (!P || !uid || P.ban) return;
+  if (NOW() >= RS.end && KASSE_ON && !rsDone(P) && !RS_C.busy && Date.now() - RS_C.at > 15000){
+    RS_C.busy = true; RS_C.at = Date.now();
+    kasse('rsgo').catch(e => console.warn('rsgo', e)).finally(() => { RS_C.busy = false; });
+  }
+  if (rsDone(P) && !ls.get('rsw_' + RS.id, false)){ ls.set('rsw_' + RS.id, true); rsUnequip(); setTimeout(() => openModal('rswelcome'), 400); }
+}
+function rsLoginCheck(){
+  const ph = rsPhase();
+  if ((ph === 'pre' || ph === 'ph' || ph === 'zock') && ls.get('rsSeenDay', '') !== tgDay()){
+    ls.set('rsSeenDay', tgDay());
+    const go = () => $('intro') ? setTimeout(go, 300) : openModal('reset'); setTimeout(go, 900);
+  }
+  rsCheck();
+}
+setInterval(() => {
+  if (!uid) return;
+  const ph = rsPhase(); if (ph !== RS_C.ph){ const was = RS_C.ph; RS_C.ph = ph; if (was) renderAll(); }
+  const tt = rsLeft(rsTarget());
+  document.querySelectorAll('[data-rs]').forEach(e => { if (e.textContent !== tt) e.textContent = tt; });
+  const big = document.querySelector('[data-rsbig]');
+  if (big){ const [d, h, m, x] = rsParts(rsTarget()), p2 = n => String(n).padStart(2, '0'), v = `${d ? d + ':' : ''}${p2(h)}:${p2(m)}:${p2(x)}`; if (big.textContent !== v) big.textContent = v; }
+  if (Date.now() % 3000 < 1000) rsCheck();
+}, 1000);
 setInterval(() => { const e = document.querySelector('[data-ph]'), p = phNow(); if (e && p) e.textContent = phLeftT(p); else if (e && !p) renderAll(); }, 1000);
 function adminPowerHTML(){
   const p = phNow(), q = SRV.power, today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }), used = q?.day === today;
@@ -11907,7 +12058,7 @@ function renderModal(force){
   if (modalKind==='wheel' && wheelBusy) return;
   if (modalKind==='dish' && DISH.phase==='run') return;
   if (modalKind==='flip' && !force) return;
-  const html = modalKind==='lootpick' ? lootPickH() : modalKind==='pass' ? passHTML() : modalKind==='ruhm' ? ruhmHTML() : modalKind==='notes' ? notesHTML() : modalKind==='tut' ? tutHTML() : modalKind==='img' ? `<div class="stack"><div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="closemodal">Schließen</button></div><img class="bigimg" src="${CH.view || ''}" alt="Bild"></div>` : modalKind==='profile' ? profileHTML(modalId) : modalKind==='wheel' ? wheelHTML() : modalKind==='news' ? newsHTML() : modalKind==='dish' ? dishHTML() : modalKind==='flip' ? flipModalHTML() : fairHTML();
+  const html = modalKind==='reset' ? rsHTML() : modalKind==='rswelcome' ? rsWelcomeH() : modalKind==='lootpick' ? lootPickH() : modalKind==='pass' ? passHTML() : modalKind==='ruhm' ? ruhmHTML() : modalKind==='notes' ? notesHTML() : modalKind==='tut' ? tutHTML() : modalKind==='img' ? `<div class="stack"><div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="closemodal">Schließen</button></div><img class="bigimg" src="${CH.view || ''}" alt="Bild"></div>` : modalKind==='profile' ? profileHTML(modalId) : modalKind==='wheel' ? wheelHTML() : modalKind==='news' ? newsHTML() : modalKind==='dish' ? dishHTML() : modalKind==='flip' ? flipModalHTML() : fairHTML();
   if (!force && html === lastModalHTML) return;
   lastModalHTML = html;
   const keep = $('gamt')?.value;
@@ -12192,6 +12343,7 @@ document.addEventListener('click', async e => {
     case 'adnet': adminNet(); break;   // 3.5
     case 'star': starTake(); break;   // 3.4
     case 'startab': setTab('account'); setTimeout(() => $('starpanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); break;
+    case 'rsopen': openModal('reset'); break;   // 3.7
     case 'phinfo': setTimeout(() => { if (islandMode() === 'power'){ ISL.big = true; ISL.pkey = ''; renderIsland(); } }, 0); break;
     case 'plstop': plIsl.stop(); break;
     case 'adclose': adminCasino(b.dataset.v); break;
@@ -12926,7 +13078,7 @@ function pkTableHTML(){
    2.4 – Namens-Designs, „Heute im Casino“ und der Trailer
    ===================================================================== */
 const NMC = {};   // name designs of players outside your friends (from the Eventwoche list)
-const NM_ON = id => { const n = pl(id)?.sel?.nm ?? NMC[id]; return n && n !== 'plain' && (SHOP.nm.some(x => x[0] === n) || n === 'saison') ? n : ''; };
+const NM_ON = id => { const n = pl(id)?.sel?.nm ?? NMC[id]; return n && n !== 'plain' && (SHOP.nm.some(x => x[0] === n) || n === 'saison' || n === 'legende') ? n : ''; };
 /** a player's name with the name design they wear */
 function nameH(u, text){ const n = NM_ON(u), c = n ? '' : pl(u)?.ncol; return `<span class="pname${n ? ' nm-' + n : ''}"${c ? ` style="color:${esc(c)}"` : ''}>${esc(text ?? nameOf(u))}</span>`; }
 
