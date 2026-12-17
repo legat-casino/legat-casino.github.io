@@ -1673,6 +1673,7 @@ html.stkopen body{overflow:hidden}
 .grow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .grow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .gone{display:grid}
+.hmore>summary{list-style:none;cursor:pointer}.hmore>summary::-webkit-details-marker{display:none}.hmore>summary h4{justify-content:flex-start;gap:8px}.hmore>summary h4::after{content:"▾";transition:transform .2s;margin-left:auto}.hmore[open]>summary h4::after{transform:rotate(180deg)}.hmore>summary h4 small{display:inline}.hmore:not([open])>summary h4{margin:0}
 .grow3 .tile,.grow2 .tile{grid-column:auto;flex-direction:column}
 .grow3 .tile .art,.grow2 .tile .art{width:auto;height:120px;min-height:0;flex:none;border-right:0;border-bottom:1px solid var(--line)}
 .grow3 .tile .tinfo,.grow2 .tile .tinfo{justify-content:flex-start}
@@ -9545,7 +9546,7 @@ const luxOf = p => LUX.filter(x => p?.lux?.[x[0]]);
 const luxTop = p => { const l = luxOf(p).pop(); return l ? ` <span class="zlux1" title="${esc(l[2])}">${l[1]}</span>` : ''; };
 let luxConfirm = null;
 function luxShopH(){
-  return `<div class="panel stack"><h3>Luxus<span class="newtag">Neu</span></h3>
+  return `<div class="panel stack"><h3>Luxus</h3>
     <p class="muted small" style="margin:0">Bezahlt mit <b>Legats</b>. Kein Spielvorteil, aber alle sehen es in deinem Profil und das Teuerste neben deinem Namen in der Rangliste.</p>
     <div class="zluxgrid">${LUX.map(([k, ic, n, pr]) => { const own = !!P.lux?.[k], pend = luxConfirm === k;
       return `<button class="zlux${own ? ' own' : ''}${pend ? ' pend' : ''}" data-act="luxbuy" data-k="${k}" ${own ? 'disabled' : ''}><span class="ic">${ic}</span><b>${esc(n)}</b>
@@ -9561,7 +9562,7 @@ const SETS = [
 ];
 function setsH(){
   const have = new Set((P.items || []).map(i => i.k)), done = SETS.filter(s => P.sets?.[s[0]]).length;
-  return `<div class="panel stack"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>Sets<span class="newtag">Neu</span></h3><span class="muted small">${done} von ${SETS.length} geschafft</span></div>
+  return `<div class="panel stack"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>Sets</h3><span class="muted small">${done} von ${SETS.length} geschafft</span></div>
     <p class="muted small" style="margin:0">Hast du alle Items eines Sets gleichzeitig in der Sammlung, gibt es einmal eine Belohnung und das Set steht für immer in deinem Profil. Die Items behältst du.</p>
     ${SETS.map(([id, ic, n, ks, rw]) => { const got = ks.filter(k => have.has(k)).length, claimed = !!P.sets?.[id], full = got === ks.length;
       return `<div class="zset${claimed ? ' done' : ''}"><div class="zset-h"><span class="zset-ic">${ic}</span><b>${esc(n)}</b><span class="muted small num">${claimed ? '' : `${got}/${ks.length}`}</span>
@@ -10111,6 +10112,9 @@ xmasAway = () => {
 
 /* ---------- Casino home ---------- */
 const SLOT_LOGO = `<svg class="slotlogo" viewBox="0 0 150 102" aria-hidden="true"><defs><linearGradient id="slgld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#e2b64a"/><stop offset="1" stop-color="#a7802b"/></linearGradient><linearGradient id="slreel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a958c"/><stop offset=".22" stop-color="#fbf8f1"/><stop offset=".78" stop-color="#fbf8f1"/><stop offset="1" stop-color="#9a958c"/></linearGradient><linearGradient id="slcab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3262c"/><stop offset="1" stop-color="#5e1216"/></linearGradient><radialGradient id="slball" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ff9b9b"/><stop offset=".5" stop-color="#e02b2b"/><stop offset="1" stop-color="#7a0f12"/></radialGradient></defs><rect x="3" y="3" width="144" height="96" rx="14" fill="#1b0b0c" stroke="url(#slgld)" stroke-width="4"/><circle class="sl-l" style="animation-delay:0s" cx="12" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="23.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="35" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="46.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="58" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="69.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="81" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="92.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="104" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="115.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="127" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="138.5" cy="9" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="12" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="23.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="35" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="46.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="58" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="69.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="81" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="92.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="104" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0s" cx="115.5" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.25s" cx="127" cy="93" r="2.6"/><circle class="sl-l" style="animation-delay:0.5s" cx="138.5" cy="93" r="2.6"/><rect x="12" y="18" width="126" height="66" rx="8" fill="#0b0405"/><rect x="16" y="21" width="36" height="60" rx="5" fill="url(#slreel)"/><rect x="57" y="21" width="36" height="60" rx="5" fill="url(#slreel)"/><rect x="98" y="21" width="36" height="60" rx="5" fill="url(#slreel)"/><g transform="translate(34 51) scale(1.05)"><path d="M-11 -14 H11 V-9 Q2 0 -1 15 H-8 Q-5 1 4 -8 H-11 Z" fill="#d7262b" stroke="#7a0f12" stroke-width="1.6" stroke-linejoin="round"/><path d="M-9 -12.5 H8" stroke="#ff8a8a" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g><g transform="translate(75 51) scale(1.05)"><path d="M-11 -14 H11 V-9 Q2 0 -1 15 H-8 Q-5 1 4 -8 H-11 Z" fill="#d7262b" stroke="#7a0f12" stroke-width="1.6" stroke-linejoin="round"/><path d="M-9 -12.5 H8" stroke="#ff8a8a" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g><g transform="translate(116 51) scale(1.05)"><path d="M-11 -14 H11 V-9 Q2 0 -1 15 H-8 Q-5 1 4 -8 H-11 Z" fill="#d7262b" stroke="#7a0f12" stroke-width="1.6" stroke-linejoin="round"/><path d="M-9 -12.5 H8" stroke="#ff8a8a" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g><path d="M10 51 H140" stroke="#ffd34d" stroke-width="1.5" opacity=".8"/><path d="M6 45 L12 51 L6 57Z M144 45 L138 51 L144 57Z" fill="#ffd34d"/></svg>`;
+const HMORE = { open: false };   // Weitere Spiele eingeklappt, merkt sich Auf/Zu
+document.addEventListener('toggle', e => { if (e.target?.id === 'hmore') HMORE.open = e.target.open; }, true);
+document.addEventListener('click', e => { const m = e.target.closest?.('#hmore > summary'); if (m) HMORE.open = !m.parentNode.open; }, true);
 function renderHome(){
   const el = $('home');
   const W = P ? wheelState() : { ready:false };
@@ -10119,10 +10123,10 @@ function renderHome(){
   const onl = fr.filter(id => isOnline(id));
   const next = allMatches().find(m => m.src==='oldb' && m.t > Date.now());
   const hour = new Date().getHours(), greet = xmasOn() ? (tgDay() >= '2026-12-24' ? 'Frohe Weihnachten' : 'Schöne Adventszeit') : hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend';
-  const tile = (g, title, sub, art, extra='') => `<button class="tile tile-${g}" data-act="game" data-g="${g}"><div class="art" aria-hidden="true">${art}</div><div class="tinfo"><b>${title}</b><span>${sub}</span>${extra}</div></button>`;
+  const tile = (g, title, sub, art, extra='') => `<button class="tile tile-${g === 'lootpick' ? 'loot' : g}" data-act="${g === 'lootpick' ? 'lootpick' : 'game'}" data-g="${g}"><div class="art" aria-hidden="true">${art}</div><div class="tinfo"><b>${title}</b><span>${sub}</span>${extra}</div></button>`;
   const TL = {
     bj: () => tile('bj', 'Blackjack', 'Mit Freunden am Tisch, bis zu 5 Spieler', `<div class="minicards"><div class="mc">A<i>♠</i></div><div class="mc red">K<i>♥</i></div></div>`, atTables ? `<span class="pill good">${atTables} ${atTables===1?'Freund':'Freunde'} am Tisch</span>` : tid ? '<span class="pill good">Du sitzt am Tisch</span>' : ''),
-    poker: () => tile('poker', 'Poker<span class="newtag">Neu</span>', "Texas Hold'em mit Freunden oder gegen Bots", `<div class="minipk">${pkCard('AS')}${pkCard('KH')}${pkCard('back')}</div>`, pkTileExtra()),
+    poker: () => tile('poker', 'Poker', "Texas Hold'em mit Freunden oder gegen Bots", `<div class="minipk">${pkCard('AS')}${pkCard('KH')}${pkCard('back')}</div>`, pkTileExtra()),
     sports: () => tile('sports', 'Sportwetten', 'Bundesliga · Champions League · Darts', `<div class="minisports"><span>⚽</span><span>🎯</span></div>`, duIncoming() ? `<span class="pill good">🤝 ${duIncoming()} ${duIncoming() === 1 ? 'Herausforderung' : 'Herausforderungen'}</span>` : next ? `<span class="small muted">Nächstes: ${esc(next.t1)} – ${esc(next.t2)}, ${timeLabel(next.t)}</span>` : '<span class="small muted">Plus fiktive Turniere alle 15 Minuten</span>'),
     kisten: () => tile('kisten', 'Kisten', 'Öffnen, sammeln, handeln: Items mit Zustand und Nummer, Markt und Auktionen', kChest(KCRATES[2]), kisTileExtra()),
     loono: () => tile('loono', 'Loono', 'Kartenspiel mit Freunden und Bots, 2 bis 8 Spieler, mit oder ohne Einsatz', `<div class="miniloono">${['r7','gs','yd','xf'].map(c => loCard(c)).join('')}</div>`, loTileExtra()),
@@ -10130,13 +10134,14 @@ function renderHome(){
     mines: () => tile('mines', 'Mines', 'Diamanten finden, Minen meiden', `<div class="minimines">${[...'💎💎💣💎💎💣💎💎💎'].map(x => `<i>${x}</i>`).join('')}</div>`),
     tipp: () => tile('tipp', 'Tipprunde', 'Bundesliga-Ergebnisse tippen gegen Freunde', `<div class="minitipp"><b class="num">2:1</b><small>dein Tipp</small></div>`, tippExtra()),
     roulette: () => tile('roulette', 'Roulette', 'Europäisch, 0 bis 36', `<div class="miniwheel">${rouletteWheel().replace('id="rwheelg"','').replace('id="rball"','')}</div>`),
-    lite: () => tile('lite', 'Loot Lite<span class="newtag">Neu</span>', 'Die kleine Version: Cash Respins und vier Jackpots, Einsätze bis 5.000 ℒ', `<div class="minilite"><i>CASH</i><i class="big">LITE</i><i>RESPINS</i></div>`, liteTileExtra()),
+    lite: () => tile('lite', 'Loot Lite', 'Die kleine Version: Cash Respins und vier Jackpots, Einsätze bis 5.000 ℒ', `<div class="minilite"><i>CASH</i><i class="big">LITE</i><i>RESPINS</i></div>`, liteTileExtra()),
+    lootpick: () => tile('lootpick', 'Loot-Automaten', `Loot Lite ab Level ${LITE_LVL}, Advanced Loot ab Level ${LOOT_LVL}`, `<div class="miniloot"><i>CASH</i><i class="big">×1000</i><i>RESPINS</i></div>`, lvlGate(P) >= LITE_LVL || ADMIN ? `<span class="pill jp">Grand Jackpot bis ${fmt(LOOT.JP.grand * 500000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${LITE_LVL} · du: ${lvlGate(P)}</span>`),
     loot: () => tile('loot', 'Advanced Loot', 'Der Automat für den Adel: 20 Linien, Cash Respins und vier Jackpots, Einsätze bis 500.000 ℒ', `<div class="miniloot"><i>CASH</i><i class="big">×1000</i><i>RESPINS</i></div>`, lootTileExtra()),
     slots: () => tile('slots', 'Automat', 'Drei Walzen, bis ×500', SLOT_LOGO, `<span class="pill jp">Jackpot ${fmt(JP.pot ?? JP_SEED)} ℒ</span>`),
     horses: () => tile('horses', 'Pferderennen', 'Sechs Pferde, ein Sieger', `<div class="minihorses"><span>🏇</span><span>🏇</span><span>🏇</span></div>`),
-    tegel: () => tile('tegel', 'Tegel<span class="newtag">Neu</span>', 'Das Wort des Tages: 5 Buchstaben, 6 Versuche', tgTilesH('TEGEL', '20120'), tgTileExtra()),
-    rubbel: () => tile('rubbel', 'Weihnachtslose<span class="newtag">Neu</span>', 'Freirubbeln bis zum 26.12.: jeden Tag ein Gratis-Los, dazu Glühwein- und Goldstern-Lose', `<div class="minirb"><b>Weihnachtslos</b><span>${'<i></i>'.repeat(3)}</span><small>★ bis 100.000 ℒ ★</small></div>`, xfreeReady() ? '<span class="pill good">🎁 Dein Tageslos wartet</span>' : ''),
-    plinko: () => tile('plinko', 'Plinko<span class="newtag">Neu</span>', xmasOn() ? 'Weihnachtskugeln durchs Lichterbrett, bis ×150' : 'Kugel fallen lassen, bis ×150', `<svg class="minipl" viewBox="0 0 120 80" aria-hidden="true">${[0,1,2,3,4].map(r => [...Array(r + 3)].map((_, i) => `<circle cx="${60 + (i - (r + 2) / 2) * 16}" cy="${12 + r * 14}" r="2.6" fill="${xmasOn() ? ['#ffd76a','#ff6b6b','#7be0a0','#fff3d6'][(r + i) % 4] : '#d1ad62'}"/>`).join('')).join('')}<circle cx="68" cy="33" r="5.5" fill="${xmasOn() ? '#e0263a' : '#ffd45a'}"/></svg>`),
+    tegel: () => tile('tegel', 'Tegel', 'Das Wort des Tages: 5 Buchstaben, 6 Versuche', tgTilesH('TEGEL', '20120'), tgTileExtra()),
+    rubbel: () => tile('rubbel', 'Weihnachtslose', 'Freirubbeln bis zum 26.12.: jeden Tag ein Gratis-Los, dazu Glühwein- und Goldstern-Lose', `<div class="minirb"><b>Weihnachtslos</b><span>${'<i></i>'.repeat(3)}</span><small>★ bis 100.000 ℒ ★</small></div>`, xfreeReady() ? '<span class="pill good">🎁 Dein Tageslos wartet</span>' : ''),
+    plinko: () => tile('plinko', 'Plinko', xmasOn() ? 'Weihnachtskugeln durchs Lichterbrett, bis ×150' : 'Kugel fallen lassen, bis ×150', `<svg class="minipl" viewBox="0 0 120 80" aria-hidden="true">${[0,1,2,3,4].map(r => [...Array(r + 3)].map((_, i) => `<circle cx="${60 + (i - (r + 2) / 2) * 16}" cy="${12 + r * 14}" r="2.6" fill="${xmasOn() ? ['#ffd76a','#ff6b6b','#7be0a0','#fff3d6'][(r + i) % 4] : '#d1ad62'}"/>`).join('')).join('')}<circle cx="68" cy="33" r="5.5" fill="${xmasOn() ? '#e0263a' : '#ffd45a'}"/></svg>`),
     hilo: () => tile('hilo', 'Higher Lower', 'Errate die nächste Karte, zahl aus, wann du willst', `<div class="minihl"><div class="mc">7<i>♣</i></div><span class="hlar"><i>▲</i><i>▼</i></span><div class="mc red">?<i>♥</i></div></div>`),
   };
   const html = `<div class="stack">
@@ -10155,18 +10160,24 @@ function renderHome(){
     </button>
     ${P ? progressCard() : ''}
     <div class="tiles2">
-      <section class="gsec"><h4>Mit Freunden am Tisch</h4><div class="grow3">${TL.bj() + TL.poker() + TL.loono()}</div></section>
+      <section class="gsec"><h4>Mit Freunden am Tisch</h4><div class="grow2">${TL.bj() + TL.poker()}</div></section>
       <section class="gsec"><h4>Jeden Tag</h4>${xmasOn() ? `<div class="grow2">${TL.tegel() + TL.rubbel()}</div>` : `<div class="gone">${TL.tegel()}</div>`}</section>
       <section class="gsec"><h4>Kisten</h4><div class="gone">${TL.kisten()}</div></section>
-      <section class="gsec"><h4>Loot-Automaten · ab Level ${LITE_LVL}</h4><div class="grow2">${TL.lite() + TL.loot()}</div></section>
+      <section class="gsec"><h4>Automaten</h4><div class="grow2">${TL.slots() + TL.lootpick()}</div></section>
       <section class="gsec"><h4>Schnell und spannend</h4><div class="grow2">${TL.plinko() + TL.crash() + TL.mines() + TL.hilo()}</div></section>
-      <section class="gsec"><h4>Klassiker</h4><div class="grow3">${TL.roulette() + TL.slots() + TL.horses()}</div></section>
-      <section class="gsec"><h4>Wetten</h4><div class="grow2">${TL.sports() + TL.tipp()}</div></section>
+      <section class="gsec"><h4>Klassiker</h4><div class="gone">${TL.roulette()}</div></section>
+      <details class="gsec hmore" id="hmore"${HMORE.open ? ' open' : ''}><summary><h4>Weitere Spiele <small>4 Spiele</small></h4></summary><div class="grow2">${TL.loono() + TL.horses() + TL.sports() + TL.tipp()}</div></details>
     </div>
     ${P ? heuteHTML() : ''}
     ${onl.length ? `<div class="panel"><h3>Freunde online</h3><div class="row">${onl.map(id => `<span class="fon"><button class="pill" data-act="profile" data-id="${esc(id)}">${avH(avOf(id))} ${nameH(id)}${players[id].table ? ' · am Blackjack-Tisch' : loOpenOf(id) ? ' · wartet bei Loono' : pkOpenOf(id) ? ' · am Pokertisch' : players[id].playing && players[id].playing !== 'bj' ? ' · spielt ' + (GAME_NAMES[players[id].playing] || '') : ''}</button>${players[id].table && players[id].table !== tid ? `<button class="btn sm gold" data-act="fjoin" data-g="bj" data-id="${esc(players[id].table)}">Mitspielen</button>` : loOpenOf(id) ? `<button class="btn sm gold" data-act="fjoin" data-g="loono" data-id="${esc(loOpenOf(id))}">Mitspielen</button>` : pkOpenOf(id) && pkOpenOf(id) !== PK.id ? `<button class="btn sm gold" data-act="fjoinpk" data-id="${esc(pkOpenOf(id))}">Mitspielen</button>` : ''}</span>`).join('')}</div></div>` : ''}
   </div>`;
   if (el.innerHTML !== html) el.innerHTML = html;
+}
+function lootPickH(){
+  const L = lvlGate(P), row = (g, n, sub, need, ex) => `<button class="lobby-item" data-act="game" data-g="${g}" style="width:100%;text-align:left;cursor:pointer"><span><b>${n}</b><br><span class="muted small">${sub}</span></span>${L >= need || ADMIN ? ex : `<span class="pill">🔒 Ab Level ${need}</span>`}</button>`;
+  return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Loot-Automaten</h2><button class="btn sm" data-act="closemodal">Schließen</button></div>
+    ${row('lite', 'Loot Lite', 'Cash Respins und vier Jackpots, Einsätze 250 bis 5.000 ℒ', LITE_LVL, liteTileExtra())}
+    ${row('loot', 'Advanced Loot', '20 Linien, Cash Respins und vier Jackpots, Einsätze bis 500.000 ℒ', LOOT_LVL, lootTileExtra())}</div>`;
 }
 function liteTileExtra(){
   const L = lvlGate(P);
@@ -10250,7 +10261,8 @@ document.addEventListener('click', e => {
   const v = +b.dataset.v;
   switch (b.dataset.act){
     case 'home': if (standUp(null)){ game = null; setPlaying(null); window.scrollTo(0,0); renderAll(); requestAnimationFrame(() => { const v = $('home'); v.classList.remove('gin'); void v.offsetWidth; v.classList.add('gin'); }); } break;
-    case 'game': if (standUp(b.dataset.g)) openGame(b.dataset.g); break;
+    case 'game': if (modalKind === 'lootpick') closeModal(); if (standUp(b.dataset.g)) openGame(b.dataset.g); break;
+    case 'lootpick': openModal('lootpick'); break;
     case 'tgkey': tgKey(b.dataset.k); break;
     case 'tgshare': tgShare(); break;
     case 'tgreload': TG.err = ''; tgLoad(); break;
@@ -10838,7 +10850,7 @@ function renderShop(){
     <div class="panel stack"><h3>Avatar</h3><div class="shopgrid">${SHOP.av.map(([e,p]) => item('av', e, p, `<span class="big" title="${esc(avText(e))}">${avH(e)}</span>`)).join('')}${(P.owned || []).filter(k => k.startsWith('av:') && PASS_AV.includes(k.slice(3))).map(k => item('av', k.slice(3), 0, `<span class="big">${avH(k.slice(3))}</span>`, 'Saison')).join('')}</div></div>
     <div class="panel stack"><h3>Tischfilz</h3><div class="shopgrid">${SHOP.felt.map(([id,l,p,a,b]) => item('felt', id, p, `<span class="sw" style="background:radial-gradient(circle at 50% 20%,${a},${b})"></span>`, l)).join('')}</div></div>
     <div class="panel stack"><h3>Kartenrücken</h3><div class="shopgrid">${SHOP.back.map(([id,l,p,a,b]) => item('back', id, p, `<span class="bk" style="background:repeating-linear-gradient(45deg,${a} 0 6px,${b} 6px 12px)"></span>`, l)).join('')}</div></div>
-    <div class="panel stack"><h3>Namens-Design<span class="newtag">Neu</span></h3><p class="muted small" style="margin:0">So sehen alle deinen Namen: am Pokertisch, in der Rangliste, im Profil und bei „Heute im Casino“.</p><div class="shopgrid">${SHOP.nm.map(([id,l,p]) => item('nm', id, p, `<span class="nmprev${id === 'plain' ? '' : ' nm-' + id}">${esc(P.name || 'Dein Name')}</span>`, l)).join('')}${P.owned.includes('nm:saison') ? item('nm', 'saison', 0, `<span class="nmprev nm-saison">${esc(P.name || 'Dein Name')}</span>`, 'Saison-Gold · Premium') : ''}</div></div>
+    <div class="panel stack"><h3>Namens-Design</h3><p class="muted small" style="margin:0">So sehen alle deinen Namen: am Pokertisch, in der Rangliste, im Profil und bei „Heute im Casino“.</p><div class="shopgrid">${SHOP.nm.map(([id,l,p]) => item('nm', id, p, `<span class="nmprev${id === 'plain' ? '' : ' nm-' + id}">${esc(P.name || 'Dein Name')}</span>`, l)).join('')}${P.owned.includes('nm:saison') ? item('nm', 'saison', 0, `<span class="nmprev nm-saison">${esc(P.name || 'Dein Name')}</span>`, 'Saison-Gold · Premium') : ''}</div></div>
   </div>`;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
@@ -11201,7 +11213,7 @@ function renderModal(force){
   if (modalKind==='wheel' && wheelBusy) return;
   if (modalKind==='dish' && DISH.phase==='run') return;
   if (modalKind==='flip' && !force) return;
-  const html = modalKind==='pass' ? passHTML() : modalKind==='ruhm' ? ruhmHTML() : modalKind==='notes' ? notesHTML() : modalKind==='tut' ? tutHTML() : modalKind==='img' ? `<div class="stack"><div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="closemodal">Schließen</button></div><img class="bigimg" src="${CH.view || ''}" alt="Bild"></div>` : modalKind==='profile' ? profileHTML(modalId) : modalKind==='wheel' ? wheelHTML() : modalKind==='news' ? newsHTML() : modalKind==='dish' ? dishHTML() : modalKind==='flip' ? flipModalHTML() : fairHTML();
+  const html = modalKind==='lootpick' ? lootPickH() : modalKind==='pass' ? passHTML() : modalKind==='ruhm' ? ruhmHTML() : modalKind==='notes' ? notesHTML() : modalKind==='tut' ? tutHTML() : modalKind==='img' ? `<div class="stack"><div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="closemodal">Schließen</button></div><img class="bigimg" src="${CH.view || ''}" alt="Bild"></div>` : modalKind==='profile' ? profileHTML(modalId) : modalKind==='wheel' ? wheelHTML() : modalKind==='news' ? newsHTML() : modalKind==='dish' ? dishHTML() : modalKind==='flip' ? flipModalHTML() : fairHTML();
   if (!force && html === lastModalHTML) return;
   lastModalHTML = html;
   const keep = $('gamt')?.value;
