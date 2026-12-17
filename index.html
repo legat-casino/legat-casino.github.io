@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Manrope:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&family=Cinzel:wght@700;900&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Manrope:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&family=Cinzel:wght@700;900&family=Lilita+One&family=Mountains+of+Christmas:wght@700&display=swap">
 <style>
 /* Layout: a single felt table under a wooden rail; tabs switch Tisch / Spieler / Shop / Konto. One dark "casino at night" look. */
 :root{
@@ -699,6 +699,17 @@ html.xmas .xhero{width:100%;text-align:left;font:inherit;cursor:pointer;display:
 /* ---------- v1.4: neue Kacheln ---------- */
 .tile-crash .art{background:radial-gradient(110% 120% at 30% 100%,#3a1730,#120a1c 70%)}
 .tile-mines .art{background:radial-gradient(110% 120% at 50% 0%,#1f4f5e,#0c2830)}
+.tile-gshow .art{background:radial-gradient(110% 120% at 50% 0%,#5a2340,#2a0f1e)}
+.minigs{width:78px;height:78px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:gsspin 18s linear infinite}
+@keyframes gsspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.minigs{animation:none}}
+.mdcrew{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-bottom:10px}
+.mdseat{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+.mdseat span{grid-row:span 2;font-size:20px}.mdseat b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mdseat small{font:600 12px var(--f-num,"IBM Plex Mono",monospace);color:var(--muted)}
+.mdseat.now{border-color:var(--gold,#f6c445);box-shadow:0 0 12px rgba(246,196,69,.35)}.mdseat.cash small{color:var(--win)}.mdseat.boom{opacity:.6}.mdseat.boom small{color:var(--lose)}
+.mcell .mdby{position:absolute;bottom:2px;left:0;right:0;font-size:9px;line-height:1;color:rgba(255,255,255,.75);text-align:center;overflow:hidden;white-space:nowrap}
+.mcell{position:relative}
+.mdlog{margin-top:10px;font-size:13px;color:var(--muted);display:grid;gap:3px;text-align:center}.mdlog div:first-child{color:var(--ink,#f2ebdd)}
 .tile-tipp .art{background:linear-gradient(160deg,#c1272d 0 33%,#1a1a1a 33% 66%,#d9a400 66%)}
 .minicrash{position:relative;width:130px;height:80px}
 .minicrash svg{position:absolute;inset:0;width:100%;height:100%}
@@ -1935,6 +1946,8 @@ body.nicomode .wallet>div:first-child b{color:#cfa8ff}
     <div id="g-lite" hidden></div>
     <div id="g-rubbel" hidden></div>
     <div id="g-plinko" hidden></div>
+    <div id="g-gshow" hidden></div>
+    <div id="g-xloot" hidden></div>
     <div id="g-horses" hidden></div>
     <div id="g-sports" hidden></div>
     <div id="g-hilo" hidden></div>
@@ -3476,9 +3489,14 @@ function animateCards(root){
 /* =====================================================================
    v1.1 – Casino home, Glücksrad, Roulette, Automat, Pferderennen, Sportwetten
    ===================================================================== */
-const APP_VERSION = '3.5';
+const APP_VERSION = '3.6';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2' };
 const CHANGELOGS = {
+  '3.6': [
+    'Neu: die Glücksrad-Show. Das ganze Casino spielt dieselbe Runde: 15 Sekunden setzen, dann dreht sich das große Rad. Mit Top-Feldern bis ×5, Schatzkisten und Multi-Rad bis ×60, Einsätze bis 500.000 ℒ pro Runde',
+    'Neu: Christmas Loot (ab Level 50) bei den Loot-Automaten. Plätzchen füllen drei Strümpfe: Tannen-Freispiele, Frost-Freispiele bis ×7 und die Jackpot-Bescherung mit Mini, Minor, Major und Grand',
+    'Neu bei Mines: der Duell-Modus. Bis zu 4 Spieler (auch Bots) decken abwechselnd auf demselben Feld auf, jeder mit eigenem Multiplikator',
+  ],
   '3.5': [
     'Luck Booster und Max Spezial Spritze gelten jetzt auch für Plinko. Neue Booster können auch Plinko-Booster sein',
     'Überweisen (Schenken, Leihen, Zurückzahlen) geht jetzt ab Level 20 und höchstens 250.000 ℒ pro Tag senden und empfangen',
@@ -3781,7 +3799,7 @@ const verNum = v => (v||'0').split('.').map(Number).reduce((a,x,i) => a + x * Ma
 let seenBefore = null;
 let game = null;            // null = Casino-Startseite, 'bj', 'roulette', 'slots', 'horses', 'sports'
 let hold = 0;               // Gewinn, der erst nach der Animation im Kontostand erscheint
-const GAME_NAMES = { bj:'Blackjack', roulette:'Roulette', slots:'Automat', loot:'Advanced Loot', lite:'Loot Lite', rubbel:'Rubbellose', plinko:'Plinko', horses:'Pferderennen', sports:'Sportwette', wheel:'Glücksrad', hilo:'Higher Lower', coinflip:'Coin Flip', crash:'Crash', mines:'Mines', tipp:'Tipprunde', duel:'Freundeswette', loono:'Loono', kisten:'Kisten', poker:'Poker', tegel:'Tegel' };
+const GAME_NAMES = { bj:'Blackjack', roulette:'Roulette', slots:'Automat', loot:'Advanced Loot', lite:'Loot Lite', rubbel:'Rubbellose', plinko:'Plinko', gshow:'Glücksrad-Show', xloot:'Christmas Loot', mduel:'Mines-Duell', horses:'Pferderennen', sports:'Sportwette', wheel:'Glücksrad', hilo:'Higher Lower', coinflip:'Coin Flip', crash:'Crash', mines:'Mines', tipp:'Tipprunde', duel:'Freundeswette', loono:'Loono', kisten:'Kisten', poker:'Poker', tegel:'Tegel' };
 ACH.splice(ACH.length - 2, 0,
   ['r_num','🎯','Volltreffer','Beim Roulette eine einzelne Zahl getroffen'],
   ['jackpot','7️⃣','Jackpot','Am Automaten drei Siebenen gedreht'],
@@ -6036,6 +6054,7 @@ function mnCash(){
 /** a game left in the middle (page closed) is lost, like Höher oder Tiefer */
 function checkAbortedMines(){ if (KASSE_ON) return; if (P?.mines && !(MN.run && !MN.run.over)) withPlayer(d => { record(d, 'mines', d.mines.stake, 0); d.mines = null; return true; }, 'Mines'); }
 function renderMines(){
+  if (MD.mode === 'duell'){ const h = `${backBar('Mines', `<span class="muted small">Duell auf einem Feld</span>`)}${mdModeH()}${mdHTML()}`, el = $('g-mines'); if (el.innerHTML !== h){ const ae = document.activeElement, code = ae?.id === 'mdcode' ? ae.value : null; if (code != null) return; el.innerHTML = h; } return; }   // 3.6
   const el = $('g-mines'), R_ = MN.run, playing = R_ && !R_.over, k = R_ ? R_.open.length : 0, n = R_ ? R_.n : MN.n;
   const cells = Array.from({ length: 25 }, (_, i) => {
     const open = R_?.open.includes(i), mine = R_?.mines.has(i), show = R_?.over;
@@ -6044,7 +6063,7 @@ function renderMines(){
   }).join('');
   const cur = k ? minesMult(n, k) : 1, next = minesMult(n, k + 1), chance = Math.round((25 - n - k) / (25 - k) * 100);
   const msg = !R_ ? 'Deck Diamanten auf und weich den Minen aus' : R_.lost ? `💣 Mine! ${fmt(R_.stake)} ℒ verloren.` : R_.over ? `<span style="color:var(--win)">Ausgezahlt: ${fmt(R_.pay)} ℒ (${multFmt(R_.mult)})</span>` : k ? `Jetzt: <b style="color:var(--win)">${fmt(Math.floor(R_.stake * cur))} ℒ</b>` : 'Tippe auf ein Feld';
-  const html = `${backBar('Mines', `<span class="muted small">5 × 5 Felder</span>`)}
+  const html = `${backBar('Mines', `<span class="muted small">5 × 5 Felder</span>`)}${mdModeH()}
   <div class="felt mnfelt" style="${feltStyle(uid)}">
     <div class="mnwrap">
       <div class="mgrid" id="mgrid">${cells}</div>
@@ -6065,6 +6084,131 @@ function renderMines(){
   </div>`;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
+
+
+/* ---------- 3.6: Mines-Duell (Modus im Mines, Server functions/md.js). Jeder hat seinen eigenen Multiplikator ---------- */
+const MDN = [3, 5, 8, 12], MD_EDGE = 0.98;
+const MD = { mode: ls.get('mnmode', 'solo') === 'duell' ? 'duell' : 'solo', id: null, t: null, unsub: null, lobby: {}, unsubL: null, n: MDN.includes(ls.get('mdn', 5)) ? ls.get('mdn', 5) : 5, bots: Math.min(3, Math.max(0, ls.get('mdbots', 1) | 0)),
+  busy: false, ticking: false, tickAt: 0, claimN: -1, seenEv: null };
+const mdMe = () => MD.t?.seats?.[uid];
+const mdStake = () => Math.max(100, MN.stake);
+const mdSeats = t => Object.entries(t?.seats || {}).sort((a, b) => a[1].i - b[1].i);
+function mdWatch(pid){
+  if (MD.id === pid && MD.unsub) return;
+  mdUnwatch(); MD.id = pid; MD.t = null;
+  MD.unsub = onSnapshot(doc(fs, 'mduel', pid), s => {
+    if (MD.id !== pid) return;
+    const t = s.exists() ? s.data() : null, prev = MD.t; MD.t = t;
+    if (t?.ev && prev && JSON.stringify(t.ev) !== JSON.stringify(prev.ev) && game === 'mines'){ if (t.ev.b){ SFX.lose?.(); buzz([30, 30, 60]); } else tone(780, .05, { type: 'triangle', vol: .05 }); }
+    const me = t?.seats?.[uid];
+    if (me && (me.owe > 0 || me.rec) && MD.claimN !== t.n){ MD.claimN = t.n; kasse('mdclaim', { pid }).then(r => { if (r?.got > 0){ SFX.coins(); toast(`Mines-Duell: +${fmt(r.got)} ℒ gutgeschrieben`); } }).catch(e => console.warn(e)); }
+    renderAll();
+  }, e => console.warn(e));
+}
+function mdUnwatch(){ MD.unsub?.(); MD.unsub = null; MD.id = null; MD.t = null; }
+function mdLobbyWatch(on){
+  if (on && !MD.unsubL) MD.unsubL = onSnapshot(query(collection(fs, 'mduel'), where('open', '==', true), limit(20)), s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); MD.lobby = o; if (game === 'mines') renderAll(); }, e => console.warn(e));
+  if (!on && MD.unsubL){ MD.unsubL(); MD.unsubL = null; }
+}
+function mdSync(){
+  const pid = P?.mdOpen?.pid || null;
+  if (pid && MD.id !== pid) mdWatch(pid);
+  if (!pid && MD.id && !(MD.t?.seats?.[uid])) mdUnwatch();
+  mdLobbyWatch(game === 'mines' && tab === 'table' && MD.mode === 'duell' && !MD.id);
+}
+function mdTick(){
+  const t = MD.t; if (!t || !MD.id || document.hidden || MD.ticking || t.phase !== 'play' || !t.turn) return;
+  const bot = String(t.turn.u).startsWith('bot_');
+  if (NOW() < t.turn.until + (bot ? 100 : 400) || Date.now() - MD.tickAt < (bot ? 600 : 1200)) return;
+  MD.tickAt = Date.now(); MD.ticking = true;
+  srvCall('tisch', { md: MD.id }).catch(e => console.warn(e)).finally(() => { MD.ticking = false; });
+}
+setInterval(() => { mdSync(); mdTick(); if (game === 'mines' && tab === 'table' && MD.mode === 'duell' && MD.t?.phase === 'play'){ const el = document.querySelector('#g-mines [data-mduntil]'); if (el) el.textContent = Math.max(0, Math.ceil((+el.dataset.mduntil - NOW()) / 1000)) + ' s'; } }, 700);
+async function mdDo(a, p, ok){
+  if (MD.busy) return; MD.busy = true; renderAll();
+  try { const r = await kasse(a, p); ok?.(r); } catch (e){ toast(e.message); }
+  finally { MD.busy = false; renderAll(); }
+}
+const mdModeH = () => `<div class="seg mdmode" style="margin:0 auto 10px;max-width:320px"><button data-act="mnmode" data-v="solo" aria-pressed="${MD.mode === 'solo'}">Allein</button><button data-act="mnmode" data-v="duell" aria-pressed="${MD.mode === 'duell'}">Duell</button></div>`;
+function mdHTML(){
+  const t = MD.t, me = mdMe();
+  const rules = `<details class="panel how" style="margin-top:12px"><summary><b>So funktioniert das Duell</b></summary><p class="muted small">2 bis 4 Spieler (auch Bots) decken abwechselnd auf <b>demselben Feld</b> auf. Wer dran ist, deckt ein Feld auf oder kassiert. Kassieren geht erst nach einem eigenen Diamanten. Wer eine Mine trifft, ist raus und verliert den Einsatz.</p>
+    <p class="muted small">Jeder hat seinen <b>eigenen Multiplikator</b>. Er steigt nur mit deinen eigenen Diamanten, und zwar so stark, wie es das Feld gerade hergibt: Haben die anderen schon viele Diamanten gefunden, ist dein nächstes Feld gefährlicher und bringt dafür mehr. Trifft jemand eine Mine, wird das Feld für alle sicherer.</p>
+    <p class="muted small">Pro Zug hast du 20 Sekunden. Läuft die Zeit ab, wird kassiert, wenn du schon einen Diamanten hast, sonst wird ein Feld zufällig aufgedeckt. Sind alle Diamanten gefunden, kassieren alle, die noch drin sind.</p></details>`;
+  if (!t || !me){
+    const fr = new Set(friendIds()), list = Object.entries(MD.lobby).filter(([, x]) => x.phase === 'wait').sort((a, b) => (fr.has(b[1].owner) ? 1 : 0) - (fr.has(a[1].owner) ? 1 : 0)).slice(0, 8);
+    return `<div class="felt mnfelt" style="${feltStyle(uid)}"><div class="controls">
+      <p class="muted small" style="max-width:54ch;margin:0 auto">Spielt zusammen auf einem Feld. Wer zuerst kassiert, ist sicher, wer länger wartet, bekommt mehr.</p>
+      ${chipPicker(MN.stake, 'mnstake')}
+      <div class="row autorow"><span class="muted small">Minen</span><div class="seg">${MDN.map(x => `<button data-act="mdn" data-v="${x}" aria-pressed="${MD.n === x}">${x}</button>`).join('')}</div></div>
+      <div class="row autorow"><span class="muted small">Bots</span><div class="seg">${[0, 1, 2, 3].map(x => `<button data-act="mdbots" data-v="${x}" aria-pressed="${MD.bots === x}">${x}</button>`).join('')}</div></div>
+      <button class="btn gold spinbtn" data-act="mdcreate" ${MD.busy ? 'disabled' : ''}>Duell eröffnen · ${fmt(mdStake())} ℒ</button>
+      ${list.length ? `<div class="stack" style="width:100%;max-width:420px"><b class="small">Offene Duelle</b>${list.map(([id, x]) => `<button class="lobby-item" data-act="mdjoin" data-id="${id}" style="width:100%;text-align:left;cursor:pointer" ${MD.busy ? 'disabled' : ''}><span><b>${esc(x.name || 'Duell')}</b><br><span class="muted small">${x.np || 1}/4 Spieler · ${x.nm} Minen · Einsatz ${fmt(x.stake)} ℒ</span></span><span class="pill good">Mitmachen</span></button>`).join('')}</div>` : '<p class="muted small">Gerade ist kein Duell offen. Eröffne eins und gib den Code an Freunde weiter, oder spiel gegen Bots.</p>'}
+      <div class="row" style="justify-content:center"><input id="mdcode" maxlength="5" placeholder="Code" autocapitalize="characters" style="width:110px;text-transform:uppercase;text-align:center"><button class="btn" data-act="mdjoincode">Beitreten</button></div>
+    </div>${rules}</div>`;
+  }
+  const seats = mdSeats(t), play = t.phase === 'play', done = t.phase === 'done', myTurn = play && t.turn?.u === uid && me.st === 'in';
+  const byCell = Object.fromEntries((t.cells || []).map(c => [c.i, c])), mines = new Set(t.mines || []);
+  const nameOf = u => t.seats[u]?.name || 'Spieler', avOf2 = u => t.seats[u]?.av || (String(u).startsWith('bot_') ? '🤖' : '🙂');
+  const cells = Array.from({ length: 25 }, (_, i) => {
+    const c = byCell[i], show = done && mines.has(i) && !c;
+    const cls = c ? (c.b ? 'mine boom' : 'gem') : show ? 'mine' : done ? 'rest' : '';
+    return `<button class="mcell ${cls}" data-act="mdpick" data-i="${i}" ${myTurn && !c && !MD.busy ? '' : 'disabled'} aria-label="Feld ${i + 1}">${c ? (c.b ? '💣' : '💎') : show ? '💣' : ''}${c && c.u !== uid ? `<small class="mdby">${esc(nameOf(c.u).slice(0, 6))}</small>` : ''}</button>`;
+  }).join('');
+  const u0 = 25 - (t.cells || []).length, ml = t.nm - (t.cells || []).filter(c => c.b).length, safe = u0 - ml;
+  const nextM = safe > 0 ? me.m * u0 / safe * MD_EDGE : me.m, chance = u0 ? Math.round(safe / u0 * 100) : 0;
+  const stLabel = s => s.st === 'in' ? multFmt(Math.floor(s.m * 100) / 100) : s.st === 'cash' ? `kassiert ${fmt(s.pay)} ℒ` : s.st === 'boom' ? '💣 raus' : s.st === 'out' ? 'gegangen' : s.rdy ? 'bereit' : 'noch nicht bereit';
+  const crew = seats.map(([u, s]) => `<div class="mdseat${play && t.turn?.u === u ? ' now' : ''}${s.st === 'cash' ? ' cash' : ''}${s.st === 'boom' ? ' boom' : ''}"><span>${avOf2(u)}</span><b>${esc(s.name)}${u === uid ? ' (du)' : ''}</b><small>${stLabel(s)}</small></div>`).join('');
+  let ctl;
+  if (t.phase === 'wait'){
+    const owner = t.owner === uid, ready = seats.filter(([, s]) => s.rdy).length;
+    ctl = `<p class="small">Code: <b class="num" style="letter-spacing:.12em">${MD.id}</b> · Einsatz ${fmt(t.stake)} ℒ · ${t.nm} Minen</p>
+      ${owner ? `<div class="row" style="justify-content:center"><button class="btn sm" data-act="mdbot" data-v="1" ${seats.length >= 4 ? 'disabled' : ''}>+ Bot</button><button class="btn sm" data-act="mdbot" data-v="0" ${seats.some(([u]) => String(u).startsWith('bot_')) ? '' : 'disabled'}>− Bot</button></div>
+        <button class="btn gold spinbtn" data-act="mdstart" ${ready >= 2 && !MD.busy ? '' : 'disabled'}>Los geht’s (${ready} ${ready === 1 ? 'Spieler' : 'Spieler'})</button>` : `<p class="muted small">Warte, bis ${esc(nameOf(t.owner))} startet.</p>`}
+      ${me.rdy ? '' : `<button class="btn gold" data-act="mdjoin" data-id="${MD.id}">Mitmachen · ${fmt(t.stake)} ℒ</button>`}
+      <button class="btn" data-act="mdleave">${me.rdy ? 'Verlassen (Einsatz zurück)' : 'Verlassen'}</button>`;
+  } else if (play){
+    const cur = t.turn?.u;
+    ctl = me.st === 'in'
+      ? `<div class="status">${myTurn ? `<b style="color:var(--win)">Du bist dran!</b> <span class="muted small" data-mduntil="${t.turn.until}"></span>` : `${esc(nameOf(cur))} ist dran … <span class="muted small" data-mduntil="${t.turn.until}"></span>`}</div>
+        <button class="btn gold spinbtn" data-act="mdcash" ${myTurn && me.k > 0 && !MD.busy ? '' : 'disabled'}>Kassieren · ${fmt(Math.floor(t.stake * me.m))} ℒ</button>
+        ${me.k === 0 ? '<p class="muted small" style="margin:0">Kassieren geht erst nach einem eigenen Diamanten.</p>' : ''}
+        <p class="muted small" style="margin:0">Dein nächstes Feld: ${multFmt(nextM)} · Chance ${chance} %</p>`
+      : `<div class="status">${me.st === 'cash' ? `Du hast ${fmt(me.pay)} ℒ eingesteckt.` : 'Du bist raus.'} Die anderen spielen noch …</div>`;
+    ctl += `<button class="btn sm" data-act="mdleave">Verlassen</button>`;
+  } else {
+    const best = seats.slice().sort((a, b) => (b[1].pay || 0) - (a[1].pay || 0))[0], net = (me.pay || 0) - t.stake;
+    ctl = `<div class="status">${me.st === 'cash' ? 'Kassiert!' : 'Boom!'} Unterm Strich <b style="color:${net >= 0 ? 'var(--win)' : 'var(--lose)'}">${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))} ℒ</b>${best && best[1].pay ? ` · am meisten: ${best[0] === uid ? 'du' : esc(best[1].name)} mit ${fmt(best[1].pay)} ℒ` : ''}</div>
+      <button class="btn gold spinbtn" data-act="mdjoin" data-id="${MD.id}" ${MD.busy ? 'disabled' : ''}>Nochmal · ${fmt(t.stake)} ℒ</button><button class="btn" data-act="mdleave">Verlassen</button>`;
+  }
+  return `<div class="felt mnfelt" style="${feltStyle(uid)}">
+    <div class="mdcrew">${crew}</div>
+    <div class="mnwrap"><div class="mgrid" id="mgrid">${cells}</div>
+      <div class="mninfo"><small>Dein Multiplikator</small><b class="num hlmult">${multFmt(Math.floor((me.m || 1) * 100) / 100)}</b><small>${t.nm} Minen · ${(t.cells || []).filter(c => !c.b).length} Diamanten gefunden</small></div></div>
+    <div class="controls">${ctl}</div>
+    ${(t.log || []).length ? `<div class="mdlog">${t.log.slice(-5).reverse().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}
+    ${rules}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled || !P) return;
+  const a = b.dataset.act; if (!['mnmode', 'mdn', 'mdbots', 'mdcreate', 'mdjoin', 'mdjoincode', 'mdstart', 'mdbot', 'mdpick', 'mdcash', 'mdleave'].includes(a)) return;
+  const v = +b.dataset.v;
+  if (a === 'mnmode'){ if (MN.run && !MN.run.over) return toast('Erst die laufende Runde beenden.'); if (MD.t?.phase === 'play' && mdMe()?.st === 'in') return toast('Dein Duell läuft noch.'); MD.mode = b.dataset.v; savePref('mnmode', MD.mode); renderAll(); return; }
+  if (a === 'mdn'){ MD.n = v; savePref('mdn', v); renderAll(); return; }
+  if (a === 'mdbots'){ MD.bots = v; savePref('mdbots', v); renderAll(); return; }
+  if (a === 'mdcreate'){ const st = mdStake(); if (!confirmBig(st, 'mines')) return; mdDo('mdcreate', { n: MD.n, stake: st, bots: MD.bots }, r => { mdWatch(r.pid); SFX.chip(); toast(MD.bots ? `Duell ${r.pid} eröffnet. Tippe „Los geht’s“, wenn alle da sind.` : `Duell ${r.pid} eröffnet. Gib den Code an deine Freunde weiter.`); }); return; }
+  if (a === 'mdjoin' || a === 'mdjoincode'){
+    const pid = a === 'mdjoin' ? b.dataset.id : String(document.getElementById('mdcode')?.value || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{5}$/.test(pid)) return toast('Der Code hat 5 Zeichen.');
+    const x = pid === MD.id ? MD.t : MD.lobby[pid]; if (x?.stake && !confirmBig(x.stake, 'mines')) return;
+    mdDo('mdjoin', { pid }, () => { mdWatch(pid); SFX.chip(); }); return; }
+  if (a === 'mdstart'){ mdDo('mdstart', { pid: MD.id }); return; }
+  if (a === 'mdbot'){ mdDo('mdbot', { pid: MD.id, add: v === 1 }); return; }
+  if (a === 'mdpick'){ b.classList.add('wait'); tone(520, .03, { type: 'triangle', vol: .05 }); mdDo('mdact', { pid: MD.id, type: 'pick', i: +b.dataset.i }, r => { if (r?.st === 'boom') toast('💣 Mine! Du bist raus.'); }); return; }
+  if (a === 'mdcash'){ mdDo('mdact', { pid: MD.id, type: 'cash' }, r => { if (r?.pay){ SFX.coins(); buzz([20, 40, 20]); } }); return; }
+  if (a === 'mdleave'){ const pid = MD.id, me = mdMe(); if (MD.t?.phase === 'play' && me?.st === 'in' && Date.now() - (MD.lx || 0) > 4000){ MD.lx = Date.now(); toast('Nochmal tippen, um zu gehen. Dein Einsatz ist dann weg.'); buzz(25); return; } MD.lx = 0;
+    mdDo('mdleave', { pid }, r => { mdUnwatch(); if (r?.out > 0) toast(`${fmt(r.out)} ℒ zurück aufs Konto.`); }); return; }
+});
 
 /* ---------- 2.0b: Mines, Höher oder Tiefer and Crash via the server ---------- */
 async function mnStartK(){
@@ -9650,6 +9794,15 @@ const XMAS_END = Date.UTC(2026, 11, 26, 23, 0), XFREE_END = Date.UTC(2026, 11, 2
 const xmasOn = () => Date.now() < XMAS_END;
 const xfreeReady = () => !!P && Date.now() < XFREE_END && P.xlos !== tgDay();
 let renderRubbel = () => {}, renderPlinko = () => {}, xmasAway = () => {};
+let renderGshow = () => {}, renderXloot = () => {}, gsSrvDone = () => {};   // 3.6
+const GS_T = { '1': { m: 1, c: '#3d6fd8', l: '1' }, '2': { m: 2, c: '#d8a43d', l: '2' }, '5': { m: 5, c: '#2f9e6a', l: '5' }, '10': { m: 10, c: '#8a4fd6', l: '10' }, kiste: { c: '#c0392b', l: '🎁' }, rad: { c: '#e0457b', l: '🎡' } };
+const GS_KEYS = ['1', '2', '5', '10', 'kiste', 'rad'];
+const GS_NAMES = { '1': 'Feld 1', '2': 'Feld 2', '5': 'Feld 5', '10': 'Feld 10', kiste: 'Schatzkiste', rad: 'Multi-Rad' };
+const GS_SEG = (() => { const o = ['1','2','1','5','1','2','1','10','1','2','1','5','1','kiste','2','1','5','1','2','1','10','1','2','1','5','2','rad']; return [...o, ...o]; })();
+const GS_RAD = [10, 15, 20, 10, 40, 15, 25, 50], GS_MAX = 500000, GS_MIN = 100;
+const GS_CH = [[100, '#5b6b73'], [500, '#b3325a'], [1000, '#3d6fd8'], [5000, '#2f9e6a'], [25000, '#8a4fd6'], [100000, '#c9971e']];
+const GSW = { root: null, mounted: false, r: null, hist: [], off: 0, chip: ls.get('gschip', 500), pend: {}, undo: [], mine: { r: null, b: {} }, last: null, live: {}, unsub: null,
+  fetchAt: 0, fetching: false, rot: 0, spun: null, res: null, settling: false, sendFor: null, sending: false, pickBusy: false, radSpun: null, ovFor: null, iv: 0, lastPh: '' };
 let plIsl = { on: () => false, html: () => '', key: () => '', stop: () => {} };   // 3.3: Plinko in der Dynamic Island
 if (xmasOn()) document.documentElement.classList.add('xmas');   // das ganze Casino im Weihnachtsdesign
 {
@@ -10108,6 +10261,533 @@ xmasAway = () => {
   if (game !== 'rubbel' && RB.cur && !RB.cur.done) rbFinish(true);
   if (game !== 'plinko' && (PL.balls.length || PL.inHold)){ PL.gen++; PL.balls = []; PL.inHold = 0; hold = 0; plAutoUI(); }   // 3.3: Auto läuft weiter (Dynamic Island)
 };
+
+/* ===== 3.6: Glücksrad-Show (live, das ganze Casino dreht dasselbe Rad; Runden kommen vom Server, functions/gshow.js) ===== */
+const gsHere = () => game === 'gshow' && tab === 'table';
+const gsNow = () => Date.now() + GSW.off;
+const gsSum = b => Object.values(b || {}).reduce((a, x) => a + x, 0);
+const gsMine = () => GSW.r && GSW.mine.r === GSW.r.id ? GSW.mine.b : {};
+const gsBets = () => { const m = gsMine(), o = { ...m }; for (const [k, v] of Object.entries(GSW.pend)) o[k] = (o[k] || 0) + v; return o; };
+function gsPhase(r = GSW.r, t = gsNow()){
+  if (!r) return 'load';
+  if (t < r.start) return 'wait';
+  if (t < r.close) return 'bet';
+  if (t < r.spin) return 'top';
+  if (t < r.land) return 'spin';
+  if (t < r.resAt) return 'bonus';
+  if (t < r.end) return 'show';
+  return 'next';
+}
+async function gsFetch(){
+  if (GSW.fetching || Date.now() - GSW.fetchAt < 700) return;
+  GSW.fetching = true; const t0 = Date.now();
+  try {
+    const x = await srvCall('gshow'), t1 = Date.now();
+    if (t1 - t0 < 1500) GSW.off = x.now - (t0 + t1) / 2;
+    if (!GSW.r || GSW.r.id !== x.r.id){ GSW.pend = {}; GSW.undo = []; GSW.res = null; GSW.spun = null; GSW.radSpun = null; GSW.ovFor = null; GSW.sendFor = null; }
+    GSW.r = x.r; GSW.hist = x.hist || [];
+  } catch (e){ console.warn(e); }
+  finally { GSW.fetching = false; GSW.fetchAt = Date.now(); }
+  gsDraw();
+}
+/** what the app still needs from the server in this phase (the round's times are known, so it asks only at the right moments) */
+function gsNeed(){
+  const r = GSW.r, t = gsNow(), ph = gsPhase();
+  if (!r || ph === 'next' || ph === 'load') return true;
+  if (t >= r.close && r.top === undefined) return true;
+  if (t >= r.spin && r.seg === undefined) return true;
+  if (r.res === 'rad' && t >= r.land && r.radI === undefined) return true;
+  return false;
+}
+/** the bets of this round go to the server shortly before betting closes (until then they can be taken back) */
+async function gsSend(){
+  const r = GSW.r; if (!r || GSW.sending || !gsSum(GSW.pend) || GSW.sendFor === r.id + ':' + gsSum(GSW.pend)) return;
+  const bets = { ...GSW.pend }, sum = gsSum(bets); GSW.sending = true; GSW.sendFor = r.id + ':' + sum;
+  try {
+    const o = await kasse('gsbet', { r: r.id, bets });
+    if (GSW.r?.id === r.id){ GSW.mine = { r: r.id, b: o.bets }; for (const [k, v] of Object.entries(bets)){ GSW.pend[k] -= v; if (!GSW.pend[k]) delete GSW.pend[k]; } GSW.undo = []; GSW.last = { ...o.bets }; }
+    SFX.chip();
+  } catch (e){ toast(e.message); GSW.pend = {}; GSW.undo = []; }
+  finally { GSW.sending = false; gsDraw(); }
+}
+async function gsSettle(pick){
+  const r = GSW.r; if (!r || GSW.settling || GSW.res?.r === r.id) return;
+  if (!gsSum(gsMine())) return;
+  GSW.settling = true;
+  try {
+    const o = pick != null ? await kasse('gspick', { r: r.id, c: pick }) : await kasse('gssettle');
+    const res = o?.r ? o : null;
+    if (res && res.r === r.id){ GSW.res = res; gsResultFx(res); }
+  } catch (e){ toast(e.message); }
+  finally { GSW.settling = false; gsDraw(); }
+}
+function gsResultFx(x){
+  if (x.pay > 0){ SFX.win(); buzz([20, 40, 20]); setTimeout(() => SFX.coins(), 300); bigWin(x.pay - x.tot, x.pay / Math.max(1, x.tot), '🎡✨🎁'); }
+  else SFX.lose?.();
+}
+/** another call settled the round (the server does it before every action) */
+gsSrvDone = res => { if (GSW.r && res.r === GSW.r.id && !GSW.res){ GSW.res = res; if (gsHere()) gsResultFx(res); gsDraw(); } };
+function gsLiveWatch(on){
+  if (on && !GSW.unsub) GSW.unsub = onSnapshot(doc(fs, 'gshow', 'live'), s => { GSW.live = s.exists() ? s.data() : {}; if (gsHere()) gsDraw(); }, e => console.warn(e));
+  if (!on && GSW.unsub){ GSW.unsub(); GSW.unsub = null; }
+}
+function gsTick(){
+  const here = gsHere();
+  gsLiveWatch(here);
+  if (!here){ if (gsSum(GSW.pend) && GSW.r && gsNow() < GSW.r.close - 2500){ GSW.pend = {}; GSW.undo = []; } return; }
+  if (document.hidden) return;
+  if (gsNeed()) gsFetch();
+  const r = GSW.r, t = gsNow(), ph = gsPhase();
+  if (r && ph === 'bet' && t >= r.close - 2600) gsSend();
+  if (r && gsSum(gsMine()) && !GSW.res){
+    if (t >= r.resAt + 300) gsSettle();
+  }
+  gsDraw();
+}
+function gsWheelSVG(){
+  const a = 360 / GS_SEG.length, r = 100, ri = 40, P = (deg, rr) => { const t = (deg - 90) * Math.PI / 180; return [rr * Math.cos(t), rr * Math.sin(t)]; };
+  return `<circle r="104" fill="#2b1d12" stroke="#d1ad62" stroke-width="3"/>` + GS_SEG.map((k, i) => {
+    const [x1, y1] = P(i * a, r), [x2, y2] = P((i + 1) * a, r), [x3, y3] = P((i + 1) * a, ri), [x4, y4] = P(i * a, ri), [tx, ty] = P((i + .5) * a, 82);
+    return `<path d="M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${ri} ${ri} 0 0 0 ${x4} ${y4}Z" fill="${GS_T[k].c}" stroke="rgba(0,0,0,.35)" stroke-width=".5"/><text x="${tx}" y="${ty}" transform="rotate(${(i + .5) * a - 90} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="${GS_T[k].m ? 9 : 10}" fill="#fff">${GS_T[k].l}</text>`;
+  }).join('');
+}
+const GS_CSS = `${SHARED_CSS}
+.wrap.gs{max-width:760px}
+.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.stage{position:relative;display:grid;place-items:center;padding:6px 0 2px}
+.wheelbox{position:relative;width:min(88vw,400px);aspect-ratio:1}
+.wheelbox svg{width:100%;height:100%;display:block}
+#wh{transform-box:fill-box;transform-origin:center}
+.ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #f6c445;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));z-index:2}
+.hub{position:absolute;inset:36%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#d1ad62 50%,#7d6230);display:grid;place-items:center;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.6),inset 0 0 0 3px rgba(0,0,0,.25);color:#1b1209}
+.hub b{display:block;font:700 clamp(15px,4.6vw,22px)/1 "Bodoni Moda",Georgia,serif}
+.hub span{display:block;font:600 clamp(18px,5.5vw,28px)/1.1 "IBM Plex Mono",monospace}
+.hub small{display:block;font:700 11px Manrope,sans-serif;opacity:.75}
+.bulbs{position:absolute;inset:-2%;border-radius:50%;pointer-events:none}
+.bulbs i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px #ffd56a;animation:bl 1.2s infinite}
+.bulbs i:nth-child(even){animation-delay:.6s}
+@keyframes bl{50%{opacity:.35}}
+.top{display:flex;justify-content:center;margin:6px 0 8px;min-height:34px}
+.topslot{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:18px;background:linear-gradient(90deg,#7b1f3a,#b3325a);font-weight:800;font-size:14px;box-shadow:0 0 18px rgba(179,50,90,.5);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.status{text-align:center;font-weight:700;font-size:15px;margin-bottom:10px;min-height:44px}
+.status .num{color:#f6c445}.status .w{color:#79d8a2}
+.bets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bet{position:relative;min-height:70px;border-radius:14px;border:2px solid transparent;background:var(--c);color:#fff;padding:8px 6px;text-align:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.bet b{display:block;font:700 22px/1 "Bodoni Moda",Georgia,serif}
+.bet small{display:block;font-size:11px;opacity:.9;margin-top:3px;font-weight:700}
+.bet .mine{position:absolute;top:-8px;right:-6px;background:#f6c445;color:#1b1209;font:700 12px "IBM Plex Mono",monospace;padding:2px 7px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.bet .mine.p{background:#fff3d6}
+.bet.boost{border-color:#ff7fb0;box-shadow:0 0 16px #ff4f93}
+.bet.win{animation:pulse .6s 4;border-color:#f6c445}
+.bet:disabled{opacity:1;filter:saturate(.6) brightness(.85)}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 8px}
+.chip{width:52px;height:52px;min-height:0;padding:0;border-radius:50%;border:3px dashed rgba(255,255,255,.55);font:700 13px "IBM Plex Mono",monospace;color:#fff;background:var(--c)}
+.chip.on{outline:3px solid #f6c445;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hist{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:10px 0 0}
+.hist span{min-width:30px;padding:3px 6px;border-radius:8px;background:var(--c);font:700 12px "IBM Plex Mono",monospace;text-align:center}
+.panel{margin-top:12px;background:#231a14;border:1px solid rgba(209,173,98,.28);border-radius:18px;padding:12px 14px;font-size:14px;color:#a3b7ab}
+.panel b{color:#f2ebdd}
+.pl{display:grid;gap:4px;margin-top:6px}
+.pl div{display:flex;justify-content:space-between;gap:8px}.pl .me{color:#f6c445}.pl .w{color:#79d8a2}
+.panel table{width:100%;border-collapse:collapse;margin:8px 0}.panel td{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}.panel td:last-child{text-align:right;font-family:"IBM Plex Mono",monospace}
+.how summary{cursor:pointer;font-weight:700;list-style:none;color:#f2ebdd}.how summary::before{content:'▸ ';color:#f6c445}.how[open] summary::before{content:'▾ '}.how summary::-webkit-details-marker{display:none}
+.ov{position:fixed;inset:0;background:rgba(8,6,4,.84);display:grid;place-items:center;padding:16px;z-index:50}
+.ov[hidden]{display:none}
+.ovc{width:min(460px,100%);background:#231a14;border:1px solid rgba(209,173,98,.28);border-radius:20px;padding:16px;text-align:center}
+.ovc h2{font:700 26px/1.1 "Bodoni Moda",Georgia,serif;margin:0}
+.ovc p{color:#a3b7ab;font-size:14px;margin:6px 0 12px}
+.chests{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.chest{aspect-ratio:1;min-height:0;padding:0;border-radius:12px;background:linear-gradient(#8a5a2b,#4a2e14);font-size:30px}
+.chest.open{background:linear-gradient(#f6d77a,#a98944);color:#1b1209;font:700 16px "IBM Plex Mono",monospace;opacity:1}
+.chest.pick{outline:3px solid #f6c445}
+.mini{width:min(70vw,260px);margin:0 auto;position:relative}
+.mini svg{width:100%;display:block}
+#mw{transform-box:fill-box;transform-origin:center}
+.res{font:600 20px "IBM Plex Mono",monospace;color:#f6c445;min-height:28px;margin-top:10px}
+@media(max-width:420px){.bet b{font-size:19px}.chip{width:46px;height:46px}}`;
+function gsMount(){
+  GSW.mounted = true;
+  GSW.root.innerHTML = `<style>${GS_CSS}</style><div class="wrap gs"><div class="bar"><button id="back">← Casino</button><h2>Glücksrad-Show<small>Live mit dem ganzen Casino</small></h2><div class="bal"><span>Legats</span><b id="bal"></b></div></div>
+    <div class="stage"><div class="wheelbox"><div class="ptr"></div><div class="bulbs">${[...Array(24)].map((_, i) => { const t = i / 24 * 2 * Math.PI; return `<i style="left:${50 + 50 * Math.cos(t)}%;top:${50 + 50 * Math.sin(t)}%"></i>`; }).join('')}</div>
+      <svg viewBox="-110 -110 220 220" aria-hidden="true"><g id="wh">${gsWheelSVG()}</g></svg>
+      <div class="hub"><div><small id="hs">Einsätze</small><span id="ht">…</span><b id="hb"></b></div></div></div></div>
+    <div class="top" id="top"></div>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="bets" id="bets"></div>
+    <div class="chips" id="chips"></div>
+    <div class="row"><button id="undo">Rückgängig</button><button id="clear">Alles weg</button><button id="again">Wie letzte Runde</button></div>
+    <div class="hist" id="hist"></div>
+    <div class="panel"><b>Mitspieler in dieser Runde</b><div class="pl" id="pl"></div></div>
+    <details class="panel how"><summary>So funktioniert die Glücksrad-Show</summary>
+      <p>Alle im Casino spielen dieselbe Runde. 15 Sekunden lang setzt du auf ein oder mehrere Felder, dann dreht sich das Rad. Bleibt der Zeiger auf deinem Feld stehen, gewinnst du. Bis kurz vor Schluss kannst du deine Chips noch zurücknehmen.</p>
+      <table><tr><td>Feld 1 (24 von 54 Feldern)</td><td>1 : 1</td></tr><tr><td>Feld 2 (14 von 54)</td><td>2 : 1</td></tr><tr><td>Feld 5 (8 von 54)</td><td>5 : 1</td></tr><tr><td>Feld 10 (4 von 54)</td><td>10 : 1</td></tr><tr><td>🎁 Schatzkiste (2 von 54)</td><td>Bonus</td></tr><tr><td>🎡 Multi-Rad (2 von 54)</td><td>Bonus</td></tr></table>
+      <p><b>Top-Feld:</b> In etwa jeder dritten Runde leuchtet nach Einsatzschluss ein Feld pink auf und bekommt ×2 bis ×5 extra. Landet das Rad dort, wird dein Gewinn auf diesem Feld vervielfacht.</p>
+      <p><b>🎁 Schatzkiste:</b> Wer darauf gesetzt hat, wählt eine von 5 Kisten mit ×5, ×10, ×15, ×25 und ×60 (für jeden anders gemischt). Wer nicht wählt, bekommt nach 10 Sekunden eine zufällige.</p>
+      <p><b>🎡 Multi-Rad:</b> Ein kleines Rad dreht sich für alle, die darauf gesetzt haben: ×10 bis ×50.</p>
+      <p>Einsatz 100 bis 500.000 ℒ pro Runde. Der Server dreht das Rad, alle sehen dasselbe Ergebnis. Luck Booster und Power Hour gelten hier nicht.</p>
+    </details></div>
+    <div class="ov" id="ov" hidden><div class="ovc" id="ovc"></div></div>`;
+  const $g = id => GSW.root.getElementById(id);
+  $g('back').onclick = goHome;
+  GSW.root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const r = GSW.r, ph = gsPhase(), open = ph === 'bet' && r && gsNow() < r.close - 2600;
+    if (b.dataset.chip){ GSW.chip = +b.dataset.chip; savePref('gschip', GSW.chip); gsDraw(); }
+    else if (b.dataset.k){
+      if (!open) return;
+      if (balNow() - gsSum(GSW.pend) < GSW.chip) return toast('Nicht genug Legats für diesen Chip.');
+      if (gsSum(gsBets()) + GSW.chip > GS_MAX) return toast(`Höchstens ${fmt(GS_MAX)} ℒ pro Runde.`);
+      GSW.pend[b.dataset.k] = (GSW.pend[b.dataset.k] || 0) + GSW.chip; GSW.undo.push([b.dataset.k, GSW.chip]); SFX.chip(); buzz(8); gsDraw();
+    }
+    else if (b.id === 'undo'){ const [k, v] = GSW.undo.pop() || []; if (k){ GSW.pend[k] -= v; if (!GSW.pend[k]) delete GSW.pend[k]; } gsDraw(); }
+    else if (b.id === 'clear'){ GSW.pend = {}; GSW.undo = []; gsDraw(); }
+    else if (b.id === 'again' && GSW.last && open){ const sum = gsSum(GSW.last); if (sum > balNow()) return toast('Nicht genug Legats.'); if (sum + gsSum(gsBets()) > GS_MAX) return toast(`Höchstens ${fmt(GS_MAX)} ℒ pro Runde.`); for (const [k, v] of Object.entries(GSW.last)){ if (!v) continue; GSW.pend[k] = (GSW.pend[k] || 0) + v; GSW.undo.push([k, v]); } SFX.chip(); gsDraw(); }
+    else if (b.dataset.c != null){ if (GSW.pickBusy || GSW.res) return; GSW.pickBusy = true; b.classList.add('pick'); gsSettle(+b.dataset.c).finally(() => { GSW.pickBusy = false; }); }
+  });
+}
+function gsDraw(){
+  if (!GSW.root || !GSW.mounted || !gsHere()) return;
+  const $g = id => GSW.root.getElementById(id), r = GSW.r, t = gsNow(), ph = gsPhase(), mine = gsMine(), all = gsBets(), sumAll = gsSum(all), sumMine = gsSum(mine);
+  const open = ph === 'bet' && t < r.close - 2600;
+  const res = GSW.res && GSW.res.r === r?.id ? GSW.res : null;
+  const bal = $g('bal'), bt = fmtL(balNow() - gsSum(GSW.pend)); if (bal.textContent !== bt) bal.textContent = bt;
+  // wheel
+  const wh = $g('wh');
+  if (r && r.seg !== undefined && GSW.spun !== r.id){
+    GSW.spun = r.id;
+    const a = 360 / GS_SEG.length, left = Math.max(0, r.land - t), target = 360 - (r.seg + .5) * a;
+    GSW.rot = GSW.rot - (GSW.rot % 360) + (left > 1500 ? 360 * 6 : 0) + target;
+    wh.style.transition = left > 300 ? `transform ${left}ms cubic-bezier(.12,.7,.12,1)` : 'none';
+    wh.style.transform = `rotate(${GSW.rot}deg)`;
+    if (left > 1500) tone(300, .05, { type: 'triangle', vol: .04 });
+  }
+  const top = r && r.top && t >= r.close ? r.top : null, landed = r && t >= r.land && r.res;
+  const sec = r ? Math.max(0, Math.ceil(((ph === 'wait' ? r.start : r.close) - t) / 1000)) : 0;
+  $g('hs').textContent = ph === 'bet' ? 'Einsätze' : ph === 'wait' || ph === 'next' || ph === 'load' ? 'Gleich' : ph === 'top' || ph === 'spin' ? 'Das Rad' : 'Ergebnis';
+  $g('ht').textContent = ph === 'bet' || ph === 'wait' ? sec : landed ? GS_T[r.res].l : '…';
+  $g('hb').textContent = ph === 'bet' ? (t < r.close - 2600 ? 'offen' : 'gleich zu') : ph === 'wait' || ph === 'next' || ph === 'load' ? 'neue Runde' : !landed ? 'dreht' : GS_T[r.res].m ? GS_T[r.res].m + ' : 1' : 'Bonus!';
+  const topH = top ? `<span class="topslot">⚡ Top-Feld: ${GS_NAMES[top.k]} ×${top.x}</span>` : ''; if ($g('top').innerHTML !== topH) $g('top').innerHTML = topH;
+  const betsH = GS_KEYS.map(k => { const T = GS_T[k], m = mine[k] || 0, p = GSW.pend[k] || 0, isTop = top && top.k === k;
+    return `<button class="bet${isTop ? ' boost' : ''}${landed && r.res === k ? ' win' : ''}" data-k="${k}" style="--c:${T.c}" ${open ? '' : 'disabled'} aria-label="${GS_NAMES[k]} setzen"><b>${T.l}</b><small>${T.m ? T.m + ' : 1' : k === 'kiste' ? 'Bonus: Kisten' : 'Bonus: Multi-Rad'}${isTop ? ` · ×${top.x}` : ''}</small>${m + p ? `<span class="mine${p && !m ? ' p' : ''}">${fmt(m + p)}</span>` : ''}</button>`; }).join('');
+  if ($g('bets').innerHTML !== betsH) $g('bets').innerHTML = betsH;
+  const chipsH = GS_CH.map(([v, c]) => `<button class="chip${GSW.chip === v ? ' on' : ''}" data-chip="${v}" style="--c:${c}" aria-label="Chip ${fmt(v)}">${v >= 1000 ? v / 1000 + 'K' : v}</button>`).join('');
+  if ($g('chips').innerHTML !== chipsH) $g('chips').innerHTML = chipsH;
+  $g('undo').disabled = $g('clear').disabled = !open || !GSW.undo.length; $g('again').disabled = !open || !GSW.last || sumAll > 0;
+  let st;
+  if (!r) st = 'Verbinde mit der Show …';
+  else if (ph === 'wait' || ph === 'next') st = 'Die nächste Runde startet gleich.';
+  else if (ph === 'bet') st = sumAll ? `Dein Einsatz: <span class="num">${fmt(sumAll)} ℒ</span>${gsSum(GSW.pend) && open ? ' · kannst du bis kurz vor Schluss zurücknehmen' : ''}` : open ? 'Wähle einen Chip und tippe auf ein Feld' : 'Einsätze geschlossen';
+  else if (!landed) st = sumMine ? `Dein Einsatz: <span class="num">${fmt(sumMine)} ℒ</span> · das Rad dreht sich …` : 'Das Rad dreht sich …';
+  else if (res) st = res.pay ? `<span class="w">Gewonnen! ${GS_NAMES[res.res]}${res.boost > 1 ? ` mit Top-Feld ×${res.boost}` : ''}: +${fmt(res.pay)} ℒ</span>` : `${GS_NAMES[res.res]}. Diesmal nicht dein Feld.`;
+  else if (r.res === 'kiste' && ph === 'bonus') st = mine.kiste ? 'Schatzkiste! Wähle eine Kiste.' : 'Schatzkiste! Die Mitspieler wählen ihre Kisten.';
+  else if (r.res === 'rad' && ph === 'bonus') st = 'Multi-Rad!';
+  else st = sumMine ? (GSW.settling ? 'Wird abgerechnet …' : `${GS_NAMES[r.res]}.`) : `${GS_NAMES[r.res]}.`;
+  if ($g('status').innerHTML !== st) $g('status').innerHTML = st;
+  const histH = GSW.hist.map(h => `<span style="--c:${GS_T[h.res].c}">${GS_T[h.res].l}${h.top ? '×' + h.top : ''}</span>`).join('');
+  if ($g('hist').innerHTML !== histH) $g('hist').innerHTML = histH;
+  // players of this round (bets reach the list when betting closes)
+  const rows = r ? Object.entries(GSW.live?.p || {}).filter(([, x]) => x.r === r.id).map(([u, x]) => {
+    const tot = gsSum(x.b), boost = landed && top && top.k === r.res ? top.x : 1, st0 = landed ? (x.b[r.res] || 0) : 0;
+    const win = landed && GS_T[r.res].m ? st0 * (GS_T[r.res].m + 1) * boost : 0;
+    return { u, n: x.n, tot, win, bonus: landed && !GS_T[r.res].m && st0 > 0 }; }).sort((a, b) => b.win - a.win || b.tot - a.tot) : [];
+  const plH = rows.length ? rows.slice(0, 12).map(x => `<div class="${x.u === uid ? 'me' : x.win ? 'w' : ''}"><span>${esc(x.n)}${x.u === uid ? ' (du)' : ''}</span><span class="num">${x.win ? '+' + fmt(x.win) : x.bonus ? 'im Bonus' : fmt(x.tot)} ℒ</span></div>`).join('') + (rows.length > 12 ? `<div><span>und ${rows.length - 12} weitere</span></div>` : '')
+    : `<div><span>${ph === 'bet' ? 'Die Einsätze erscheinen hier, sobald die Runde schließt.' : 'In dieser Runde hat niemand gesetzt.'}</span></div>`;
+  if ($g('pl').innerHTML !== plH) $g('pl').innerHTML = plH;
+  gsOverlay(r, t, ph, mine, res);
+}
+function gsOverlay(r, t, ph, mine, res){
+  const ov = GSW.root.getElementById('ov'), c = GSW.root.getElementById('ovc');
+  const show = r && r.res && !GS_T[r.res].m && t >= r.land && t < r.end - 1500;
+  if (!show){ if (!ov.hidden) ov.hidden = true; return; }
+  ov.hidden = false;
+  const boost = r.top && r.top.k === r.res ? r.top.x : 1, st = mine[r.res] || 0;
+  if (r.res === 'kiste'){
+    const left = Math.max(0, Math.ceil((r.resAt - t) / 1000));
+    const vals = res?.vals, pick = res?.pick;
+    const html = `<h2>🎁 Schatzkiste</h2><p>${st ? (vals ? 'Deine Kisten:' : `Du hast ${fmt(st)} ℒ gesetzt${boost > 1 ? ` (Top-Feld ×${boost})` : ''}. Wähle eine Kiste! Noch ${left} s`) : 'Du hast nicht auf die Schatzkiste gesetzt, schau einfach zu.'}</p>
+      <div class="chests">${[0, 1, 2, 3, 4].map(i => vals ? `<button class="chest open${i === pick ? ' pick' : ''}" disabled>×${vals[i]}</button>` : `<button class="chest" data-c="${i}" ${st && !GSW.pickBusy && t < r.resAt - 300 ? '' : 'disabled'} aria-label="Kiste ${i + 1}">🎁</button>`).join('')}</div>
+      <div class="res">${vals ? `×${vals[pick]}${boost > 1 ? ` ×${boost}` : ''} → +${fmt(res.pay)} ℒ` : !st ? 'Die Mitspieler wählen ihre Kisten …' : ''}</div>`;
+    if (GSW.ovFor !== html){ GSW.ovFor = html; c.innerHTML = html; }
+  } else {
+    const a = 360 / GS_RAD.length, P = (deg, rr) => { const q = (deg - 90) * Math.PI / 180; return [rr * Math.cos(q), rr * Math.sin(q)]; };
+    if (GSW.ovFor !== 'rad' + r.id){
+      GSW.ovFor = 'rad' + r.id;
+      c.innerHTML = `<h2>🎡 Multi-Rad</h2><p>${st ? `Dein Einsatz ${fmt(st)} ℒ wird gleich vervielfacht${boost > 1 ? `, dazu Top-Feld ×${boost}` : ''}.` : 'Du hast nicht auf das Multi-Rad gesetzt, schau einfach zu.'}</p><div class="mini"><div class="ptr" style="top:-10px"></div><svg viewBox="-105 -105 210 210"><g id="mw">${GS_RAD.map((v, i) => { const [x1, y1] = P(i * a, 100), [x2, y2] = P((i + 1) * a, 100), [tx, ty] = P((i + .5) * a, 66); return `<path d="M0 0L${x1} ${y1}A100 100 0 0 1 ${x2} ${y2}Z" fill="${i % 2 ? '#b3325a' : '#7b1f3a'}" stroke="#d1ad62" stroke-width="1.5"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="18" fill="#fff">×${v}</text>`; }).join('')}<circle r="16" fill="#d1ad62"/></g></svg></div><div class="res" id="rs"></div>`;
+    }
+    if (r.radI !== undefined && GSW.radSpun !== r.id){
+      GSW.radSpun = r.id; const mw = GSW.root.getElementById('mw'), left = Math.max(0, r.land + 4200 - t);
+      mw.style.transition = left > 300 ? `transform ${left}ms cubic-bezier(.12,.7,.12,1)` : 'none';
+      requestAnimationFrame(() => requestAnimationFrame(() => { mw.style.transform = `rotate(${360 * 5 + 360 - (r.radI + .5) * a}deg)`; }));
+    }
+    const rs = GSW.root.getElementById('rs');
+    const txt = r.radI !== undefined && t >= r.land + 4300 ? (st ? (res ? `×${r.radX}${boost > 1 ? ` ×${boost}` : ''} → +${fmt(res.pay)} ℒ` : `×${r.radX}`) : `×${r.radX} für alle, die darauf gesetzt haben`) : '';
+    if (rs && rs.textContent !== txt) rs.textContent = txt;
+  }
+}
+renderGshow = () => {
+  const host = document.getElementById('g-gshow'); if (!host) return;
+  if (!GSW.root) GSW.root = host.attachShadow({ mode: 'open' });
+  if (!GSW.mounted) gsMount();
+  if (!GSW.iv) GSW.iv = setInterval(gsTick, 250);
+  gsDraw();
+};
+
+/* ===== 3.6: Christmas Loot (Strumpf-Sammler; der Server dreht, functions/xloot.js) ===== */
+const XL_BETS = [500, 1000, 2500, 5000, 10000, 25000, 50000];
+const XL_NEED = { cg: 12, cb: 12, cr: 15 }, XL_JP = { mini: 8, minor: 15, major: 40, grand: 200 };
+const XL_PAY = { santa: [.72, 1.92, 7.2], schnee: [.4032, 1.056, 3.552], reh: [.3552, .8064, 1.92], socke: [.1824, .4032, .96], kerze: [.1824, .4032, .96], keks: [.1344, .2688, .672], stange: [.1344, .2688, .672] };   // wie functions/xloot.js
+const XL_ICON = { keks: '🍪', stange: '🍭', socke: '🧦', kerze: '🕯️', reh: '🦌', schnee: '⛄', santa: '🎅', baum: '🎄' };
+const XL_CK = { cg: ['#2fae5b', '🌲', 'grünen Strumpf', 'Tannen-Spins'], cb: ['#3d8bfd', '❄️', 'blauen Strumpf', 'Frost-Spins'], cr: ['#d63a3a', '⭐', 'roten Strumpf', 'Jackpots'] };
+const XL_JPN = { mini: 'Mini', minor: 'Minor', major: 'Major', grand: 'Grand' }, XL_JPC = { mini: '#4fa3ff', minor: '#36c07a', major: '#c84bff', grand: '#ffb800' };
+const xlSym = s => XL_CK[s] ? `<span class="ck" style="--c:${XL_CK[s][0]}">${XL_CK[s][1]}</span>` : XL_ICON[s];
+const xlRandGrid = () => { const p = ['keks', 'stange', 'socke', 'kerze', 'reh', 'schnee', 'santa']; return [0, 1, 2, 3, 4].map(() => [0, 1, 2].map(() => p[Math.random() * p.length | 0])); };
+const XLS = { root: null, mounted: false, bi: Math.max(0, XL_BETS.indexOf(ls.get('xlbet', 1000))), grid: xlRandGrid(), busy: false, auto: 0, turbo: ls.get('xlturbo', false), fs: null, sk: null, av: null, snowRaf: 0 };
+const xlHere = () => game === 'xloot' && tab === 'table';
+const xlStake = () => XL_BETS[XLS.bi];
+/** socks as the server keeps them (P.xl = {cg:[n, avg], …}); during a spin the app shows its own step */
+const xlSock = k => XLS.sk ? XLS.sk[k] : (P?.xl?.[k]?.[0] || 0);
+const xlAvg = k => { const a = XLS.av ? XLS.av[k] : P?.xl?.[k]?.[1]; return xlSock(k) && a ? a : xlStake(); };
+const XL_CSS = `${SHARED_CSS}
+:host{--mini:#4fa3ff;--minor:#36c07a;--major:#c84bff;--grand:#ffb800;--gold:#f6c445;--brass:#d1ad62;--ink:#fff8ec;--muted:#b9c6d8;--line:rgba(246,196,69,.4);--fest:"Mountains of Christmas",Georgia,serif;--num:"IBM Plex Mono",ui-monospace,monospace}
+.xl{position:relative;max-width:720px;border-radius:24px;padding:12px 10px 26px;background:radial-gradient(90% 50% at 50% 0%,#1f3b63,#0b1a2e 60%,#060d18);overflow:hidden}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.xl > *{position:relative;z-index:1}
+.bar h2{font:700 clamp(30px,8vw,42px)/1 var(--fest);color:#fff;text-shadow:0 0 18px rgba(255,90,90,.6),0 2px 0 #8e1b26}
+.bar h2 span{color:var(--gold)}
+.bar h2 small{font-family:Manrope,system-ui,sans-serif;text-shadow:none;color:#b9c6d8}
+@media(max-width:560px){.bar h2{font-size:clamp(26px,7.4vw,34px)}.bar h2 small{display:none}}
+.bal{background:rgba(0,0,0,.35)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.jps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0}
+.jp{border-radius:12px;padding:6px 6px 7px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.25)),var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.4)}
+.jp small{display:block;font:800 11px Manrope,sans-serif;letter-spacing:.04em;color:rgba(255,255,255,.9)}
+.jp b{display:block;font:600 clamp(12px,3.4vw,15px)/1.2 var(--num);color:#fff}
+@keyframes hot{50%{transform:scale(1.05);filter:brightness(1.25)}}
+.machine{position:relative;margin-top:16px;border-radius:24px;padding:18px 12px 14px;background:radial-gradient(120% 80% at 50% 0%,#b02a36,#8e1b26 45%,#5c0f17);box-shadow:inset 0 0 0 3px var(--brass),inset 0 0 0 7px #5c0f17,inset 0 0 0 9px rgba(246,196,69,.5),0 20px 50px rgba(0,0,0,.6)}
+.lights{position:absolute;left:14px;right:14px;top:-9px;height:20px;display:flex;justify-content:space-between}
+.lights::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:#2a4a2a;border-radius:2px}
+.lights i{position:relative;width:10px;height:15px;border-radius:50% 50% 45% 45%;margin-top:4px;background:var(--c);box-shadow:0 0 10px var(--c);animation:tw 1.6s infinite}
+.lights i:nth-child(3n){animation-delay:.5s}.lights i:nth-child(3n+1){animation-delay:1s}
+@keyframes tw{50%{opacity:.35;box-shadow:none}}
+.fsbar{text-align:center;font:700 24px/1.1 var(--fest);color:var(--gold);margin:-4px 0 8px}
+.reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px;border-radius:16px;background:linear-gradient(#0f2340,#081426);box-shadow:inset 0 4px 16px rgba(0,0,0,.6),0 0 0 2px rgba(246,196,69,.55)}
+.col{display:grid;gap:6px}
+.cell{aspect-ratio:1/1;border-radius:12px;display:grid;place-items:center;font-size:clamp(26px,8.5vw,50px);background:radial-gradient(circle at 50% 35%,#ffffff,#dfe9f7 70%,#c3d2e8);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);position:relative;overflow:hidden;line-height:1}
+.col.spin{display:block;overflow:hidden;position:relative;border-radius:12px}.col.spin .strip{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;will-change:transform}.col.spin .cell{aspect-ratio:auto;height:var(--h);min-width:0}.cell.stuck{position:absolute;left:0;right:0;aspect-ratio:auto;z-index:2}
+.cell.hit{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold);animation:hit .6s 3}
+@keyframes hit{50%{transform:scale(1.07)}}
+.cell.wild{background:radial-gradient(circle at 50% 35%,#e9ffe9,#9fdc9f 70%,#4c9a5a)}
+.cell.sticky::after{content:"bleibt";position:absolute;bottom:2px;left:0;right:0;text-align:center;font:800 9px Manrope,sans-serif;color:#0b3a17}
+.cell.flk{animation:flk 1s 2}
+@keyframes flk{50%{box-shadow:0 0 0 3px #bfe3ff,0 0 24px #bfe3ff}}
+.win{text-align:center;min-height:44px;margin:8px 0 4px;font:700 20px var(--num);color:var(--gold);text-shadow:0 0 12px rgba(246,196,69,.5)}
+.win small{display:block;font:600 13px Manrope,sans-serif;color:var(--ink);text-shadow:none}
+.ctl{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:4px}
+.stake{display:flex;align-items:center;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stake button{width:36px;flex:none;min-height:48px;border:0;border-radius:0;padding:0;background:rgba(255,255,255,.06);color:#fff;font-size:22px}
+.stake div{flex:1;text-align:center;line-height:1.1}.stake small{display:block;font-size:11px;color:var(--muted)}.stake b{font:600 14px var(--num)}
+.spin{width:84px;height:84px;padding:0;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#fff1b8,#f6c445 45%,#a9802b);box-shadow:0 6px 0 #6e5219,0 10px 24px rgba(0,0,0,.5);font:800 16px Manrope,sans-serif;color:#3b1b06}
+.spin:active{transform:translateY(3px);box-shadow:0 3px 0 #6e5219}
+.spin:disabled{filter:grayscale(.5) brightness(.8);opacity:1}
+.side{display:flex;flex-direction:column;gap:6px}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font:700 13px Manrope,sans-serif;padding:4px 8px}
+.btn.on{background:var(--gold);color:#3b1b06}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,8,16,.75);z-index:50;padding:16px}
+.ov[hidden]{display:none}
+.ovc{text-align:center;padding:22px;border-radius:24px;background:radial-gradient(circle at 50% 0%,var(--c,#b02a36),#2a0c10);box-shadow:0 0 0 3px var(--gold),0 0 60px var(--c,#f6c445);max-width:420px;width:100%}
+.ovc h2{margin:0;font:700 40px/1 var(--fest);color:#fff}
+.ovc > b{display:block;font:600 30px var(--num);color:var(--gold);margin:10px 0}
+.ovc p{color:#fff;margin:0 0 12px}
+.panel{margin-top:14px;border-radius:18px;padding:14px;background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.panel b{color:#fff}
+.how summary{cursor:pointer;font-weight:700;color:#fff;list-style:none}.how summary::before{content:'▸ ';color:var(--gold)}.how[open] summary::before{content:'▾ '}.how summary::-webkit-details-marker{display:none}
+.pt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:8px 0}
+.pt div{display:flex;justify-content:space-between;gap:6px;font-family:var(--num);font-size:13px}.pt div span:first-child{font-size:20px;font-family:Manrope,sans-serif}
+.socks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.sock{position:relative;border-radius:16px;padding:8px 8px 10px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.3)),var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.45);text-align:center;overflow:hidden}
+.sock .ic{font-size:30px;line-height:1.1;display:block}
+.sock b{display:block;font:700 13px Manrope,sans-serif}
+.sock .bar2{height:8px;border-radius:4px;background:rgba(0,0,0,.35);margin-top:6px;overflow:hidden}.sock .bar2 i{display:block;height:100%;background:#fff;box-shadow:0 0 8px #fff;transition:width .4s}
+.sock .n{font:600 12px var(--num);margin-top:3px}
+.sock.near{animation:hot 1s infinite}.sock.bump{animation:hit .5s}
+.ck{width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.62em;background:radial-gradient(circle at 35% 30%,#fff8,transparent 40%),var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 3px #f3d9a6,0 0 14px var(--c)}
+.gifts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+.gift{aspect-ratio:1;min-height:0;padding:0;border-radius:10px;border:0;font-size:26px;background:linear-gradient(135deg,#c0392b,#7a1d17);box-shadow:inset 0 0 0 2px rgba(246,196,69,.6)}
+.gift.o{font:800 10px Manrope,sans-serif;color:#fff;text-transform:uppercase;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.2)),var(--c);opacity:1}
+.gift.w{box-shadow:0 0 0 3px #fff,0 0 16px var(--c)}
+.tally{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font:600 13px var(--num)}
+.tally span{padding:3px 8px;border-radius:8px;background:var(--c)}
+.gres{font:600 22px var(--num);color:var(--gold);min-height:30px}
+.note{color:var(--muted)}
+@media(min-width:760px){.cell{font-size:52px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
+function xlMount(){
+  XLS.mounted = true;
+  XLS.root.innerHTML = `<style>${XL_CSS}</style><div class="wrap xl"><canvas id="snow" aria-hidden="true"></canvas>
+    <div class="bar"><button id="back">← Casino</button><h2>Christmas <span>Loot</span><small>Strümpfe füllen, Bonus holen</small></h2><div class="bal"><span>Legats</span><b id="bal"></b></div></div>
+    <div class="socks" id="socks"></div>
+    <div class="machine"><div class="lights">${[...Array(18)].map((_, i) => `<i style="--c:${['#ff4d4d', '#ffd84d', '#4dff88', '#4dc3ff'][i % 4]}"></i>`).join('')}</div>
+      <div class="fsbar" id="fsbar"></div><div class="reels" id="reels"></div><div class="win" id="win"></div>
+      <div class="ctl"><div class="stake"><button id="sm" aria-label="Einsatz runter">−</button><div><small>Einsatz</small><b class="num" id="stk"></b></div><button id="sp" aria-label="Einsatz hoch">+</button></div>
+        <button class="spin" id="spin">DREHEN</button><div class="side"><button class="btn" id="auto">Auto 10</button><button class="btn" id="turbo">Turbo</button></div></div></div>
+    <div class="jps" id="jps"></div>
+    <p class="note" style="margin:8px 0 0">Jackpots gibt es nur im ⭐ roten Strumpf. Grün: 8 Freispiele mit stehenden Bäumen. Blau: 6 Freispiele ×2 bis ×7.</p>
+    <details class="panel how"><summary>So funktioniert Christmas Loot</summary>
+      <p><b>Die drei Strümpfe:</b> Auf den Walzen landen manchmal farbige Plätzchen. Jedes Plätzchen wandert in den Strumpf seiner Farbe. Ist ein Strumpf voll, startet sein Bonus. Die Strümpfe bleiben gefüllt, auch wenn du aufhörst oder den Einsatz änderst.</p>
+      <p><b>🌲 Grüner Strumpf (12 Plätzchen):</b> 8 Tannen-Freispiele. Jeder 🎄 bleibt bis zum Ende stehen.</p>
+      <p><b>❄️ Blauer Strumpf (12 Plätzchen):</b> 6 Frost-Freispiele mit Multiplikator, der jede Drehung steigt: ×2, ×3, ×4 bis ×7.</p>
+      <p><b>⭐ Roter Strumpf (15 Plätzchen):</b> Die Jackpot-Bescherung. 18 Geschenke liegen bereit, du packst eins nach dem anderen aus. Sobald 3 gleiche offen sind, gewinnst du diesen Jackpot: Mini 8×, Minor 15×, Major 40× oder Grand 200× des Einsatzes. Jackpots gibt es nur hier.</p>
+      <p><b>Wie viel ist ein Bonus wert?</b> Jedes Plätzchen merkt sich deinen Einsatz. Der Bonus zahlt mit dem Durchschnitt der Einsätze, mit denen du den Strumpf gefüllt hast. Mit 500 ℒ sammeln und mit 50.000 ℒ abräumen geht also nicht. Plätzchen aus Freispielen zählen mit dem Einsatz der Freispiele.</p>
+      <p><b>Gewinnwege:</b> Keine Linien. Gleiche Symbole zählen auf nebeneinanderliegenden Walzen von links, egal in welcher Reihe. Zwei gleiche auf einer Walze zählen doppelt. 🎄 (Walze 2 bis 4) ersetzt alle normalen Symbole. Gewinne bei 1.000 ℒ Einsatz pro Weg:</p>
+      <div class="pt">${Object.entries(XL_PAY).map(([s, p]) => `<div><span>${XL_ICON[s]}</span><span>${p.map(x => fmt(x * 1000)).join(' / ')}</span></div>`).join('')}<div style="grid-column:1/-1;font-family:Manrope,sans-serif;font-size:12px">für 3 / 4 / 5 Walzen</div></div>
+      <p>Auszahlungsquote laut Simulation: ca. 96 %. Ab Level 50, Einsätze 500 bis 50.000 ℒ. Der Server dreht die Walzen.</p>
+    </details></div>
+    <div class="ov" id="ov" hidden><div class="ovc" id="ovc"></div></div>`;
+  const $x = id => XLS.root.getElementById(id);
+  $x('back').onclick = goHome;
+  $x('spin').onclick = () => xlSpin();
+  $x('sm').onclick = () => { if (!XLS.busy && XLS.bi > 0){ XLS.bi--; savePref('xlbet', xlStake()); xlRender(); } };
+  $x('sp').onclick = () => { if (!XLS.busy && XLS.bi < XL_BETS.length - 1){ XLS.bi++; savePref('xlbet', xlStake()); xlRender(); } };
+  $x('auto').onclick = () => { if (XLS.auto){ XLS.auto = 0; xlRender(); } else { XLS.auto = 10; xlRender(); xlSpin(); } };
+  $x('turbo').onclick = () => { XLS.turbo = !XLS.turbo; savePref('xlturbo', XLS.turbo); xlRender(); };
+  xlDrawReels(); xlSnow();
+}
+function xlSnow(){
+  const cv = XLS.root.getElementById('snow'), x = cv.getContext('2d'); let F = [];
+  const size = () => { const b = cv.getBoundingClientRect(); cv.width = b.width; cv.height = b.height; F = [...Array(Math.min(90, b.width / 8 | 0))].map(() => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, s: .6 + Math.random() * 2.2, v: .3 + Math.random() * .9, d: Math.random() * 6 })); };
+  size(); new ResizeObserver(size).observe(cv);
+  const step = t => { XLS.snowRaf = 0; if (!xlHere()) return; x.clearRect(0, 0, cv.width, cv.height); x.fillStyle = 'rgba(255,255,255,.8)';
+    for (const f of F){ if (!reduceMotion){ f.y += f.v; f.x += Math.sin(t / 1400 + f.d) * .3; if (f.y > cv.height){ f.y = -4; f.x = Math.random() * cv.width; } } x.beginPath(); x.arc(f.x, f.y, f.s, 0, 7); x.fill(); }
+    if (!reduceMotion) XLS.snowRaf = requestAnimationFrame(step); };
+  XLS.snowGo = () => { if (!XLS.snowRaf) XLS.snowRaf = requestAnimationFrame(step); };
+  XLS.snowGo();
+}
+function xlDrawSocks(bump){
+  const h = ['cg', 'cb', 'cr'].map(k => { const n = xlSock(k), need = XL_NEED[k];
+    return `<div class="sock${need - n <= 2 ? ' near' : ''}${bump && bump.includes(k) ? ' bump' : ''}" style="--c:${XL_CK[k][0]}"><span class="ic">🧦</span><b>${XL_CK[k][1]} ${XL_CK[k][3]}</b><div class="bar2"><i style="width:${Math.min(100, n / need * 100)}%"></i></div><div class="n">${n} / ${need}</div></div>`; }).join('');
+  const el = XLS.root.getElementById('socks'); if (bump || el.innerHTML !== h) el.innerHTML = h;
+}
+function xlDrawJps(){ const h = Object.keys(XL_JP).map(t => `<div class="jp" style="--c:${XL_JPC[t]}"><small>${XL_JPN[t].toUpperCase()}</small><b>${fmt(XL_JP[t] * xlAvg('cr'))}</b></div>`).join(''); const el = XLS.root.getElementById('jps'); if (el.innerHTML !== h) el.innerHTML = h; }
+function xlDrawReels(cells){
+  const st = XLS.fs && XLS.fs.st;
+  XLS.root.getElementById('reels').innerHTML = XLS.grid.map((col, c) => `<div class="col">${col.map((s, row) => `<div class="cell${s === 'baum' ? ' wild' : ''}${st && st[c][row] ? ' sticky' : ''}${cells && cells.has(c + ',' + row) ? ' hit' : ''}${cells && XL_CK[s] ? ' flk' : ''}">${xlSym(s)}</div>`).join('')}</div>`).join('');
+}
+function xlRender(){
+  if (!XLS.root || !XLS.mounted) return;
+  const $x = id => XLS.root.getElementById(id);
+  const bt = fmtL(balNow()); if ($x('bal').textContent !== bt) $x('bal').textContent = bt;
+  $x('stk').textContent = fmt(xlStake());
+  $x('spin').disabled = XLS.busy; $x('spin').textContent = XLS.fs ? 'BONUS' : 'DREHEN';
+  $x('sm').disabled = XLS.busy || XLS.bi === 0; $x('sp').disabled = XLS.busy || XLS.bi === XL_BETS.length - 1;
+  $x('auto').className = 'btn' + (XLS.auto ? ' on' : ''); $x('auto').textContent = XLS.auto ? `Stopp (${XLS.auto})` : 'Auto 10';
+  $x('turbo').className = 'btn' + (XLS.turbo ? ' on' : '');
+  $x('fsbar').textContent = XLS.fs ? `${XLS.fs.name} · noch ${XLS.fs.left} · ${XLS.fs.m > 1 ? '×' + XLS.fs.m + ' · ' : ''}${fmt(XLS.fs.won)} ℒ` : '';
+  xlDrawSocks(); xlDrawJps();
+}
+const xlWait = ms => new Promise(res => setTimeout(res, XLS.turbo ? ms * .4 : ms));
+function xlOv(c, h2, big, p){
+  return new Promise(res => { const o = XLS.root.getElementById('ov'), b = XLS.root.getElementById('ovc'); b.style.setProperty('--c', c); b.innerHTML = `<h2>${h2}</h2><b>${big}</b><p>${p}</p><button class="btn on" id="ovok" style="min-width:140px">Weiter</button>`; o.hidden = false;
+    let done = false; const fin = () => { if (done) return; done = true; o.hidden = true; res(); }; XLS.root.getElementById('ovok').onclick = fin; setTimeout(fin, XLS.auto || !xlHere() ? 3000 : 60000); });
+}
+async function xlRoll(g){
+  if (!xlHere()){ XLS.grid = g; return; }
+  const st = XLS.fs && XLS.fs.st, pool = [...Object.keys(XL_ICON), 'cg', 'cb', 'cr'], k = XLS.turbo ? .4 : 1;
+  const cols = [...XLS.root.getElementById('reels').children]; let last = 0;
+  cols.forEach((col, c) => {
+    const h = col.children[0].getBoundingClientRect().height, step = h + 6, n = 14 + c * 3;
+    const strip = [...g[c], ...[...Array(n)].map(() => pool[Math.random() * pool.length | 0]), ...XLS.grid[c]];
+    const w = col.getBoundingClientRect().width; col.style.cssText = `height:${3 * h + 12}px;width:${w}px;--h:${h}px`; col.classList.add('spin');
+    col.innerHTML = `<div class="strip">${strip.map(x => `<div class="cell${x === 'baum' ? ' wild' : ''}">${xlSym(x)}</div>`).join('')}</div>` +
+      (st ? st[c].map((v, row) => v ? `<div class="cell wild sticky stuck" style="top:${row * step}px;height:${h}px">${xlSym('baum')}</div>` : '').join('') : '');
+    const el = col.firstChild, dur = (650 + c * 260) * k; last = Math.max(last, dur);
+    el.style.transform = `translateY(${-(strip.length - 3) * step}px)`; el.getBoundingClientRect();
+    el.style.transition = `transform ${dur}ms cubic-bezier(.25,.6,.3,1.06)`; el.style.transform = 'translateY(0)';
+  });
+  tone(420, .04, { type: 'triangle', vol: .03 });
+  await new Promise(res => setTimeout(res, last + 60));
+  cols.forEach(col => { col.style.cssText = ''; col.classList.remove('spin'); });
+  XLS.grid = g;
+}
+function xlShow(hits, g, amt, mult){
+  const cells = new Set(); hits.forEach(([s, len]) => { for (let c = 0; c < len; c++) g[c].forEach((x, row) => { if (x === s || x === 'baum') cells.add(c + ',' + row); }); });
+  if (xlHere()) xlDrawReels(cells);
+  const w = XLS.root.getElementById('win');
+  if (amt){ const best = hits.slice().sort((a, b) => b[3] - a[3])[0]; w.innerHTML = `+${fmt(amt)} ℒ<small>${XL_ICON[best[0]]} auf ${best[1]} Walzen${best[2] > 1 ? `, ${best[2]} Wege` : ''}${mult > 1 ? ` · ×${mult}` : ''}</small>`; SFX.win(); }
+  xlPaid(amt);
+}
+/** the win is in the account already (server); it shows up in the balance when the animation gets there */
+function xlPaid(amt){ if (!amt) return; hold = Math.max(0, hold - amt); renderAll(); xlRender(); }
+async function xlFree(b){
+  const green = b.k === 'cg';
+  XLS.fs = { name: green ? 'Tannen-Freispiele' : 'Frost-Freispiele', left: b.spins.length, m: green ? 1 : 2, won: 0, st: green ? [0, 1, 2, 3, 4].map(() => [0, 0, 0]) : null };
+  await xlOv(XL_CK[b.k][0], green ? 'Tannen-Freispiele!' : 'Frost-Freispiele!', `${b.spins.length} Freispiele`, green ? `Jeder 🎄 bleibt bis zum Ende stehen. Gespielt wird mit deinem Durchschnitts-Einsatz ${fmt(b.v)} ℒ.` : `Der Multiplikator steigt jede Drehung: ×2 bis ×7. Gespielt wird mit deinem Durchschnitts-Einsatz ${fmt(b.v)} ℒ.`);
+  xlRender();
+  for (const s of b.spins){
+    XLS.fs.left--; XLS.fs.m = s.m; XLS.root.getElementById('win').innerHTML = ''; xlRender();
+    await xlRoll(s.g);
+    if (XLS.fs.st) s.g.forEach((col, c) => col.forEach((x, row) => { if (x === 'baum') XLS.fs.st[c][row] = 1; }));
+    XLS.sk = s.sk; const got = ['cg', 'cb', 'cr'].filter(c => s.ck[c] && c !== b.k);
+    XLS.fs.won += s.amt; xlShow(s.hits, s.g, s.amt, s.m); xlRender(); if (got.length) xlDrawSocks(got);
+    await xlWait(s.amt ? 1000 : 500);
+  }
+  const w = XLS.fs.won; XLS.fs = null; xlRender(); xlDrawReels();
+  await xlOv('#2a5a3a', 'Frohe Bescherung', `+${fmt(w)} ℒ`, 'So viel haben deine Freispiele gebracht.');
+}
+function xlRed(b){
+  return new Promise(res => {
+    const o = XLS.root.getElementById('ov'), c = XLS.root.getElementById('ovc'); let n = 0; const cnt = {}, N = b.order.length;
+    c.style.setProperty('--c', '#d63a3a');
+    const draw = msg => { c.innerHTML = `<h2>Jackpot-Bescherung</h2><p>Pack Geschenke aus. Sobald <strong>3 gleiche</strong> offen sind, gehört dir dieser Jackpot.</p><div class="tally">${Object.keys(XL_JP).map(t => `<span style="--c:${XL_JPC[t]}">${XL_JPN[t]} ${fmt(XL_JP[t] * b.v)} · ${cnt[t] || 0}/3</span>`).join('')}</div><div class="gifts">${[...Array(18)].map((_, i) => i < n ? `<button class="gift o${n === N && b.order[i] === b.t ? ' w' : ''}" style="--c:${XL_JPC[b.order[i]]}" disabled>${XL_JPN[b.order[i]]}</button>` : `<button class="gift" data-g="${i}" ${n >= N ? 'disabled' : ''} aria-label="Geschenk">🎁</button>`).join('')}</div><div class="gres">${msg || ''}</div>${n >= N ? '<button class="btn on" id="ovok" style="min-width:140px">Einsammeln</button>' : ''}`;
+      c.querySelectorAll('[data-g]').forEach(x => x.onclick = open1);
+      const ok = XLS.root.getElementById('ovok'); if (ok) ok.onclick = () => { o.hidden = true; res(); };
+    };
+    // man tippt irgendein Geschenk, aufgedeckt wird das nächste aus der Reihe des Servers
+    const open1 = () => { if (n >= N) return; const t = b.order[n]; n++; cnt[t] = (cnt[t] || 0) + 1; tone(600 + n * 20, .05, { type: 'triangle', vol: .04 });
+      if (n >= N){ SFX.win(); buzz([20, 40, 20]); }
+      draw(n >= N ? `${XL_JPN[b.t]} Jackpot! +${fmt(b.amt)} ℒ` : '');
+      if (n >= N && (XLS.auto || !xlHere())) setTimeout(() => XLS.root.getElementById('ovok')?.click(), 2500); };
+    o.hidden = false; draw();
+    if (XLS.auto || !xlHere()){ const iv = setInterval(() => { if (n >= N) return clearInterval(iv); open1(); }, 450); }
+  });
+}
+async function xlSpin(){
+  if (XLS.busy) return;
+  const bet = xlStake();
+  if (lvlGate(P) < 50 && !ADMIN){ XLS.auto = 0; return toast('Christmas Loot öffnet sich ab Level 50.'); }
+  const err = betError(bet, XL_BETS[0], XL_BETS[XL_BETS.length - 1]); if (err){ XLS.auto = 0; xlRender(); return toast(err); }
+  XLS.busy = true; XLS.root.getElementById('win').innerHTML = ''; xlRender();
+  let o;
+  try { o = await kasse('xloot', { bet }); }
+  catch (e){ XLS.busy = false; XLS.auto = 0; xlRender(); return toast(e.message); }
+  const s = o.s; hold += s.pay; XLS.sk = { ...o.before }; XLS.av = null; renderAll();
+  try {
+    await xlRoll(s.g);
+    XLS.sk = s.sk; const got = ['cg', 'cb', 'cr'].filter(k => s.ck[k]);
+    xlShow(s.hits, s.g, s.win, 1);
+    if (got.length){ xlDrawSocks(got); if (!s.win) XLS.root.getElementById('win').innerHTML = `<small>${got.map(k => `${s.ck[k]}× ${XL_CK[k][1]} in den ${XL_CK[k][2]}`).join(', ')}</small>`; }
+    await xlWait(s.win ? 800 : 300);
+    for (const b of s.bonus){
+      await xlWait(400);
+      XLS.sk = { ...XLS.sk, [b.k]: XL_NEED[b.k] }; xlDrawSocks([b.k]);
+      if (b.k === 'cr'){ XLS.av = { ...(XLS.av || {}), cr: b.v }; await xlRed(b); xlPaid(b.amt); }
+      else await xlFree(b);
+      XLS.sk = b.sk; xlRender();
+    }
+    if (s.pay >= bet * 10) bigWin(s.pay - bet, s.pay / bet, '🎄🎁⭐');
+  } finally {
+    if (hold) { hold = 0; renderAll(); }
+    XLS.sk = null; XLS.av = null; XLS.busy = false; xlRender();
+  }
+  if (XLS.auto){ XLS.auto--; xlRender(); if (XLS.auto && xlHere()) setTimeout(xlSpin, 350); else XLS.auto = 0; }
+}
+renderXloot = () => {
+  const host = document.getElementById('g-xloot'); if (!host) return;
+  if (!XLS.root) XLS.root = host.attachShadow({ mode: 'open' });
+  if (!XLS.mounted) xlMount(); else XLS.snowGo?.();
+  xlRender();
+};
 }
 
 /* ---------- Casino home ---------- */
@@ -10131,11 +10811,12 @@ function renderHome(){
     kisten: () => tile('kisten', 'Kisten', 'Öffnen, sammeln, handeln: Items mit Zustand und Nummer, Markt und Auktionen', kChest(KCRATES[2]), kisTileExtra()),
     loono: () => tile('loono', 'Loono', 'Kartenspiel mit Freunden und Bots, 2 bis 8 Spieler, mit oder ohne Einsatz', `<div class="miniloono">${['r7','gs','yd','xf'].map(c => loCard(c)).join('')}</div>`, loTileExtra()),
     crash: () => tile('crash', 'Crash', 'Zahl aus, bevor die Rakete explodiert', `<div class="minicrash"><svg viewBox="0 0 120 70" aria-hidden="true"><path d="M5 65 Q70 62 105 12" fill="none" stroke="#ff5a4f" stroke-width="4" stroke-linecap="round"/></svg><span>🚀</span><b class="num">2,47×</b></div>`, crashFriends()),
-    mines: () => tile('mines', 'Mines', 'Diamanten finden, Minen meiden', `<div class="minimines">${[...'💎💎💣💎💎💣💎💎💎'].map(x => `<i>${x}</i>`).join('')}</div>`),
+    gshow: () => tile('gshow', 'Glücksrad-Show', 'Live mit dem ganzen Casino: alle setzen, ein Rad dreht sich, bis ×60 und Top-Felder', `<svg class="minigs" viewBox="-50 -50 100 100" aria-hidden="true">${GS_SEG.slice(0, 27).map((k, i) => { const a = 360 / 27, P = d => [46 * Math.cos((d - 90) * Math.PI / 180), 46 * Math.sin((d - 90) * Math.PI / 180)], [x1, y1] = P(i * a), [x2, y2] = P((i + 1) * a); return `<path d="M0 0L${x1.toFixed(1)} ${y1.toFixed(1)}A46 46 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}Z" fill="${GS_T[k].c}"/>`; }).join('')}<circle r="15" fill="#d1ad62"/><path d="M-6 -52h12l-6 12z" fill="#f6c445"/></svg>`, gsTileExtra()),
+    mines: () => tile('mines', 'Mines', 'Diamanten finden, allein oder im Duell mit Freunden', `<div class="minimines">${[...'💎💎💣💎💎💣💎💎💎'].map(x => `<i>${x}</i>`).join('')}</div>`),
     tipp: () => tile('tipp', 'Tipprunde', 'Bundesliga-Ergebnisse tippen gegen Freunde', `<div class="minitipp"><b class="num">2:1</b><small>dein Tipp</small></div>`, tippExtra()),
     roulette: () => tile('roulette', 'Roulette', 'Europäisch, 0 bis 36', `<div class="miniwheel">${rouletteWheel().replace('id="rwheelg"','').replace('id="rball"','')}</div>`),
     lite: () => tile('lite', 'Loot Lite', 'Die kleine Version: Cash Respins und vier Jackpots, Einsätze bis 5.000 ℒ', `<div class="minilite"><i>CASH</i><i class="big">LITE</i><i>RESPINS</i></div>`, liteTileExtra()),
-    lootpick: () => tile('lootpick', 'Loot-Automaten', `Loot Lite ab Level ${LITE_LVL}, Advanced Loot ab Level ${LOOT_LVL}`, `<div class="miniloot"><i>CASH</i><i class="big">×1000</i><i>RESPINS</i></div>`, lvlGate(P) >= LITE_LVL || ADMIN ? `<span class="pill jp">Grand Jackpot bis ${fmt(LOOT.JP.grand * 500000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${LITE_LVL} · du: ${lvlGate(P)}</span>`),
+    lootpick: () => tile('lootpick', 'Loot-Automaten', `Loot Lite ab Level ${LITE_LVL}, Christmas Loot ab ${XL_LVL}, Advanced Loot ab ${LOOT_LVL}`, `<div class="miniloot"><i>CASH</i><i class="big">×1000</i><i>RESPINS</i></div>`, lvlGate(P) >= LITE_LVL || ADMIN ? `<span class="pill jp">Grand Jackpot bis ${fmt(LOOT.JP.grand * 500000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${LITE_LVL} · du: ${lvlGate(P)}</span>`),
     loot: () => tile('loot', 'Advanced Loot', 'Der Automat für den Adel: 20 Linien, Cash Respins und vier Jackpots, Einsätze bis 500.000 ℒ', `<div class="miniloot"><i>CASH</i><i class="big">×1000</i><i>RESPINS</i></div>`, lootTileExtra()),
     slots: () => tile('slots', 'Automat', 'Drei Walzen, bis ×500', SLOT_LOGO, `<span class="pill jp">Jackpot ${fmt(JP.pot ?? JP_SEED)} ℒ</span>`),
     horses: () => tile('horses', 'Pferderennen', 'Sechs Pferde, ein Sieger', `<div class="minihorses"><span>🏇</span><span>🏇</span><span>🏇</span></div>`),
@@ -10165,7 +10846,7 @@ function renderHome(){
       <section class="gsec"><h4>Kisten</h4><div class="gone">${TL.kisten()}</div></section>
       <section class="gsec"><h4>Automaten</h4><div class="grow2">${TL.slots() + TL.lootpick()}</div></section>
       <section class="gsec"><h4>Schnell und spannend</h4><div class="grow2">${TL.plinko() + TL.crash() + TL.mines() + TL.hilo()}</div></section>
-      <section class="gsec"><h4>Klassiker</h4><div class="gone">${TL.roulette()}</div></section>
+      <section class="gsec"><h4>Live und Klassiker</h4><div class="grow2">${TL.gshow() + TL.roulette()}</div></section>
       <details class="gsec hmore" id="hmore"${HMORE.open ? ' open' : ''}><summary><h4>Weitere Spiele <small>4 Spiele</small></h4></summary><div class="grow2">${TL.loono() + TL.horses() + TL.sports() + TL.tipp()}</div></details>
     </div>
     ${P ? heuteHTML() : ''}
@@ -10177,7 +10858,17 @@ function lootPickH(){
   const L = lvlGate(P), row = (g, n, sub, need, ex) => `<button class="lobby-item" data-act="game" data-g="${g}" style="width:100%;text-align:left;cursor:pointer"><span><b>${n}</b><br><span class="muted small">${sub}</span></span>${L >= need || ADMIN ? ex : `<span class="pill">🔒 Ab Level ${need}</span>`}</button>`;
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Loot-Automaten</h2><button class="btn sm" data-act="closemodal">Schließen</button></div>
     ${row('lite', 'Loot Lite', 'Cash Respins und vier Jackpots, Einsätze 250 bis 5.000 ℒ', LITE_LVL, liteTileExtra())}
+    ${row('xloot', '🎄 Christmas Loot', 'Strümpfe mit Plätzchen füllen: Freispiele und vier Jackpots, Einsätze 500 bis 50.000 ℒ', XL_LVL, xlTileExtra())}
     ${row('loot', 'Advanced Loot', '20 Linien, Cash Respins und vier Jackpots, Einsätze bis 500.000 ℒ', LOOT_LVL, lootTileExtra())}</div>`;
+}
+const XL_LVL = 50;   // 3.6: Christmas Loot (wie functions/xloot.js)
+function xlTileExtra(){
+  const L = lvlGate(P);
+  return L >= XL_LVL || ADMIN ? `<span class="pill jp">Grand bis ${fmt(200 * 50000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${XL_LVL} · du: ${L}</span>`;
+}
+function gsTileExtra(){
+  const r = GSW.r, n = r ? Object.values(GSW.live?.p || {}).filter(x => x.r === r.id).length : 0;
+  return n > 1 ? `<span class="pill good">${n} spielen gerade mit</span>` : '<span class="pill jp">Neu: live mit allen</span>';
 }
 function liteTileExtra(){
   const L = lvlGate(P);
@@ -10232,7 +10923,7 @@ function openGame(g){
 }
 function renderCasino(){
   xmasAway();   // 3.2
-  const views = { home: game===null, tv: game==='bj', 'g-roulette': game==='roulette', 'g-slots': game==='slots', 'g-loot': game==='loot', 'g-lite': game==='lite', 'g-rubbel': game==='rubbel', 'g-plinko': game==='plinko', 'g-horses': game==='horses', 'g-sports': game==='sports', 'g-hilo': game==='hilo', 'g-crash': game==='crash', 'g-mines': game==='mines', 'g-tipp': game==='tipp', 'g-loono': game==='loono', 'g-kisten': game==='kisten', 'g-poker': game==='poker', 'g-tegel': game==='tegel' };
+  const views = { home: game===null, tv: game==='bj', 'g-roulette': game==='roulette', 'g-slots': game==='slots', 'g-loot': game==='loot', 'g-lite': game==='lite', 'g-rubbel': game==='rubbel', 'g-plinko': game==='plinko', 'g-gshow': game==='gshow', 'g-xloot': game==='xloot', 'g-horses': game==='horses', 'g-sports': game==='sports', 'g-hilo': game==='hilo', 'g-crash': game==='crash', 'g-mines': game==='mines', 'g-tipp': game==='tipp', 'g-loono': game==='loono', 'g-kisten': game==='kisten', 'g-poker': game==='poker', 'g-tegel': game==='tegel' };
   for (const [id, show] of Object.entries(views)) $(id).hidden = !show;
   { const h = game ? bchipH(game) : '', c = $('bchip'); c.hidden = !h; if (c.innerHTML !== h) c.innerHTML = h; }   // 3.1: Luck Booster
   $('chat').hidden = !(game==='bj' && tid && T);
@@ -10245,6 +10936,8 @@ function renderCasino(){
   else if (game==='lite') renderLite();
   else if (game==='rubbel') renderRubbel();
   else if (game==='plinko') renderPlinko();
+  else if (game==='gshow') renderGshow();
+  else if (game==='xloot') renderXloot();
   else if (game==='horses') renderHorses();
   else if (game==='sports'){ if (!typing($('g-sports'))) renderSports(); }
   else if (game==='hilo') renderHilo();
@@ -10724,7 +11417,7 @@ function chartHTML(hist){
 }
 /* ---------- 3.1: Luck Booster und Max Spezial Spritze (Server: boost.js, gleiche Zahlen) ---------- */
 const BST = {
-  games: ['slots', 'roulette', 'horses', 'mines', 'hilo', 'crash', 'bj', 'lite', 'loot', 'plinko'],   // 3.5: Plinko dazu
+  games: ['slots', 'roulette', 'horses', 'mines', 'hilo', 'crash', 'bj', 'lite', 'loot', 'plinko', 'xloot'],   // 3.5: Plinko dazu · 3.6: Christmas Loot
   r: { c: { n: 'Gewöhnlich', b: .25, v: 10000 }, s: { n: 'Selten', b: .30, v: 25000 }, e: { n: 'Episch', b: .40, v: 60000 }, l: { n: 'Legendär', b: .50, v: 200000 }, x: { n: 'Legat', b: .75, v: 500000 } },
   spr: { 1: { pct: .10, b: .30, m: 12, max: 50000 }, 2: { pct: .20, b: .40, m: 10, max: 100000 }, 3: { pct: .35, b: .50, m: 8, max: 200000 } },
   sprMin: 5000, sprMax: 100000, help: 25000, max: 10, ttl: 7 * 864e5,
@@ -10970,6 +11663,7 @@ async function kasseRun(a, p = {}, stillOk){
     SRV.boost = r.boost || 0;
     if (r.boost > 0 && a !== 'slots' && a !== 'plinko') boostWonToast(r.boost, a, r.ph || 0);
     if (r.ext) ADMC.delete(uid);   // 3.3: der Admin-Verlauf hat einen neuen Eintrag
+    if (r.gs){ gsSrvDone(r.gs); if (a !== 'gssettle' && a !== 'gspick' && game !== 'gshow' && r.gs.pay > 0) setTimeout(() => toast(`🎡 Glücksrad-Show: +${fmt(r.gs.pay)} ℒ`), 600); }   // 3.6
     if (r.nicoPaid) nicoPaidToast(r.nicoPaid);
     if (r.owed){ const tx = `${fmt(r.owed)} ℒ aus dem alten Tageslimit gutgeschrieben${P.owed ? `, noch ${fmt(P.owed)} ℒ ausstehend` : ''}.`; setTimeout(() => toast(tx), 1500); }
     if (r.auc){ const x = r.auc, n = KITEM[x.k]?.n || 'Item';
