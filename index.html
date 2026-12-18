@@ -498,6 +498,9 @@ html.xmas .tile{border-color:rgba(226,86,94,.25)}
 .hero h1 span{color:var(--brass);font-style:normal}
 .wallet b{color:var(--ink)}
 .logo{font-family:var(--f-logo);font-weight:400}
+.logo{position:relative}
+.logo .s2stamp{position:absolute;left:50%;top:100%;transform:translate(-50%,-2px) rotate(-4deg);font:800 9px/1 Manrope,system-ui,sans-serif;font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:#ffd9dc;padding:3px 7px 2px;border:1.5px solid #e2565e;border-radius:4px;background:rgba(120,14,24,.55);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.4);white-space:nowrap;pointer-events:none}
+.top.has-island .logo .s2stamp{font-size:7px;letter-spacing:.1em;padding:2px 4px 1px}
 .s2cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:640px){.s2cats{grid-template-columns:1fr}}
 .s2cat{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:230px;padding:18px;border-radius:24px;text-align:left;color:var(--ink);cursor:pointer;overflow:hidden;border:1px solid rgba(226,86,94,.45);
@@ -1929,7 +1932,7 @@ body.nicomode .wallet>div:first-child b{color:#cfa8ff}
 <script>(function(){var i=document.getElementById("intro");if(!i)return;function end(){if(!i.isConnected||i.classList.contains("out"))return;i.classList.add("out");setTimeout(function(){i.remove()},560)}i.addEventListener("click",end);setTimeout(end,1800)})();</script>
 <header class="top" id="top" hidden>
   <div class="top-in">
-    <div class="logo"><span class="full">Legat <span>Casino</span></span><span class="mono" aria-hidden="true">L<span>C</span></span></div>
+    <div class="logo"><span class="full">Legat <span>Casino</span></span><span class="mono" aria-hidden="true">L<span>C</span></span><i class="s2stamp">Season 2</i></div>
     <button class="island" id="island" type="button" hidden></button>
     <button class="iconbtn bell" id="bell" type="button" data-act="bell" aria-label="Mitteilungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="bellbadge" id="bellbadge" hidden></span></button>
     <div class="purse"><small id="pname">Konto</small><b id="pbal">–</b><span id="peur" class="num"></span></div>
@@ -10944,7 +10947,7 @@ function s2catView(TL){
   const sec = (h, x) => `<section class="gsec">${h ? `<h4>${h}</h4>` : ''}<div class="grow2">${x}</div></section>`;
   if (HCAT.v === 'tisch') return `<div class="tiles2">${back('Tischspiele')}${sec('Mit Freunden am Tisch', TL.bj() + TL.poker())}${sec('Klassiker', TL.bacc() + TL.roulette() + TL.hilo())}</div>`;
   if (HCAT.v === 'slots') return `<div class="tiles2">${back('Slots')}${sec('Automaten', TL.slots() + TL.plinko())}${sec('Loot-Automaten', TL.lite() + TL.xloot() + TL.loot() + TL.nextloot())}</div>`;
-  return `<div class="tiles2">${back('Weitere Spiele')}<section class="gsec"><h4>Sammeln</h4><div class="gone">${TL.kisten()}</div></section>${sec('Live', TL.gshow() + TL.crash())}${sec('Schnell und spannend', TL.mines() + TL.tegel())}${xmasOn() ? sec('Bis 26.12.', TL.rubbel()) : ''}
+  return `<div class="tiles2">${back('Weitere Spiele')}<section class="gsec"><h4>Sammeln</h4><div class="gone">${TL.kisten()}</div></section>${sec('Schnell und spannend', TL.mines() + TL.crash())}${sec('Live und täglich', TL.gshow() + TL.tegel())}${xmasOn() ? sec('Bis 26.12.', TL.rubbel()) : ''}
     <details class="gsec hmore s2more" id="hmore"${HMORE.open ? ' open' : ''}><summary><span class="s2m-t"><b>Mehr</b><small>Loono, Pferderennen, Sportwetten, Tipprunde</small></span><span class="s2m-b"><span class="s2m-o">4 Spiele zeigen</span><span class="s2m-c">Zuklappen</span><i>▾</i></span></summary><div class="grow2">${TL.loono() + TL.horses() + TL.sports() + TL.tipp()}</div></details></div>`;
 }
 function renderHome(){
