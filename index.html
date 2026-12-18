@@ -6220,8 +6220,7 @@ function mdHTML(){
       <div class="row autorow"><span class="muted small">Minen</span><div class="seg">${MDN.map(x => `<button data-act="mdn" data-v="${x}" aria-pressed="${MD.n === x}">${x}</button>`).join('')}</div></div>
       <div class="row autorow"><span class="muted small">Bots</span><div class="seg">${[0, 1, 2, 3].map(x => `<button data-act="mdbots" data-v="${x}" aria-pressed="${MD.bots === x}">${x}</button>`).join('')}</div></div>
       <button class="btn gold spinbtn" data-act="mdcreate" ${MD.busy ? 'disabled' : ''}>Duell eröffnen · ${fmt(mdStake())} ℒ</button>
-      ${list.length ? `<div class="stack" style="width:100%;max-width:420px"><b class="small">Offene Duelle</b>${list.map(([id, x]) => `<button class="lobby-item" data-act="mdjoin" data-id="${id}" style="width:100%;text-align:left;cursor:pointer" ${MD.busy ? 'disabled' : ''}><span><b>${esc(x.name || 'Duell')}</b><br><span class="muted small">${x.np || 1}/4 Spieler · ${x.nm} Minen · Einsatz ${fmt(x.stake)} ℒ</span></span><span class="pill good">Mitmachen</span></button>`).join('')}</div>` : '<p class="muted small">Gerade ist kein Duell offen. Eröffne eins und gib den Code an Freunde weiter, oder spiel gegen Bots.</p>'}
-      <div class="row" style="justify-content:center"><input id="mdcode" maxlength="5" placeholder="Code" autocapitalize="characters" style="width:110px;text-transform:uppercase;text-align:center"><button class="btn" data-act="mdjoincode">Beitreten</button></div>
+      ${list.length ? `<div class="stack" style="width:100%;max-width:420px"><b class="small">Offene Duelle</b>${list.map(([id, x]) => `<button class="lobby-item" data-act="mdjoin" data-id="${id}" style="width:100%;text-align:left;cursor:pointer" ${MD.busy ? 'disabled' : ''}><span><b>${fr.has(x.owner) ? '★ ' : ''}${esc(x.name || 'Duell')}</b>${fr.has(x.owner) ? ' <span class="pill good">Freund</span>' : ''}<br><span class="muted small">${x.np || 1}/4 Spieler · ${x.nm} Minen · Einsatz ${fmt(x.stake)} ℒ</span></span><span class="pill good">Mitmachen</span></button>`).join('')}</div>` : '<p class="muted small">Gerade ist kein Duell offen. Eröffne eins, deine Freunde sehen es hier und machen direkt mit. Oder spiel gegen Bots.</p>'}
     </div>${rules}</div>`;
   }
   const seats = mdSeats(t), play = t.phase === 'play', done = t.phase === 'done', myTurn = play && t.turn?.u === uid && me.st === 'in';
@@ -6239,7 +6238,7 @@ function mdHTML(){
   let ctl;
   if (t.phase === 'wait'){
     const owner = t.owner === uid, ready = seats.filter(([, s]) => s.rdy).length;
-    ctl = `<p class="small">Code: <b class="num" style="letter-spacing:.12em">${MD.id}</b> · Einsatz ${fmt(t.stake)} ℒ · ${t.nm} Minen</p>
+    ctl = `<p class="small">Einsatz ${fmt(t.stake)} ℒ · ${t.nm} Minen · deine Freunde sehen das Duell bei „Offene Duelle“</p>
       ${owner ? `<div class="row" style="justify-content:center"><button class="btn sm" data-act="mdbot" data-v="1" ${seats.length >= 4 ? 'disabled' : ''}>+ Bot</button><button class="btn sm" data-act="mdbot" data-v="0" ${seats.some(([u]) => String(u).startsWith('bot_')) ? '' : 'disabled'}>− Bot</button></div>
         <button class="btn gold spinbtn" data-act="mdstart" ${ready >= 2 && !MD.busy ? '' : 'disabled'}>Los geht’s (${ready} ${ready === 1 ? 'Spieler' : 'Spieler'})</button>` : `<p class="muted small">Warte, bis ${esc(nameOf(t.owner))} startet.</p>`}
       ${me.rdy ? '' : `<button class="btn gold" data-act="mdjoin" data-id="${MD.id}">Mitmachen · ${fmt(t.stake)} ℒ</button>`}
@@ -6273,7 +6272,7 @@ document.addEventListener('click', e => {
   if (a === 'mnmode'){ if (MN.run && !MN.run.over) return toast('Erst die laufende Runde beenden.'); if (MD.t?.phase === 'play' && mdMe()?.st === 'in') return toast('Dein Duell läuft noch.'); MD.mode = b.dataset.v; savePref('mnmode', MD.mode); renderAll(); return; }
   if (a === 'mdn'){ MD.n = v; savePref('mdn', v); renderAll(); return; }
   if (a === 'mdbots'){ MD.bots = v; savePref('mdbots', v); renderAll(); return; }
-  if (a === 'mdcreate'){ const st = mdStake(); if (!confirmBig(st, 'mines')) return; mdDo('mdcreate', { n: MD.n, stake: st, bots: MD.bots }, r => { mdWatch(r.pid); SFX.chip(); toast(MD.bots ? `Duell ${r.pid} eröffnet. Tippe „Los geht’s“, wenn alle da sind.` : `Duell ${r.pid} eröffnet. Gib den Code an deine Freunde weiter.`); }); return; }
+  if (a === 'mdcreate'){ const st = mdStake(); if (!confirmBig(st, 'mines')) return; mdDo('mdcreate', { n: MD.n, stake: st, bots: MD.bots }, r => { mdWatch(r.pid); SFX.chip(); toast(MD.bots ? 'Duell eröffnet. Tippe „Los geht’s“, wenn alle da sind.' : 'Duell eröffnet. Deine Freunde sehen es bei „Offene Duelle“.'); }); return; }
   if (a === 'mdjoin' || a === 'mdjoincode'){
     const pid = a === 'mdjoin' ? b.dataset.id : String(document.getElementById('mdcode')?.value || '').trim().toUpperCase();
     if (!/^[A-Z0-9]{5}$/.test(pid)) return toast('Der Code hat 5 Zeichen.');
@@ -7415,7 +7414,7 @@ const tmini = (r, s, red) => `<div class="mc${red ? ' red' : ''}" style="transfo
 const TUTS = {
   bj: { t: 'Blackjack', steps: [
     [tvis(tmini('A', '♠'), tmini('K', '♥', 1)), 'Das Ziel', 'Komm mit deinen Karten näher an <b>21</b> als der Dealer, aber nicht darüber. Zahlen zählen ihren Wert, Bube, Dame und König 10, das Ass 1 oder 11.'],
-    [tvis(tchip('100', 'ch100'), tchip('1K'), tchip('5K', 'ch5k')), 'Tisch und Einsatz', 'Eröffne einen Tisch und gib den Code an Freunde, oder setz dich zu ihnen. Wähl einen Chip und setz. Alle am Tisch spielen gleichzeitig gegen den Dealer.'],
+    [tvis(tchip('100', 'ch100'), tchip('1K'), tchip('5K', 'ch5k')), 'Tisch und Einsatz', 'Eröffne einen Tisch oder setz dich direkt zu deinen Freunden. Wähl einen Chip und setz. Alle am Tisch spielen gleichzeitig gegen den Dealer.'],
     [tvis(tbox('Karte'), tbox('Stehen'), tbox('Verdoppeln'), tbox('Teilen')), 'Deine Züge', '<b>Karte:</b> noch eine ziehen. <b>Stehen:</b> fertig. <b>Verdoppeln:</b> doppelter Einsatz, genau eine Karte. <b>Teilen:</b> zwei gleiche Karten werden zwei Hände. <b>Aufgeben:</b> halber Einsatz zurück.'],
     [tvis(tbox('1 : 1'), tbox('3 : 2', ' gold')), 'Auszahlung', 'Ein Gewinn zahlt 1:1, ein <b>Blackjack</b> (Ass + 10er) 3:2. Der Dealer zieht bis 16 und bleibt ab 17 stehen. Zeigt er ein Ass, kannst du dich versichern.'],
   ]},
@@ -11172,23 +11171,20 @@ function renderLobby(){
   const tables = {};
   for (const id of fr) (tables[players[id].table] ||= []).push(id);
   const list = Object.entries(tables).map(([t, ids]) => `
-    <div class="lobby-item"><div><b>${ids.map(i=>avH(avOf(i))+' '+nameH(i)).join(', ')}</b> <span class="muted">am Tisch</span> <span class="num">${esc(t)}</span></div>
+    <div class="lobby-item"><div><b>${ids.map(i=>avH(avOf(i))+' '+nameH(i)).join(', ')}</b> <span class="muted">am Tisch</span></div>
     <button class="btn sm gold" data-act="join" data-id="${esc(t)}">Mitspielen</button></div>`).join('');
   return `${backBar('Blackjack')}<div class="stack">
     <div class="felt" style="${feltStyle(uid)}"><div class="arc">Blackjack zahlt <em>3 zu 2</em> · Dealer steht auf allen <em>17</em></div>
-      <div class="dealer"><p class="muted" style="text-align:center;max-width:46ch">Eröffne einen Tisch und gib den Code an deine Freunde weiter, oder setz dich an einen bestehenden Tisch. Allein spielen geht auch. Bis zu 5 Spieler pro Tisch.</p></div>
+      <div class="dealer"><p class="muted" style="text-align:center;max-width:46ch">Eröffne einen Tisch, deine Freunde sehen ihn hier und setzen sich direkt dazu. Allein spielen geht auch. Bis zu 5 Spieler pro Tisch.</p></div>
     </div>
     ${isBroke() ? reviveBox() : needBank() ? bankBox() : ''}
     <div class="grid2">
-      <div class="panel stack"><h3>Neuer Tisch</h3><p class="muted">Du bekommst einen 5-stelligen Code für deine Freunde. Der Tisch trägt dein Design aus dem Shop.</p>
+      <div class="panel stack"><h3>Neuer Tisch</h3><p class="muted">Deine Freunde sehen deinen Tisch in ihrer Lobby und können direkt mitspielen. Der Tisch trägt dein Design aus dem Shop.</p>
         <div class="row"><button class="btn gold" data-act="create" ${!P?'disabled':''}>Tisch eröffnen</button>
         <button class="btn" data-act="createvip" ${!P?'disabled':''}>⭐ VIP-Tisch</button></div>
         <p class="muted small">VIP-Tisch: Mindesteinsatz ${fmt(VIP_MIN)} Legats.</p></div>
-      <div class="panel stack"><h3>Mit Code beitreten</h3>
-        <div class="row"><div class="field" style="flex:1"><label for="tcode">Tisch-Code</label><input id="tcode" maxlength="5" placeholder="z. B. K7QXM" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></div>
-        <button class="btn" data-act="joincode" style="align-self:flex-end" ${!P?'disabled':''}>Beitreten</button></div></div>
+      <div class="panel stack"><h3>Freunde am Tisch</h3>${list || '<p class="muted">Gerade sitzt keiner deiner Freunde an einem Tisch.</p>'}</div>
     </div>
-    <div class="panel stack"><h3>Freunde am Tisch</h3>${list || '<p class="muted">Gerade sitzt keiner deiner Freunde an einem Tisch.</p>'}</div>
   </div>`;
 }
 function bankBox(){
@@ -11276,7 +11272,7 @@ function renderTableView(){
   const leaveTxt = confirmLeave ? 'Wirklich gehen? Laufender Einsatz ist verloren' : 'Tisch verlassen';
   return `${backBar('Blackjack', (confirmLeave ? '<span class="small" style="color:var(--lose)">Hand läuft: nochmal „Casino“ tippen, um zu gehen</span>' : '<span class="muted small">„Casino“ verlässt den Tisch</span>'))}<div class="felt${vip?' vip':''}" style="${feltStyle(T.owner)}">
     <div class="shoe" aria-hidden="true"></div>
-    <div class="felt-head"><div class="tcode">${vip?'<span class="vipbadge">VIP</span>':''}Tisch-Code <b>${esc(tid)}</b> <button class="btn sm" data-act="copytable">Kopieren</button> <button class="btn sm" data-act="fair">Fairness</button></div>
+    <div class="felt-head"><div class="tcode">${vip?'<span class="vipbadge">VIP</span>':''}<button class="btn sm" data-act="fair">Fairness</button></div>
       <button class="btn sm" data-act="leave">${leaveTxt}</button></div>
     <div class="arc">Blackjack zahlt <em>3 zu 2</em> · Dealer steht auf allen <em>17</em></div>
     <div class="dealer"><div class="who">Dealer</div><div class="hand"><div class="cards">${dealerCards}</div></div>${dScore?`<span class="score">${dScore}</span>`:''}</div>
@@ -11510,7 +11506,7 @@ function renderPlayers(){
   const head = boardScope==='week'
     ? '<th class="r">Woche</th><th class="r">Hände</th><th class="r">Bester</th>'
     : '<th class="r">Vermögen</th><th class="r">Legats</th><th class="r">Euro</th><th class="r">Hände</th><th class="r">S / N / U</th>';
-  const keep = $('fcode')?.value;
+  const keep = $('fsearch')?.value;
   el.innerHTML = `<div class="stack">
     ${nicoShow() ? nicoPanelH() : nicoDoneH() + evPanelH()}
     <div class="panel stack">
@@ -11521,20 +11517,24 @@ function renderPlayers(){
       </div></div>
       <div class="scroll"><table class="board"><thead><tr><th>#</th><th>Spieler</th>${head}<th class="r">Pleiten</th><th class="r">Schulden</th><th class="r">Erfolge</th></tr></thead>
       <tbody>${tr}</tbody></table></div>
-      ${boardMode==='friends' && rows.length<2 ? '<p class="muted">Noch keine Freunde. Tausche unten eure Freundescodes aus.</p>' : ''}
+      ${boardMode==='friends' && rows.length<2 ? '<p class="muted">Noch keine Freunde. Such sie unten unter „Freunde finden“.</p>' : ''}
       <p class="muted small">${boardScope==='week' ? 'Gewinn und Verlust seit Montag. Jeden Montag fängt die Wochenwertung bei null an.' : 'Vermögen = Legats + Euro auf der Bank. S / N / U = gewonnene / verlorene / unentschiedene Hände. Jede Pleite mit Wiederbelebung zählt als Niederlage.'} Tippe auf einen Spieler für sein Profil.</p>
     </div>
     ${ruhmPanelH()}
-    <div class="grid2">
-      <div class="panel stack"><h3>Dein Freundescode</h3><div class="row"><span class="code">${esc(P.code)}</span><button class="btn sm" data-act="copycode">Kopieren</button></div>
-        <p class="muted">Gib diesen Code an Freunde. Sobald einer von euch den Code des anderen eingibt, seid ihr befreundet.</p></div>
-      <div class="panel stack"><h3>Freund hinzufügen</h3>
-        <div class="row"><div class="field" style="flex:1"><label for="fcode">Freundescode</label><input id="fcode" maxlength="6" placeholder="z. B. 7KD2QX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></div>
-        <button class="btn gold" data-act="addfriend" style="align-self:flex-end">Hinzufügen</button></div></div>
-    </div>
+    <div class="panel stack"><h3>Freunde finden</h3>
+      <div class="field"><label for="fsearch">Spieler suchen</label><input id="fsearch" placeholder="Name eingeben" autocomplete="off"></div>
+      <div class="stack" id="fsres"><p class="muted small" style="margin:0">Tipp: Du kannst auch oben bei „Alle“ auf einen Spieler tippen und ihn als Freund hinzufügen.</p></div></div>
   </div>`;
-  if (keep && $('fcode')) $('fcode').value = keep;
+  if (keep && $('fsearch')){ $('fsearch').value = keep; fsFill(); }
 }
+/** Season 2: Freunde per Namen finden statt per Freundescode */
+function fsFill(){
+  const q = ($('fsearch')?.value || '').trim().toLowerCase(), el = $('fsres'); if (!el) return;
+  if (!q){ el.innerHTML = '<p class="muted small" style="margin:0">Tipp: Du kannst auch oben bei „Alle“ auf einen Spieler tippen und ihn als Freund hinzufügen.</p>'; return; }
+  const fr = friendIds(), hits = Object.entries(players).filter(([id, p]) => id !== uid && p?.name && p.name.toLowerCase().includes(q)).slice(0, 8);
+  el.innerHTML = hits.length ? hits.map(([id]) => `<div class="row" style="justify-content:space-between"><button class="pill" data-act="profile" data-id="${esc(id)}">${avH(avOf(id))} ${nameH(id)}</button>${fr.includes(id) ? '<span class="pill good">Befreundet</span>' : `<button class="btn sm gold" data-act="befriend" data-id="${esc(id)}">Hinzufügen</button>`}</div>`).join('') : '<p class="muted small" style="margin:0">Kein Spieler mit diesem Namen.</p>';
+}
+document.addEventListener('input', e => { if (e.target?.id === 'fsearch') fsFill(); });
 function badgesHTML(ach, showLocked){
   return `<div class="badges">${ACH.filter(a => showLocked || ach?.[a[0]]).map(a => `<div class="badge${ach?.[a[0]]?'':' locked'}${a[4]?' shame':''}" title="${esc(a[3])}"><span class="ic">${a[1]}</span><div><b>${esc(a[2])}</b><span>${esc(a[3])}</span></div></div>`).join('') || '<p class="muted">Noch keine Erfolge.</p>'}</div>`;
 }
@@ -12484,7 +12484,7 @@ document.addEventListener('click', async e => {
       if (hit[0]===uid) return toast('Das ist dein eigener Code.');
       if (friendIds().includes(hit[0])) return toast('Ihr seid schon befreundet.');
       withPlayer(d => { d.friends = [...new Set([...(d.friends||[]), hit[0]])]; return true; });
-      if ($('fcode')) $('fcode').value=''; document.activeElement?.blur(); toast('Du bist jetzt mit '+hit[1].name+' befreundet'); renderModal(true); break;
+      if ($('fcode')) $('fcode').value=''; document.activeElement?.blur(); toast('Du bist jetzt mit '+hit[1].name+' befreundet'); renderModal(true); fsFill(); break;
     }
     case 'gift': case 'loan': {
       const v = parseInt($('gamt')?.value, 10);
@@ -12545,7 +12545,6 @@ document.addEventListener('click', async e => {
 document.addEventListener('keydown', e => {
   if (e.key!=='Enter') return;
   if (e.target.id==='tcode') joinByCode(e.target.value);
-  if (e.target.id==='fcode') document.querySelector('[data-act="addfriend"]')?.click();
 });
 
 /* =====================================================================
@@ -12973,7 +12972,7 @@ document.addEventListener('click', e => {
   const v = +b.dataset.v;
   switch (b.dataset.act){
     case 'pkbuy': PK.buy = Math.max(PK_BUY_MIN, Math.min(PK_BUY_MAX, v || PK_BUY_MIN)); ls.set('pkbuy', PK.buy); renderAll(); break;
-    case 'pkcreate': if (confirmBig(PK.buy, 'poker')) pkDo('pkcreate', { buy: PK.buy }, r => { pkWatch(r.pid); SFX.chip(); toast(`Pokertisch ${r.pid} eröffnet. Gib den Code an deine Freunde weiter.`); }); break;
+    case 'pkcreate': if (confirmBig(PK.buy, 'poker')) pkDo('pkcreate', { buy: PK.buy }, r => { pkWatch(r.pid); SFX.chip(); toast('Pokertisch eröffnet. Deine Freunde sehen ihn in der Lobby.'); }); break;
     case 'pkjoin': { const pid = b.dataset.id || String($('pkcode')?.value || '').trim().toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(pid)) { toast('Der Code hat 5 Zeichen.'); break; }
       if (confirmBig(PK.buy, 'poker')) pkDo('pkjoin', { pid, buy: PK.buy }, () => { pkWatch(pid); SFX.chip(); }); break; }
     case 'pkleave': if (PK.leaveAsk !== PK.t?.hand + ':' + PK.id && PK.t?.phase === 'play' && PK.t.order?.includes(uid) && !PK.t.fold?.[uid]){ PK.leaveAsk = PK.t.hand + ':' + PK.id; toast('Deine Hand läuft noch. Tippe nochmal, dann steigst du aus und stehst auf.'); renderAll(); break; }
@@ -13079,7 +13078,7 @@ function pkLobbyHTML(){
   const tables = Object.entries(PK.lobby).filter(([, t]) => t.n > 0).sort((a, b) => (b[1].created || 0) - (a[1].created || 0));
   const fr = new Set(friendIds());
   const row = ([id, t]) => { const who = Object.entries(t.seats || {}).filter(([, s]) => !s.left); const full = who.length >= 6;
-    return `<div class="lobby-item"><span><b>${esc(t.name || 'Pokertisch')}</b> <span class="muted small">· ${id}</span><br><span class="small">${who.map(([u, s]) => `${s.bot ? '🤖 ' : fr.has(u) || u === uid ? '★ ' : ''}${s.bot ? esc(s.name) : nameH(u, s.name)}`).join(', ') || 'leer'} · ${who.length}/6 · ${t.phase === 'play' ? 'Hand läuft' : 'wartet'}</span></span>
+    return `<div class="lobby-item"><span><b>${esc(t.name || 'Pokertisch')}</b><br><span class="small">${who.map(([u, s]) => `${s.bot ? '🤖 ' : fr.has(u) || u === uid ? '★ ' : ''}${s.bot ? esc(s.name) : nameH(u, s.name)}`).join(', ') || 'leer'} · ${who.length}/6 · ${t.phase === 'play' ? 'Hand läuft' : 'wartet'}</span></span>
       <button class="btn sm gold" data-act="pkjoin" data-id="${esc(id)}" ${full || PK.busy || !P ? 'disabled' : ''}>${full ? 'Voll' : 'Hinsetzen'}</button></div>`; };
   return `${backBar('Poker', '<button class="btn sm" data-act="pkrules">Regeln</button>')}<div class="stack">
     <div class="felt pkfelt-lobby" style="${feltStyle(uid)}"><div class="arc">Texas Hold'em · Blinds ${PK_SB} / ${PK_BB} · bis zu 6 Spieler</div>
@@ -13092,13 +13091,8 @@ function pkLobbyHTML(){
     <div class="panel stack pkbotp"><h3>Gegen Bots spielen</h3><p class="muted" style="margin:0">Sofort loslegen, ohne auf Freunde zu warten. Die Bots spielen mit Chips vom Casino, deine Chips kommen wie immer von deinem Konto.</p>
       <div class="row pkbotn" role="group" aria-label="Anzahl Bots">${[1, 2, 3, 4, 5].map(n => `<button class="pill${PK.nbots === n ? ' on' : ''}" data-act="pkbotsn" data-v="${n}" aria-pressed="${PK.nbots === n}">${n} ${n === 1 ? 'Bot' : 'Bots'}</button>`).join('')}</div>
       <div><button class="btn gold" data-act="pkbots" ${!P || PK.busy || (P.balance || 0) < PK.buy ? 'disabled' : ''}>Gegen ${PK.nbots} ${PK.nbots === 1 ? 'Bot' : 'Bots'} spielen</button></div></div>
-    <div class="grid2">
-      <div class="panel stack"><h3>Neuer Tisch mit Freunden</h3><p class="muted">Du bekommst einen 5-stelligen Code für deine Freunde.</p>
-        <div><button class="btn gold" data-act="pkcreate" ${!P || PK.busy || (P.balance || 0) < PK.buy ? 'disabled' : ''}>Tisch eröffnen</button></div></div>
-      <div class="panel stack"><h3>Mit Code beitreten</h3>
-        <div class="row"><div class="field" style="flex:1"><label for="pkcode">Tisch-Code</label><input id="pkcode" maxlength="5" value="${esc(PK.code || '')}" placeholder="z. B. K7QXM" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></div>
-        <button class="btn" data-act="pkjoin" style="align-self:flex-end" ${!P || PK.busy ? 'disabled' : ''}>Hinsetzen</button></div></div>
-    </div>
+    <div class="panel stack"><h3>Neuer Tisch mit Freunden</h3><p class="muted">Dein Tisch steht dann unten bei „Offene Tische“, deine Freunde setzen sich direkt dazu.</p>
+      <div><button class="btn gold" data-act="pkcreate" ${!P || PK.busy || (P.balance || 0) < PK.buy ? 'disabled' : ''}>Tisch eröffnen</button></div></div>
     <div class="panel stack"><h3>Offene Tische</h3>${tables.length ? tables.map(row).join('') : '<p class="muted">Gerade ist kein Pokertisch offen. Eröffne einen!</p>'}</div>
   </div>`;
 }
@@ -13139,7 +13133,7 @@ function pkTableHTML(){
   }
   // what you can do
   let acts = '';
-  const waitTxt = t.phase === 'wait' ? (seats.length < 2 ? 'Warte auf Mitspieler. Gib deinen Freunden den Code ' + esc(PK.id) + '.' : 'Gleich geht es los …')
+  const waitTxt = t.phase === 'wait' ? (seats.length < 2 ? 'Warte auf Mitspieler. Deine Freunde sehen den Tisch in der Poker-Lobby.' : 'Gleich geht es los …')
     : t.phase === 'show' ? 'Gleich kommt die nächste Hand …'
     : !t.order?.includes(uid) ? 'Du bist ab der nächsten Hand dabei.'
     : t.fold?.[uid] ? 'Du bist ausgestiegen. Die Hand läuft noch …'
@@ -13160,7 +13154,7 @@ function pkTableHTML(){
   return `${backBar('Poker', '<button class="btn sm" data-act="pkrules">Regeln</button>')}
   <div class="pkstats"><div class="stat"><small>Deine Chips</small><b class="num">${fmt(me?.stack || 0)} ℒ</b></div><div class="stat"><small>Bilanz am Tisch</small><b class="num" style="color:${net > 0 ? 'var(--win)' : net < 0 ? 'var(--lose)' : 'inherit'}">${sgn(net)}</b></div><div class="stat"><small>Hand</small><b class="num">${t.hand || 0}</b></div></div>
   <div class="pktable" style="${feltStyle(t.owner)}">
-    <div class="pkhead"><span class="tcode">Tisch <b>${esc(PK.id)}</b> <button class="btn sm" data-act="pkcopy">Kopieren</button></span><button class="btn sm" data-act="pkleave" ${PK.busy ? 'disabled' : ''}>${leaveTxt}</button></div>
+    <div class="pkhead"><span class="tcode"></span><button class="btn sm" data-act="pkleave" ${PK.busy ? 'disabled' : ''}>${leaveTxt}</button></div>
     <div class="pkcenter"><div class="pkstreet">${t.phase === 'wait' ? 'Warten auf Spieler' : show ? (Object.keys(t.result?.show || {}).length ? 'Showdown' : 'Hand vorbei') : PK_STREETS[Math.min(t.street || 0, 4)]}</div>
       <div class="pkboard">${board}</div>
       <div class="pkpot num">${show ? 'Pot verteilt' : `Pot ${fmt(pot)} ℒ`}</div></div>
@@ -13272,7 +13266,7 @@ function trailer24Open(then){
     <div class="sc" data-s="4"><div class="t-names"><span class="nm-gold">${myName}</span><span class="nm-neon">${myName}</span><span class="nm-regenbogen">${myName}</span><span class="nm-legat">${myName}</span></div><div class="t-cap">Namens-Designs im Shop<small>Von Gold bis Legat, alle sehen es</small></div></div>
     <div class="sc" data-s="5"><div class="t-heute"><div><small>Umsatz heute</small><b>1.284.500 ℒ</b></div><div><small>Wer am meisten gewinnt</small><b>🥇 +48.200 ℒ</b></div><div><small>Aktuelles</small><b style="font-size:18px">💰 gewinnt 25.000 ℒ bei Crash</b></div></div><div class="t-cap">Heute im Casino<small>Neu auf der Startseite</small></div></div>
     <div class="sc" data-s="6"><div class="t-feats"><div><span>Croupier Kalle</span> mit Untertiteln</div><div><span>Einsatz</span> mit − / + und Schieberegler</div><div><span>Haptik</span> auf dem iPhone</div></div></div>
-    <div class="sc t-end" data-s="7"><div><h1>Ab an den Tisch</h1><p>Eröffne einen Pokertisch und gib den Code an deine Freunde.</p><button class="btn gold" data-tr="go">Poker spielen</button><div style="margin-top:12px"><button class="btn sm" data-tr="close">Später</button></div></div></div>
+    <div class="sc t-end" data-s="7"><div><h1>Ab an den Tisch</h1><p>Eröffne einen Pokertisch, deine Freunde setzen sich direkt dazu.</p><button class="btn gold" data-tr="go">Poker spielen</button><div style="margin-top:12px"><button class="btn sm" data-tr="close">Später</button></div></div></div>
     <canvas class="trcv"></canvas>
     <button class="t-skip" data-tr="skip" hidden>Überspringen</button>
     <div class="t-bar"></div>
