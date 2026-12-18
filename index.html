@@ -1735,6 +1735,7 @@ html.stkopen body{overflow:hidden}
 .grow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .grow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .gone{display:grid}
+.s2more>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(226,86,94,.1);border:1.5px dashed rgba(226,86,94,.55)}.s2more>summary:hover{background:rgba(226,86,94,.16)}.s2m-t{display:flex;flex-direction:column;gap:2px;min-width:0}.s2m-t b{font:700 18px var(--f-display,Georgia),serif}.s2m-t small{color:var(--muted);font-size:13px}.s2m-b{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#e2565e;color:#fff;font-weight:700;font-size:14px}.s2m-b i{font-style:normal;transition:transform .2s}.s2more[open] .s2m-b i{transform:rotate(180deg)}.s2more[open]>summary{margin-bottom:12px}.s2more .s2m-c,.s2more[open] .s2m-o{display:none}.s2more[open] .s2m-c{display:inline}
 .hmore>summary{list-style:none;cursor:pointer}.hmore>summary::-webkit-details-marker{display:none}.hmore>summary h4{justify-content:flex-start;gap:8px}.hmore>summary h4::after{content:"▾";transition:transform .2s;margin-left:auto}.hmore[open]>summary h4::after{transform:rotate(180deg)}.hmore>summary h4 small{display:inline}.hmore:not([open])>summary h4{margin:0}
 .grow3 .tile,.grow2 .tile{grid-column:auto;flex-direction:column}
 .grow3 .tile .art,.grow2 .tile .art{width:auto;height:120px;min-height:0;flex:none;border-right:0;border-bottom:1px solid var(--line)}
@@ -1792,7 +1793,7 @@ html.stkopen body{overflow:hidden}
 details.zmore summary,details.zfold summary{cursor:pointer;color:var(--muted);font-weight:700;font-size:13px}
 details.zfold summary h3{margin:0}
 .ztag{display:inline-block;font:800 11px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
-/* 3.1 Luck Booster */
+/* 3.1 Win Booster */
 .zboost{background:linear-gradient(135deg,rgba(121,216,162,.12),rgba(0,0,0,0) 60%),var(--rail-2)}
 .zspr{background:linear-gradient(135deg,rgba(224,90,122,.14),rgba(0,0,0,0) 60%),var(--rail-2)}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -1999,6 +2000,7 @@ body.nicomode .wallet>div:first-child b{color:#cfa8ff}
     <div id="g-plinko" hidden></div>
     <div id="g-gshow" hidden></div>
     <div id="g-xloot" hidden></div>
+    <div id="g-bacc" hidden></div>
     <div id="g-horses" hidden></div>
     <div id="g-sports" hidden></div>
     <div id="g-hilo" hidden></div>
@@ -3868,7 +3870,7 @@ const verNum = v => (v||'0').split('.').map(Number).reduce((a,x,i) => a + x * Ma
 let seenBefore = null;
 let game = null;            // null = Casino-Startseite, 'bj', 'roulette', 'slots', 'horses', 'sports'
 let hold = 0;               // Gewinn, der erst nach der Animation im Kontostand erscheint
-const GAME_NAMES = { bj:'Blackjack', roulette:'Roulette', slots:'Automat', loot:'Advanced Loot', lite:'Loot Lite', rubbel:'Rubbellose', plinko:'Plinko', gshow:'Glücksrad-Show', xloot:'Christmas Loot', mduel:'Mines-Duell', horses:'Pferderennen', sports:'Sportwette', wheel:'Glücksrad', hilo:'Higher Lower', coinflip:'Coin Flip', crash:'Crash', mines:'Mines', tipp:'Tipprunde', duel:'Freundeswette', loono:'Loono', kisten:'Kisten', poker:'Poker', tegel:'Tegel' };
+const GAME_NAMES = { bj:'Blackjack', roulette:'Roulette', slots:'Automat', loot:'Advanced Loot', lite:'Loot Lite', rubbel:'Rubbellose', plinko:'Plinko', gshow:'Glücksrad-Show', xloot:'Christmas Loot', bacc:'Baccarat', mduel:'Mines-Duell', horses:'Pferderennen', sports:'Sportwette', wheel:'Glücksrad', hilo:'Higher Lower', coinflip:'Coin Flip', crash:'Crash', mines:'Mines', tipp:'Tipprunde', duel:'Freundeswette', loono:'Loono', kisten:'Kisten', poker:'Poker', tegel:'Tegel' };
 ACH.splice(ACH.length - 2, 0,
   ['r_num','🎯','Volltreffer','Beim Roulette eine einzelne Zahl getroffen'],
   ['jackpot','7️⃣','Jackpot','Am Automaten drei Siebenen gedreht'],
@@ -7887,8 +7889,8 @@ function suspicious(p){
     if (L[i-1].B + L[i].b === L[i].B && L[i-1].E + L[i].e === L[i].E) continue;
     // 08.12.: bis dahin buchte der Server einen Booster-Bonus beim Automaten mitten zwischen den Drehs.
     // Einträge derselben Aktion (gleiche Zeit) zählen darum zusammen
-    let j = i, b = L[i].b, e = L[i].e, boost = /^(Luck Booster|Max Spezial Spritze)/.test(L[i].r || '');
-    while (j + 1 < L.length && L[j+1].t === L[i].t){ j++; b += L[j].b; e += L[j].e; boost ||= /^(Luck Booster|Max Spezial Spritze)/.test(L[j].r || ''); }
+    let j = i, b = L[i].b, e = L[i].e, boost = /^(Luck Booster|Win Booster|Max Spezial Spritze)/.test(L[i].r || '');
+    while (j + 1 < L.length && L[j+1].t === L[i].t){ j++; b += L[j].b; e += L[j].e; boost ||= /^(Luck Booster|Win Booster|Max Spezial Spritze)/.test(L[j].r || ''); }
     if (!boost || L[i-1].B + b !== L[j].B || L[i-1].E + e !== L[j].E) return true;
     i = j;
   }
@@ -9749,7 +9751,7 @@ function passHTML(){
     const half = (pm) => { const r = pm ? premReward(t) : passReward(t, s.mon), got = (pm ? s.pg : s.g).includes(t), ready = t <= s.tier && !got && (!pm || s.pm);
       const inner = `${passRewardH(r, !pm && t === PASS_N)}${ready ? '<em class="zt-go">Abholen</em>' : pm && !s.pm ? '<em class="zt-lock">🔒</em>' : got ? '<em class="zt-ok">✓</em>' : ''}`, cls = `zh${pm ? ' zh-p' : ''}${got ? ' got' : ''}${ready ? ' ready' : ''}${pm && !s.pm ? ' lock' : ''}`;
       return ready ? `<button class="${cls}" data-act="passclaim" data-t="${t}"${pm ? ' data-pm="1"' : ''}>${inner}</button>` : `<div class="${cls}">${inner}</div>`; };
-    return `<div class="ztier${t <= s.tier ? ' reached' : ''}${next ? ' next' : ''}${t === PASS_N ? ' last' : ''}"><span class="zt-n">${t}</span>${PASS_BOOST[t] ? `<i class="zt-b" title="Luck Booster ${BST.r[PASS_BOOST[t]].n}">🍀</i>` : ''}${half(false)}${half(true)}</div>`; }).join('');
+    return `<div class="ztier${t <= s.tier ? ' reached' : ''}${next ? ' next' : ''}${t === PASS_N ? ' last' : ''}"><span class="zt-n">${t}</span>${PASS_BOOST[t] ? `<i class="zt-b" title="Win Booster ${BST.r[PASS_BOOST[t]].n}">🍀</i>` : ''}${half(false)}${half(true)}</div>`; }).join('');
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Saison-Pass ${esc(monthName(s.mon))}</h2><button class="btn sm" data-act="closemodal">Schließen</button></div>
     <p class="muted" style="margin:0">Jedes XP in diesem Monat zählt. Alle ${fmt(PASS_XP)} XP gibt es eine Stufe, die Belohnung holst du hier ab. Am 1. startet eine neue Saison, nicht Abgeholtes verfällt dann.</p>
     <div class="zbar"><i style="width:${(s.done ? 100 : (s.tier + s.cur / PASS_XP) / PASS_N * 100).toFixed(1)}%"></i></div>
@@ -9870,7 +9872,7 @@ const XMAS_END = Date.UTC(2026, 11, 26, 23, 0), XFREE_END = Date.UTC(2026, 11, 2
 const xmasOn = () => Date.now() < XMAS_END;
 const xfreeReady = () => !!P && Date.now() < XFREE_END && P.xlos !== tgDay();
 let renderRubbel = () => {}, renderPlinko = () => {}, xmasAway = () => {};
-let renderGshow = () => {}, renderXloot = () => {}, gsSrvDone = () => {};   // 3.6
+let renderGshow = () => {}, renderXloot = () => {}, gsSrvDone = () => {}, renderBacc = () => {};   // 3.6
 const GS_T = { '1': { m: 1, c: '#3d6fd8', l: '1' }, '2': { m: 2, c: '#d8a43d', l: '2' }, '5': { m: 5, c: '#2f9e6a', l: '5' }, '10': { m: 10, c: '#8a4fd6', l: '10' }, kiste: { c: '#c0392b', l: '🎁' }, rad: { c: '#e0457b', l: '🎡' } };
 const GS_KEYS = ['1', '2', '5', '10', 'kiste', 'rad'];
 const GS_NAMES = { '1': 'Feld 1', '2': 'Feld 2', '5': 'Feld 5', '10': 'Feld 10', kiste: 'Schatzkiste', rad: 'Multi-Rad' };
@@ -10502,7 +10504,7 @@ function gsMount(){
       <p><b>Top-Feld:</b> In etwa jeder dritten Runde leuchtet nach Einsatzschluss ein Feld pink auf und bekommt ×2 bis ×5 extra. Landet das Rad dort, wird dein Gewinn auf diesem Feld vervielfacht.</p>
       <p><b>🎁 Schatzkiste:</b> Wer darauf gesetzt hat, wählt eine von 5 Kisten mit ×5, ×10, ×15, ×25 und ×60 (für jeden anders gemischt). Wer nicht wählt, bekommt nach 10 Sekunden eine zufällige.</p>
       <p><b>🎡 Multi-Rad:</b> Ein kleines Rad dreht sich für alle, die darauf gesetzt haben: ×10 bis ×50.</p>
-      <p>Einsatz 100 bis 500.000 ℒ pro Runde. Der Server dreht das Rad, alle sehen dasselbe Ergebnis. Luck Booster und Power Hour gelten hier nicht.</p>
+      <p>Einsatz 100 bis 500.000 ℒ pro Runde. Der Server dreht das Rad, alle sehen dasselbe Ergebnis. Win Booster und Power Hour gelten auch hier.</p>
     </details></div>
     <div class="ov" id="ov" hidden><div class="ovc" id="ovc"></div></div>`;
   const $g = id => GSW.root.getElementById(id);
@@ -10653,7 +10655,7 @@ const XL_CSS = `${SHARED_CSS}
 .btn.on{background:var(--gold);color:#3a1d00}
 .spin{width:72px;height:72px;padding:0;border-radius:50%;border:0;background:radial-gradient(circle at 40% 30%,#ff8a8f,#b3121c 70%);color:#fff;font-size:28px;box-shadow:0 5px 0 #6a0a10,0 0 0 4px rgba(255,255,255,.12)}
 .spin:disabled,.buy:disabled{filter:grayscale(.5) brightness(.8)}
-@media(max-width:560px){.ctl{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.buy{width:52px;height:52px}.spin{width:62px;height:62px}.side{grid-column:1/-1;grid-row:2;flex-direction:row}.side .btn{flex:1}.bar h2{font-size:22px;line-height:.95}}
+@media(max-width:560px){.ctl{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.buy{width:52px;height:52px}.spin{width:62px;height:62px}.side{grid-column:1/-1;grid-row:2;flex-direction:row}.side .btn{flex:1}.bar{flex-wrap:wrap;justify-content:space-between}.bar h2{order:3;flex-basis:100%;text-align:center;font-size:34px}}
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,8,15,.7);z-index:50;padding:16px}.ov[hidden]{display:none}
 .ovc{text-align:center;padding:24px 30px;border-radius:24px;background:radial-gradient(circle at 50% 0%,#b3121c,#3b0710);box-shadow:0 0 0 3px #c9963b,0 30px 80px rgba(0,0,0,.7);max-width:420px}
 .ovc h2{margin:0;font:700 40px/1 var(--fest);color:#fff}.ovc b{display:block;margin-top:8px;font:800 30px var(--num);color:var(--gold)}
@@ -10775,6 +10777,147 @@ renderXloot = () => {
   if (!XLS.mounted) xlMount();
   xlRender();
 };
+
+/* ===== Season 2: Baccarat (Punto Banco, Server: functions/bacc.js) ===== */
+{
+const BC_CHIPS = [[100, '#2b7bd6', '100'], [500, '#7b3fd6', '500'], [1000, '#d63a3a', '1K'], [5000, '#1a9a5a', '5K'], [10000, '#e0a020', '10K'], [50000, '#222', '50K']];
+const BC_MIN = 100, BC_MAX = 50000;
+const BCS = { root: null, mounted: false, chip: ls.get('bcchip', 1000), bets: {}, last: null, busy: false, road: ls.get('bcroad', []), msg: 'Setz deine Chips', res: null };
+const BC_SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
+const bcVal = c => { const i = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'].indexOf(c.r); return i >= 9 ? 0 : i + 1; };
+const bcTot = h => h.reduce((a, c) => a + bcVal(c), 0) % 10;
+const bcSum = o => Object.values(o).reduce((a, b) => a + b, 0);
+const bcHere = () => game === 'bacc' && BCS.mounted;
+const BC_CSS = `${SHARED_CSS}
+:host{--gold:#f6c445;--red:#e2565e;--ink:#fff6ec;--mut:#c9c0b4;--blue:#4fa3ff}
+.bc{max-width:820px;margin:0 auto;border-radius:24px;padding:10px 10px 18px;background:radial-gradient(90% 55% at 50% -8%,rgba(200,50,63,.32),transparent 70%),radial-gradient(120% 70% at 50% 0%,#1e2a22,#17110d 72%)}
+.bar h2{font:400 clamp(28px,6vw,42px)/1 Limelight,Georgia,serif;color:#fff}
+.felt{position:relative;margin-top:10px;border-radius:26px;padding:14px;background:radial-gradient(130% 100% at 50% 0%,#1d6b4c,#0e3f2d 60%,#0a2a20);box-shadow:inset 0 0 0 3px #5c0b14,inset 0 0 0 5px rgba(226,86,94,.5),0 20px 40px rgba(0,0,0,.45)}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hand{text-align:center;padding:10px 6px 14px;border-radius:18px;background:rgba(0,0,0,.18);transition:box-shadow .3s}
+.hand h3{margin:0 0 8px;font:700 13px Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.hand.p h3{color:#9fd0ff}.hand.b h3{color:#ffb3b8}
+.hand.won{box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(246,196,69,.4)}
+.cards{display:flex;justify-content:center;gap:6px;min-height:96px;align-items:center}
+.cd{width:62px;height:88px;border-radius:8px;background:#fbf8f1;color:#1b1b1f;position:relative;box-shadow:0 4px 10px rgba(0,0,0,.45);font:700 22px/1 'Bodoni Moda',Georgia,serif;padding:6px 7px;text-align:left;animation:deal .35s cubic-bezier(.3,1.2,.5,1) both}
+.cd.r{color:#c4382a}.cd i{position:absolute;right:7px;bottom:6px;font-style:normal;font-size:26px}
+.cd.side{transform:rotate(90deg);margin:0 12px;animation:deal2 .35s both}
+@keyframes deal{from{transform:translate(0,-60px) rotate(-8deg);opacity:0}}
+@keyframes deal2{from{transform:translate(0,-60px) rotate(60deg);opacity:0}to{transform:rotate(90deg)}}
+.tot{display:inline-block;margin-top:8px;font:700 22px 'IBM Plex Mono',monospace;background:rgba(0,0,0,.35);border-radius:999px;padding:2px 14px;min-width:46px}
+.msg{text-align:center;min-height:30px;margin:12px 0 4px;font:400 22px Limelight,Georgia,serif;color:var(--gold)}
+.spots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.spot{position:relative;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.15);padding:12px 6px;cursor:pointer;text-align:center;min-height:80px;color:var(--ink)}
+.spot b{display:block;font:800 16px Manrope,sans-serif;letter-spacing:.04em}.spot small{color:var(--mut);font-size:12px}
+.spot.p{border-color:var(--blue)}.spot.p b{color:#9fd0ff}.spot.b{border-color:var(--red)}.spot.b b{color:#ffb3b8}.spot.t{border-color:#3fd27a}
+.spot.pp,.spot.bp{min-height:60px}
+.spot .chipon{position:absolute;right:8px;top:8px;font:700 11px 'IBM Plex Mono',monospace;background:var(--gold);color:#3a1d00;border-radius:999px;padding:2px 8px}
+.spot:disabled{cursor:default;opacity:1}
+.ctrl{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(10,8,12,.6);border:1px solid rgba(226,86,94,.35);border-radius:18px;padding:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{width:46px;height:46px;border-radius:50%;padding:0;border:3px dashed rgba(255,255,255,.7);font:700 12px 'IBM Plex Mono',monospace;color:#fff;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.chip[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;background:rgba(255,255,255,.08);color:var(--ink);font:700 14px Manrope,sans-serif}
+.btn.go{background:linear-gradient(#ff7a80,#b3121c);min-width:120px}
+.btn:disabled{opacity:.45;cursor:default}
+.road{margin-top:12px;display:flex;gap:4px;flex-wrap:wrap}
+.road i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 11px Manrope,sans-serif;font-style:normal;color:#fff}
+.road .P{background:#2b6fd1}.road .B{background:#c4382a}.road .T{background:#1a9a5a}
+.panel{margin-top:14px;border-radius:16px;padding:12px 14px;background:rgba(0,0,0,.3);color:var(--mut);font-size:14px}
+.panel summary{cursor:pointer;color:var(--ink);font-weight:800}
+@media(max-width:560px){.bar{flex-wrap:wrap;justify-content:space-between}.bar h2{order:3;flex-basis:100%;text-align:center;font-size:34px}.felt{padding:10px}.hands{gap:6px}.cards{gap:4px;min-height:70px}.cd{width:40px;height:58px;font-size:16px;padding:4px 5px;border-radius:6px}.cd i{font-size:17px;right:4px;bottom:3px}.cd.side{margin:0 9px}.spot{padding:10px 4px;min-height:66px}.spot b{font-size:13px;letter-spacing:0}.spot small{font-size:11px}.msg{font-size:18px}.ctrl{justify-content:center}.acts{width:100%}.acts .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.cd,.cd.side{animation:none}}`;
+const bcCard = (c, side) => `<div class="cd${c.s === 'h' || c.s === 'd' ? ' r' : ''}${side ? ' side' : ''}">${c.r}<i>${BC_SUIT[c.s]}</i></div>`;
+function bcMount(){
+  BCS.mounted = true;
+  BCS.root.innerHTML = `<style>${BC_CSS}</style><div class="wrap bc">
+    <div class="bar"><button id="back">← Casino</button><h2>Baccarat</h2><div class="bal"><span>Legats</span><b id="bal"></b></div></div>
+    <div class="felt">
+      <div class="hands">
+        <div class="hand p" id="hp"><h3>Spieler</h3><div class="cards" id="cp"></div><span class="tot" id="tp">–</span></div>
+        <div class="hand b" id="hb"><h3>Bank</h3><div class="cards" id="cb"></div><span class="tot" id="tb">–</span></div>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="spots">
+        <button class="spot pp" data-s="pp"><b>Spieler-Paar</b><small>zahlt 11 : 1</small></button>
+        <button class="spot t" data-s="t"><b>Unentschieden</b><small>zahlt 8 : 1</small></button>
+        <button class="spot bp" data-s="bp"><b>Bank-Paar</b><small>zahlt 11 : 1</small></button>
+        <button class="spot p" data-s="p"><b>Spieler</b><small>zahlt 1 : 1</small></button>
+        <span></span>
+        <button class="spot b" data-s="b"><b>Bank</b><small>zahlt 0,95 : 1</small></button>
+      </div>
+    </div>
+    <div class="ctrl"><div class="chips" id="chips"></div>
+      <div class="acts"><button class="btn" id="clear">Löschen</button><button class="btn" id="again">Wiederholen</button><button class="btn go" id="deal">Austeilen</button></div></div>
+    <div class="road" id="road" aria-label="Letzte Runden"></div>
+    <details class="panel"><summary>Regeln</summary>
+      <p>Spieler und Bank bekommen je zwei Karten. Asse zählen 1, 2 bis 9 ihren Wert, 10 und Bilder 0. Gezählt wird nur die Einerstelle (7 + 8 = 15 zählt 5). Bei 8 oder 9 ist sofort Schluss („Natural“). Sonst zieht der Spieler bei 0 bis 5 eine dritte Karte, die Bank zieht nach festen Regeln. Du entscheidest nur, worauf du setzt.</p>
+      <p>Spieler zahlt 1 : 1, Bank 0,95 : 1 (5 % Provision), Unentschieden 8 : 1 (bei Unentschieden gibt es Einsätze auf Spieler und Bank zurück), Paare 11 : 1. 8 Kartendecks, jede Runde neu gemischt. Einsatz ${fmt(BC_MIN)} bis ${fmt(BC_MAX)} ℒ pro Runde. Der Server teilt aus. Win Booster und Power Hour gelten.</p>
+    </details></div>`;
+  const $b = id => BCS.root.getElementById(id);
+  $b('back').onclick = goHome;
+  BCS.root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.classList.contains('chip')){ BCS.chip = +b.dataset.v; savePref('bcchip', BCS.chip); return bcRender(); }
+    if (b.dataset.s && !BCS.busy){
+      const s = bcSum(BCS.bets);
+      if (s + BCS.chip > BC_MAX){ BCS.msg = `Höchstens ${fmt(BC_MAX)} ℒ pro Runde`; return bcRender(); }
+      if (s + BCS.chip > balNow()){ BCS.msg = 'Nicht genug Legats'; return bcRender(); }
+      BCS.bets[b.dataset.s] = (BCS.bets[b.dataset.s] || 0) + BCS.chip; BCS.msg = ''; SFX.chip(); return bcRender();
+    }
+    if (b.id === 'clear'){ BCS.bets = {}; return bcRender(); }
+    if (b.id === 'again' && BCS.last){ BCS.bets = { ...BCS.last }; BCS.msg = ''; return bcRender(); }
+    if (b.id === 'deal') bcDeal();
+  });
+  BCS.msg = 'Setz deine Chips';
+}
+function bcRender(){
+  if (!BCS.root || !BCS.mounted) return;
+  const $b = id => BCS.root.getElementById(id), s = bcSum(BCS.bets);
+  const bt = fmtL(balNow() - (BCS.busy ? 0 : s)); if ($b('bal').textContent !== bt) $b('bal').textContent = bt;
+  const ch = BC_CHIPS.map(([v, c, l]) => `<button class="chip" style="background:${c}" data-v="${v}" aria-pressed="${BCS.chip === v}">${l}</button>`).join('');
+  if ($b('chips').innerHTML !== ch) $b('chips').innerHTML = ch;
+  BCS.root.querySelectorAll('.spot').forEach(el => { const a = BCS.bets[el.dataset.s]; el.querySelector('.chipon')?.remove(); if (a) el.insertAdjacentHTML('beforeend', `<span class="chipon">${fmt(a)}</span>`); el.disabled = BCS.busy; });
+  $b('deal').disabled = BCS.busy || !s; $b('clear').disabled = BCS.busy || !s; $b('again').disabled = BCS.busy || !BCS.last || !!s;
+  $b('msg').textContent = BCS.msg;
+  const rd = BCS.road.slice(-40).map(x => `<i class="${x}">${x === 'P' ? 'S' : x === 'B' ? 'B' : 'U'}</i>`).join(''); if ($b('road').innerHTML !== rd) $b('road').innerHTML = rd;
+}
+const bcWait = ms => new Promise(r => setTimeout(r, ms));
+async function bcDeal(){
+  const bets = { ...BCS.bets }, total = bcSum(bets);
+  if (BCS.busy || !total) return;
+  if (total < BC_MIN){ BCS.msg = `Mindestens ${fmt(BC_MIN)} ℒ pro Runde`; return bcRender(); }
+  const err = betError(total, BC_MIN, BC_MAX); if (err){ BCS.msg = err; return bcRender(); }
+  BCS.busy = true; BCS.msg = ''; bcRender();
+  const $b = id => BCS.root.getElementById(id);
+  $b('hp').classList.remove('won'); $b('hb').classList.remove('won'); $b('cp').innerHTML = $b('cb').innerHTML = ''; $b('tp').textContent = $b('tb').textContent = '–';
+  let o;
+  try { o = await kasse('bacc', { bets }); }
+  catch (e){ BCS.busy = false; BCS.msg = e.message; bcRender(); return; }
+  const { g, pay } = o; hold = pay; renderAll();
+  try {
+    BCS.last = bets; BCS.bets = {};
+    const P = [], B = [], show = !!BCS.root && game === 'bacc';
+    const give = async (h, c, el, t, side) => { h.push(c); if (show){ $b(el).insertAdjacentHTML('beforeend', bcCard(c, side)); $b(t).textContent = bcTot(h); SFX.card(); await bcWait(560); } };
+    await give(P, g.P[0], 'cp', 'tp'); await give(B, g.B[0], 'cb', 'tb'); await give(P, g.P[1], 'cp', 'tp'); await give(B, g.B[1], 'cb', 'tb');
+    if (g.P.length < 3 && g.B.length < 3 && (bcTot(P) >= 8 || bcTot(B) >= 8)){ BCS.msg = 'Natural!'; bcRender(); await bcWait(500); }
+    if (g.P[2]) await give(P, g.P[2], 'cp', 'tp', true);
+    if (g.B[2]) await give(B, g.B[2], 'cb', 'tb', true);
+    if (g.w !== 'T') $b(g.w === 'P' ? 'hp' : 'hb').classList.add('won');
+    const net = pay - total;
+    BCS.msg = (g.w === 'P' ? 'Spieler gewinnt' : g.w === 'B' ? 'Bank gewinnt' : 'Unentschieden') + (g.pp || g.bp ? ' · Paar!' : '') + (net > 0 ? ` · +${fmt(net)} ℒ` : net < 0 ? ` · ${fmt(net)} ℒ` : ' · Einsatz zurück');
+    BCS.road = [...BCS.road, g.w].slice(-60); ls.set('bcroad', BCS.road);
+    if (net > 0){ SFX.win(); buzz(20); } else if (net < 0) SFX.lose(); else SFX.push();
+  } finally { hold = 0; BCS.busy = false; renderAll(); bcRender(); }
+}
+renderBacc = () => {
+  const host = document.getElementById('g-bacc'); if (!host) return;
+  if (!BCS.root) BCS.root = host.attachShadow({ mode: 'open' });
+  if (!BCS.mounted) bcMount();
+  bcRender();
+};
+}
 }
 
 /* ---------- Casino home ---------- */
@@ -10793,8 +10936,8 @@ function s2catView(TL){
   const sec = (h, x) => `<section class="gsec">${h ? `<h4>${h}</h4>` : ''}<div class="grow2">${x}</div></section>`;
   if (HCAT.v === 'tisch') return `<div class="tiles2">${back('Tischspiele')}${sec('Mit Freunden am Tisch', TL.bj() + TL.poker())}${sec('Klassiker', TL.bacc() + TL.roulette() + TL.hilo())}</div>`;
   if (HCAT.v === 'slots') return `<div class="tiles2">${back('Slots')}${sec('Automaten', TL.slots() + TL.plinko())}${sec('Loot-Automaten', TL.lite() + TL.xloot() + TL.loot() + TL.nextloot())}</div>`;
-  return `<div class="tiles2">${back('Weitere Spiele')}${sec('Live', TL.gshow() + TL.crash())}${sec('Schnell und spannend', TL.mines() + TL.tegel())}${xmasOn() ? sec('Bis 26.12.', TL.rubbel()) : ''}<section class="gsec"><h4>Sammeln</h4><div class="gone">${TL.kisten()}</div></section>
-    <details class="gsec hmore" id="hmore"${HMORE.open ? ' open' : ''}><summary><h4>Selten gespielt <small>4 Spiele</small></h4></summary><div class="grow2">${TL.loono() + TL.horses() + TL.sports() + TL.tipp()}</div></details></div>`;
+  return `<div class="tiles2">${back('Weitere Spiele')}<section class="gsec"><h4>Sammeln</h4><div class="gone">${TL.kisten()}</div></section>${sec('Live', TL.gshow() + TL.crash())}${sec('Schnell und spannend', TL.mines() + TL.tegel())}${xmasOn() ? sec('Bis 26.12.', TL.rubbel()) : ''}
+    <details class="gsec hmore s2more" id="hmore"${HMORE.open ? ' open' : ''}><summary><span class="s2m-t"><b>Mehr</b><small>Loono, Pferderennen, Sportwetten, Tipprunde</small></span><span class="s2m-b"><span class="s2m-o">4 Spiele zeigen</span><span class="s2m-c">Zuklappen</span><i>▾</i></span></summary><div class="grow2">${TL.loono() + TL.horses() + TL.sports() + TL.tipp()}</div></details></div>`;
 }
 function renderHome(){
   const el = $('home');
@@ -10824,7 +10967,7 @@ function renderHome(){
     tegel: () => tile('tegel', 'Tegel', 'Das Wort des Tages: 5 Buchstaben, 6 Versuche', tgTilesH('TEGEL', '20120'), tgTileExtra()),
     rubbel: () => tile('rubbel', 'Weihnachtslose', 'Freirubbeln bis zum 26.12.: jeden Tag ein Gratis-Los, dazu Glühwein- und Goldstern-Lose', `<div class="minirb"><b>Weihnachtslos</b><span>${'<i></i>'.repeat(3)}</span><small>★ bis 100.000 ℒ ★</small></div>`, xfreeReady() ? '<span class="pill good">🎁 Dein Tageslos wartet</span>' : ''),
     plinko: () => tile('plinko', 'Plinko', xmasOn() ? 'Weihnachtskugeln durchs Lichterbrett, bis ×150' : 'Kugel fallen lassen, bis ×150', `<svg class="minipl" viewBox="0 0 120 80" aria-hidden="true">${[0,1,2,3,4].map(r => [...Array(r + 3)].map((_, i) => `<circle cx="${60 + (i - (r + 2) / 2) * 16}" cy="${12 + r * 14}" r="2.6" fill="${xmasOn() ? ['#ffd76a','#ff6b6b','#7be0a0','#fff3d6'][(r + i) % 4] : '#d1ad62'}"/>`).join('')).join('')}<circle cx="68" cy="33" r="5.5" fill="${xmasOn() ? '#e0263a' : '#ffd45a'}"/></svg>`),
-    bacc: () => tile('bacc', 'Baccarat', 'Spieler oder Bank: wer näher an die 9 kommt, gewinnt', `<div class="s2bacc"><i style="border-color:#4fa3ff;color:#9fd0ff">Spieler</i><i style="border-color:#ff5d6c;color:#ffb3b8">Bank</i></div>`, '<span class="pill">Neu in Season 2</span>').replace('data-act="game"', 'data-act="game" data-soon="1"'),
+    bacc: () => tile('bacc', 'Baccarat', 'Spieler oder Bank: wer näher an die 9 kommt, gewinnt', `<div class="s2bacc"><i style="border-color:#4fa3ff;color:#9fd0ff">Spieler</i><i style="border-color:#ff5d6c;color:#ffb3b8">Bank</i></div>`, '<span class="pill">Neu in Season 2</span>'),
     nextloot: () => `<div class="tile s2soon" aria-disabled="true"><div class="art" aria-hidden="true"><div class="miniloot"><i>???</i><i class="big">LOOT</i><i>BALD</i></div></div><div class="tinfo"><b>Neues Loot-Spiel</b><span>Kommt bald</span></div></div>`,
     xloot: () => tile('xloot', 'Christmas Loot', 'Gleiche Symbole überall, sie platzen und rutschen nach, Freispiele mit Bonus-Kugeln', `<div class="minixl"><span class="tree">🎄</span><b>Christmas<span>Loot</span></b></div>`),
     hilo: () => tile('hilo', 'Higher Lower', 'Errate die nächste Karte, zahl aus, wann du willst', `<div class="minihl"><div class="mc">7<i>♣</i></div><span class="hlar"><i>▲</i><i>▼</i></span><div class="mc red">?<i>♥</i></div></div>`),
@@ -10921,9 +11064,9 @@ function openGame(g){
 }
 function renderCasino(){
   xmasAway();   // 3.2
-  const views = { home: game===null, tv: game==='bj', 'g-roulette': game==='roulette', 'g-slots': game==='slots', 'g-loot': game==='loot', 'g-lite': game==='lite', 'g-rubbel': game==='rubbel', 'g-plinko': game==='plinko', 'g-gshow': game==='gshow', 'g-xloot': game==='xloot', 'g-horses': game==='horses', 'g-sports': game==='sports', 'g-hilo': game==='hilo', 'g-crash': game==='crash', 'g-mines': game==='mines', 'g-tipp': game==='tipp', 'g-loono': game==='loono', 'g-kisten': game==='kisten', 'g-poker': game==='poker', 'g-tegel': game==='tegel' };
+  const views = { home: game===null, tv: game==='bj', 'g-roulette': game==='roulette', 'g-slots': game==='slots', 'g-loot': game==='loot', 'g-lite': game==='lite', 'g-rubbel': game==='rubbel', 'g-plinko': game==='plinko', 'g-gshow': game==='gshow', 'g-xloot': game==='xloot', 'g-bacc': game==='bacc', 'g-horses': game==='horses', 'g-sports': game==='sports', 'g-hilo': game==='hilo', 'g-crash': game==='crash', 'g-mines': game==='mines', 'g-tipp': game==='tipp', 'g-loono': game==='loono', 'g-kisten': game==='kisten', 'g-poker': game==='poker', 'g-tegel': game==='tegel' };
   for (const [id, show] of Object.entries(views)) $(id).hidden = !show;
-  { const h = game ? bchipH(game) : '', c = $('bchip'); c.hidden = !h; if (c.innerHTML !== h) c.innerHTML = h; }   // 3.1: Luck Booster
+  { const h = game ? bchipH(game) : '', c = $('bchip'); c.hidden = !h; if (c.innerHTML !== h) c.innerHTML = h; }   // 3.1: Win Booster
   $('chat').hidden = !(game==='bj' && tid && T);
   const typing = el => { const a=document.activeElement; return a && (a.tagName==='INPUT' || a.tagName==='SELECT' || a.tagName==='TEXTAREA') && a.type!=='checkbox' && el.contains(a); };
   if (game===null) renderHome();
@@ -10936,6 +11079,7 @@ function renderCasino(){
   else if (game==='plinko') renderPlinko();
   else if (game==='gshow') renderGshow();
   else if (game==='xloot') renderXloot();
+  else if (game==='bacc') renderBacc();
   else if (game==='horses') renderHorses();
   else if (game==='sports'){ if (!typing($('g-sports'))) renderSports(); }
   else if (game==='hilo') renderHilo();
@@ -10952,7 +11096,7 @@ document.addEventListener('click', e => {
   const v = +b.dataset.v;
   switch (b.dataset.act){
     case 'home': HCAT.v = null; if (standUp(null)){ game = null; setPlaying(null); window.scrollTo(0,0); renderAll(); requestAnimationFrame(() => { const v = $('home'); v.classList.remove('gin'); void v.offsetWidth; v.classList.add('gin'); }); } break;
-    case 'game': if (b.dataset.soon){ toast('Baccarat kommt mit Season 2'); break; } if (modalKind === 'lootpick') closeModal(); if (standUp(b.dataset.g)) openGame(b.dataset.g); break;
+    case 'game': if (modalKind === 'lootpick') closeModal(); if (standUp(b.dataset.g)) openGame(b.dataset.g); break;
     case 'lootpick': openModal('lootpick'); break;
     case 'hcat': HCAT.v = b.dataset.v || null; window.scrollTo(0, 0); renderHome(); break;
     case 'tgkey': tgKey(b.dataset.k); break;
@@ -11414,9 +11558,9 @@ function chartHTML(hist){
     <text x="${pl_}" y="${H-5}" fill="#a3b7ab" font-size="11">vor ${vals.length} Runden</text><text x="${W-pr}" y="${H-5}" text-anchor="end" fill="#a3b7ab" font-size="11">jetzt</text>
   </svg></div>`;
 }
-/* ---------- 3.1: Luck Booster und Max Spezial Spritze (Server: boost.js, gleiche Zahlen) ---------- */
+/* ---------- 3.1: Win Booster und Max Spezial Spritze (Server: boost.js, gleiche Zahlen) ---------- */
 const BST = {
-  games: ['slots', 'roulette', 'horses', 'mines', 'hilo', 'crash', 'bj', 'lite', 'loot', 'plinko', 'xloot'],   // 3.5: Plinko dazu · 3.6: Christmas Loot
+  games: ['slots', 'roulette', 'horses', 'mines', 'hilo', 'crash', 'bj', 'lite', 'loot', 'plinko', 'xloot', 'gshow', 'bacc'],   // Season 2: Glücksrad-Show + Baccarat   // 3.5: Plinko dazu · 3.6: Christmas Loot
   r: { c: { n: 'Gewöhnlich', b: .25, v: 10000 }, s: { n: 'Selten', b: .30, v: 25000 }, e: { n: 'Episch', b: .40, v: 60000 }, l: { n: 'Legendär', b: .50, v: 200000 }, x: { n: 'Legat', b: .75, v: 500000 } },
   spr: { 1: { pct: .10, b: .30, m: 12, max: 50000 }, 2: { pct: .20, b: .40, m: 10, max: 100000 }, 3: { pct: .35, b: .50, m: 8, max: 200000 } },
   sprMin: 5000, sprMax: 100000, help: 25000, max: 10, ttl: 7 * 864e5,
@@ -11459,7 +11603,7 @@ function boostPanelH(){
       <div class="bgames">${BST.games.map(g => `<button class="btn sm" data-act="bhelp" data-g="${g}">${esc(GAME_NAMES[g])}</button>`).join('')}</div></div>`;
   const s = b.spr;
   return `<div class="panel stack zboost" id="boostpanel">
-    <div class="row" style="justify-content:space-between;align-items:center"><div><span class="ztag">Neu</span><h3 style="margin:6px 0 0">🍀 Luck Booster</h3></div><span class="muted small">${b.inv.length} / ${BST.max}</span></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><div><span class="ztag">Neu</span><h3 style="margin:6px 0 0">🍀 Win Booster</h3></div><span class="muted small">${b.inv.length} / ${BST.max}</span></div>
     <p class="muted small" style="margin:0">Ein Booster gilt für ein Spiel und legt etwas drauf, wenn du mehr rausbekommst, als du gesetzt hast: den Prozentsatz auf deinen ganzen Reingewinn (Beispiel +30\u00a0%, 100 gesetzt, 300 raus: +60; 1.000 gesetzt, 10.000 raus: +2.700). Kommt nur der Einsatz oder weniger zurück (z.\u00a0B. eine Kirsche am Automaten), gibt es nichts. Er läuft nicht nach Zeit, sondern bis sein Einsatz-Guthaben verspielt ist. Jede Runde zählt, auch verlorene. Pro Spiel ist einer aktiv. Booster bekommst du nur durch Spielen, nicht mit Legats.</p>
     ${s ? `<div class="bact spr"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span><b>💉 Max Spezial Spritze</b> · Stufe ${s.lv} <b class="num">${pctT(s.b)}</b> in allen Spielen</span><span class="small num">${bLeftT(s.end - Date.now())}</span></div><span class="small muted">noch ${fmt(s.left)} ℒ Einsatz. Endet nach 2 Stunden oder früher, wenn das verspielt ist</span></div>` : ''}
     ${acts.map(([g, a]) => bActH(g, a)).join('')}
@@ -11503,10 +11647,10 @@ function boostWonToast(n, a, ph = 0){
   setTimeout(show, 1600);
 }
 function boostGotToast(list){
-  list.forEach((x, i) => setTimeout(() => { const tx = `Neuer Luck Booster: ${BST.r[x.r]?.n || ''} für ${GAME_NAMES[x.g] || x.g}`; toast('🍀 ' + tx); notify('🍀', tx, { tab: 'shop' }); }, 2400 + i * 2200));
+  list.forEach((x, i) => setTimeout(() => { const tx = `Neuer Win Booster: ${BST.r[x.r]?.n || ''} für ${GAME_NAMES[x.g] || x.g}`; toast('🍀 ' + tx); notify('🍀', tx, { tab: 'shop' }); }, 2400 + i * 2200));
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b || b.disabled || !P) return;
+  const t0 = e.composedPath?.()[0], b = (t0?.closest ? t0 : e.target).closest?.('[data-act]'); if (!b || b.disabled || !P) return;   // Season 2: auch Booster-Knöpfe in Spielen mit Shadow DOM
   const a = b.dataset.act; if (!['bact', 'bdrop', 'bhelp', 'spritze', 'bshop'].includes(a)) return;
   if (a === 'bshop'){ setTab('shop'); setTimeout(() => $('boostpanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); return; }
   if (a === 'bact'){ b.disabled = true;
