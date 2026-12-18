@@ -4728,7 +4728,7 @@ function islandMode(){
   return rsIsland() ? 'reset' : null;   // 3.7: Countdown zum großen Reset
 }
 /* ---------- 3.3: Power Hour ---------- */
-const PH_CAP = 1000000;
+const PH_CAP = 1000000, phCap = p => p?.auto ? 5000000 : PH_CAP;   // 3.7.2: Finale vor dem Reset bis 5 Mio
 const phNow = () => { const p = SRV.power, t = NOW(); if (p && t >= p.start && t < p.end) return p; return t >= RS.phStart && t < RS.freeze ? { id: 'ph-' + RS.id, start: RS.phStart, end: RS.freeze, auto: true } : null; };   // 3.7: Freitag 19–20 Uhr automatisch
 const phLeftT = p => { const s = Math.max(0, Math.ceil((p.end - NOW()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const phMine = p => P?.ph?.id === p.id ? P.ph.won || 0 : 0;
@@ -4741,7 +4741,7 @@ function islandPowerHTML(big){
     <div class="ibighead"><span>⚡ Power Hour</span><span class="muted small">bis ${phTime(p.end)} Uhr</span></div>
     <b class="num icrbig iphbig">${phLeftT(p)}</b>
     <p style="margin:0;text-align:center">+100 % auf jeden Reingewinn (alle Booster-Spiele, nicht Plinko) und doppelte XP</p>
-    <span class="muted small">Dein Bonus bisher: <b class="num" style="color:var(--win)">${fmt(won)} ℒ</b> von höchstens ${fmt(PH_CAP)} ℒ</span>
+    <span class="muted small">Dein Bonus bisher: <b class="num" style="color:var(--win)">${fmt(won)} ℒ</b> von höchstens ${fmt(phCap(p))} ℒ</span>
     <span class="muted small">${p.auto ? 'Das Finale vor dem großen Reset: um 20 Uhr friert die Rangliste ein' : 'Wer am meisten Bonus holt, bekommt einen Tresor'}</span>
   </div>`;
 }
@@ -11530,7 +11530,7 @@ function spritzePanelH(){
 /** the little bar above a game: booster running, or one waiting in the inventory */
 function bchipH(g){
   { const p = phNow(); if (p && P && !NICO.on && BST.games.includes(g) && g !== 'plinko'){ const won = phMine(p);
-    return `<button class="bchip ph" data-act="phinfo">⚡ Power Hour: +100 % auf Gewinne, doppelte XP · bis ${phTime(p.end)} Uhr${won ? ` · dein Bonus ${fmt(won)} ℒ${won >= PH_CAP ? ' (voll)' : ''}` : ''}</button>`; } }   // 3.3
+    return `<button class="bchip ph" data-act="phinfo">⚡ Power Hour: +100 % auf Gewinne, doppelte XP · bis ${phTime(p.end)} Uhr${won ? ` · dein Bonus ${fmt(won)} ℒ${won >= phCap(p) ? ' (voll)' : ''}` : ''}</button>`; } }   // 3.3
   if (!P || NICO.on || !BST.games.includes(g)) return '';
   const f = bstFor(g);
   if (f) return `<button class="bchip ${f.kind === 'spr' ? 'spr' : 'r-' + f.r}" data-act="bshop">${f.kind === 'spr' ? `💉 Spritze ${pctT(f.b)} · noch ${fmt(f.left)} ℒ Einsatz · max. ${bLeftT(f.end - Date.now())}` : `🍀 ${BST.r[f.r].n} ${pctT(f.b)} · noch ${fmt(f.left)} ℒ Einsatz`}</button>`;
