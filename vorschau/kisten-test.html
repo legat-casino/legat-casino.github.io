@@ -111,6 +111,15 @@ h1{margin:0;font-size:clamp(28px,5vw,38px)}
   .result{position:static;margin-top:8px;column-gap:12px;padding:10px 14px}.crate{flex:0 0 118px}.crate .ic{font-size:34px}.crate b{font-size:15px}.crate small{display:none}h1{font-size:28px}.result .e{font-size:54px}.result h2{font-size:20px}.result .meta i{font-size:11px;padding:3px 8px}.result .btn{min-height:36px;padding:6px 10px;font-size:13px}
   .it{width:96px;height:110px}.it .e{font-size:34px}
 }
+/* Ergebnis wieder als Pop-up wie bisher (Jan) */
+.result{position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);z-index:20;display:none;grid-template-columns:1fr;text-align:center;padding:24px 18px;border-radius:22px;animation:popc .45s cubic-bezier(.3,1.4,.5,1)}
+.result.on{display:block}
+.result .e{font-size:96px}.result h2{font-size:28px;margin:6px 0 2px}
+.result .meta,.result .acts{justify-content:center}
+.result .x{position:absolute;top:8px;right:10px;background:rgba(255,255,255,.1);border:0;border-radius:999px;width:34px;height:34px;font-size:18px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:19;display:none}.dim.on{display:block}
+@keyframes popc{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+@media(max-width:700px){.result{position:fixed;margin:0;padding:20px 14px}.result .e{font-size:72px}.result h2{font-size:24px}}
 </style>
 </head>
 <body>
@@ -122,7 +131,7 @@ h1{margin:0;font-size:clamp(28px,5vw,38px)}
     <div class="crates" id="crates"></div>
     <div class="open" id="open">
       <div class="reelbox"><div class="needle"></div><div class="strip" id="strip"></div></div>
-      <div class="result" id="result"></div>
+      <div class="dim" id="dim"></div><div class="result" id="result"></div>
     </div>
   </section>
   <section id="t-inv" hidden><div class="legend" id="legend"></div><div class="grid" id="inv"></div></section>
@@ -135,6 +144,7 @@ h1{margin:0;font-size:clamp(28px,5vw,38px)}
 </div>
 <div class="toast" id="toast"></div>
 <script>
+document.addEventListener('click', e => { if (e.target.id === 'dim'){ document.getElementById('result').classList.remove('on'); e.target.classList.remove('on'); } });
 {
 const $ = i => document.getElementById(i), fmt = n => Math.round(n).toLocaleString('de-DE'), rnd = n => Math.floor(Math.random() * n);
 const RAR = [
@@ -199,7 +209,7 @@ async function open(id){
   const fill = Array.from({ length: N }, (_, i) => i === at ? win : roll({ ...cr, minR: 0 }));
   // ein paar Beinahe-Treffer neben dem Gewinn
   if (win.r < 3 && Math.random() < .5) fill[at + 1] = { ...roll({ ...cr, minR: 3 }) };
-  $('open').classList.add('on'); $('result').classList.remove('on');
+  $('open').classList.add('on'); $('result').classList.remove('on'); $('dim').classList.remove('on');
   const st = $('strip'); st.innerHTML = fill.map(it => card(it)).join(''); st.style.transition = 'none'; st.style.transform = 'translateX(0)';
   void st.offsetWidth;
   const cw = st.children[0].getBoundingClientRect().width + 10, box = st.parentNode.getBoundingClientRect().width;
@@ -212,10 +222,10 @@ async function open(id){
   S.inv.unshift(win); save(); S.busy = false; crates(); ui();
   const r = RAR[win.r];
   $('result').style.setProperty('--rc', r.c);
-  $('result').innerHTML = `<div class="e">${win.e}</div><div class="ri"><div class="r">${r.n}${win.r === 5 ? ' · nur ' + win.of + ' Stück' : ''}</div><h2>${win.n}</h2><div class="r" style="color:var(--mut)">${win.t}</div>
+  $('result').innerHTML = `<button class="x" data-x>✕</button><div class="e">${win.e}</div><div class="ri"><div class="r">${r.n}${win.r === 5 ? ' · nur ' + win.of + ' Stück' : ''}</div><h2>${win.n}</h2><div class="r" style="color:var(--mut)">${win.t}</div>
     <div class="meta"><i>Nr. ${win.nr}${win.of ? ' von ' + win.of : ''}</i><i>${win.r === 5 ? 'Zustand egal' : condOf(win.w)[1]}</i><i>Wert ${fmt(win.v)} ℒ</i></div>
     <div class="acts">${win.r === 5 ? `<button class="btn gold" data-sellp>Auf dem Spieler-Markt anbieten</button>` : `<button class="btn" data-sell>An das Casino verkaufen (${fmt(win.v * .97)} ℒ)</button>`}<button class="btn go" data-c="${cr.id}">Nochmal (${fmt(cr.p)} ℒ)</button></div></div>`;
-  $('result').classList.add('on'); if (win.r >= 3) fanfare(win.r);
+  $('result').classList.add('on'); $('dim').classList.add('on'); if (win.r >= 3) fanfare(win.r);
 }
 let AC; const ac = () => AC ||= new (window.AudioContext || window.webkitAudioContext)();
 function tone(f, d, v = .05, type = 'triangle', at = 0){ try { const a = ac(), o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, a.currentTime + at); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + at + d); o.connect(g).connect(a.destination); o.start(a.currentTime + at); o.stop(a.currentTime + at + d); } catch {} }
@@ -242,9 +252,10 @@ function ui(){ $('bal').textContent = fmt(S.bal) + ' ℒ'; }
 function tab(t){ S.tab = t; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); ['kisten', 'inv', 'markt', 'info'].forEach(x => $('t-' + x).hidden = x !== t); ({ inv, markt, info })[t]?.(); }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.x !== undefined){ $('result').classList.remove('on'); $('dim').classList.remove('on'); return; }
   if (b.dataset.t) return tab(b.dataset.t);
   if (b.dataset.c) return open(b.dataset.c);
-  if (b.hasAttribute('data-sell')){ const it = S.inv.shift(); S.bal += Math.round(it.v * .97); save(); ui(); $('result').classList.remove('on'); return toast(`Verkauft für ${fmt(it.v * .97)} ℒ`); }
+  if (b.hasAttribute('data-sell')){ const it = S.inv.shift(); S.bal += Math.round(it.v * .97); save(); ui(); $('result').classList.remove('on'); $('dim').classList.remove('on'); return toast(`Verkauft für ${fmt(it.v * .97)} ℒ`); }
   if (b.hasAttribute('data-sellp')){ return toast('In der echten Version: Preis festlegen und auf den Spieler-Markt stellen'); }
   if (b.dataset.buy){ const o = markt.offers[+b.dataset.buy]; if (S.bal < o.p) return toast('Nicht genug Spielgeld'); S.bal -= o.p; S.inv.unshift({ ...o, v: o.p, w: .5 }); save(); ui(); b.disabled = true; b.textContent = 'Gekauft'; return toast(`${o.n} gekauft`); }
 });
