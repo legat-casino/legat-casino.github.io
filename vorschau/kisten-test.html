@@ -79,14 +79,45 @@ h1{margin:10px 0 2px;font:400 clamp(34px,7vw,52px)/1 Limelight,Georgia,serif}
 .toast.on{opacity:1}
 @media(max-width:560px){.it{width:104px;height:124px}.it .e{font-size:38px}.crate .ic{font-size:52px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* kompakt: alles auf einen Bildschirm (Jan, iPad) */
+.wrap{padding:10px 12px 40px}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 10px}
+h1{margin:0;font-size:clamp(28px,5vw,38px)}
+.head .tabs{margin:0}
+.tabs button{padding:6px 12px;min-height:36px}
+.crates{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.crate{padding:10px 8px 10px;border-radius:16px}
+.crate .ic{font-size:44px}
+.crate b{margin-top:4px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crate small{margin-top:2px;font-size:11px}
+.crate .p{margin-top:4px;font-size:13px}
+.crate .tag{top:6px;right:6px;font-size:9px;padding:2px 6px}
+.open{position:relative;margin-top:10px}
+.reelbox{padding:12px 0}
+.it{width:112px;height:124px}
+.it .e{font-size:42px}
+.result{position:absolute;inset:0;z-index:5;margin:0;max-width:none;display:none;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center;justify-content:center;text-align:left;padding:12px 22px;border-radius:20px;background:radial-gradient(circle at 15% 50%,color-mix(in srgb,var(--rc) 45%,#1b1216),#140d10 75%)}
+.result.on{display:grid}
+.result .e{font-size:80px}
+.result h2{margin:0;font-size:26px;line-height:1.1}
+.result .meta{justify-content:flex-start;margin:6px 0 0}
+.result .acts{justify-content:flex-start;margin-top:8px}
+.result .btn{min-height:40px;padding:8px 14px}
+@media(max-width:700px){
+  .head{gap:8px}.head .tabs{gap:4px}.tabs button{padding:5px 10px;font-size:13px;min-height:32px}
+  .result .meta{gap:4px}.result .acts{gap:6px}
+  .crates{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+  .crate{flex:0 0 136px;scroll-snap-align:start}
+  .result{position:static;margin-top:8px;column-gap:12px;padding:10px 14px}.crate{flex:0 0 118px}.crate .ic{font-size:34px}.crate b{font-size:15px}.crate small{display:none}h1{font-size:28px}.result .e{font-size:54px}.result h2{font-size:20px}.result .meta i{font-size:11px;padding:3px 8px}.result .btn{min-height:36px;padding:6px 10px;font-size:13px}
+  .it{width:96px;height:110px}.it .e{font-size:34px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><button class="back" onclick="history.length > 1 ? history.back() : location.href = './'">← Casino</button><div class="bal"><small>Spielgeld</small><span id="bal"></span></div></div>
-  <h1>Kisten</h1>
-  <p class="sub">Testversion für Season 2: neue Kisten, neue Items, Öffnen mit Walze, exklusive Items und Spieler-Markt. Alles mit Spielgeld.</p>
-  <div class="tabs" id="tabs"><button data-t="kisten" aria-pressed="true">Kisten</button><button data-t="inv">Sammlung</button><button data-t="markt">Spieler-Markt</button><button data-t="info">So funktioniert's</button></div>
+  <div class="head"><h1>Kisten</h1>
+  <div class="tabs" id="tabs"><button data-t="kisten" aria-pressed="true">Kisten</button><button data-t="inv">Sammlung</button><button data-t="markt">Spieler-Markt</button><button data-t="info">So funktioniert's</button></div></div>
   <section id="t-kisten">
     <div class="crates" id="crates"></div>
     <div class="open" id="open">
@@ -96,6 +127,7 @@ h1{margin:10px 0 2px;font:400 clamp(34px,7vw,52px)/1 Limelight,Georgia,serif}
   </section>
   <section id="t-inv" hidden><div class="legend" id="legend"></div><div class="grid" id="inv"></div></section>
   <section id="t-markt" hidden>
+    <p class="sub">Testversion: Im Casino bleiben Markt und Auktionen wie bisher, die exklusiven Items kommen dort dazu.</p>
     <p class="sub">Hier verkaufen Spieler untereinander. Exklusive Items gibt es nur hier, nicht beim Casino. Das Casino nimmt 5 % Gebühr vom Verkäufer.</p>
     <div class="mk" id="mk"></div>
   </section>
@@ -173,7 +205,6 @@ async function open(id){
   const cw = st.children[0].getBoundingClientRect().width + 10, box = st.parentNode.getBoundingClientRect().width;
   const off = at * cw + cw / 2 - box / 2 + (Math.random() - .5) * cw * .7;
   st.style.transition = 'transform 6.2s cubic-bezier(.08,.6,.12,1)'; st.style.transform = `translateX(${-off}px)`;
-  $('open').scrollIntoView({ behavior: 'smooth', block: 'center' });
   // Klick-Geräusch beim Vorbeilaufen
   let last = -1; const t0 = performance.now();
   await new Promise(res => { const tick = () => { const m = new DOMMatrix(getComputedStyle(st).transform), i = Math.floor((-m.m41 + box / 2) / cw); if (i !== last){ last = i; click(); }
@@ -181,9 +212,9 @@ async function open(id){
   S.inv.unshift(win); save(); S.busy = false; crates(); ui();
   const r = RAR[win.r];
   $('result').style.setProperty('--rc', r.c);
-  $('result').innerHTML = `<div class="r">${r.n}${win.r === 5 ? ' · nur ' + win.of + ' Stück' : ''}</div><div class="e">${win.e}</div><h2>${win.n}</h2><div class="r" style="color:var(--mut)">${win.t}</div>
+  $('result').innerHTML = `<div class="e">${win.e}</div><div class="ri"><div class="r">${r.n}${win.r === 5 ? ' · nur ' + win.of + ' Stück' : ''}</div><h2>${win.n}</h2><div class="r" style="color:var(--mut)">${win.t}</div>
     <div class="meta"><i>Nr. ${win.nr}${win.of ? ' von ' + win.of : ''}</i><i>${win.r === 5 ? 'Zustand egal' : condOf(win.w)[1]}</i><i>Wert ${fmt(win.v)} ℒ</i></div>
-    <div class="acts">${win.r === 5 ? `<button class="btn gold" data-sellp>Auf dem Spieler-Markt anbieten</button>` : `<button class="btn" data-sell>An das Casino verkaufen (${fmt(win.v * .97)} ℒ)</button>`}<button class="btn go" data-c="${cr.id}">Nochmal (${fmt(cr.p)} ℒ)</button></div>`;
+    <div class="acts">${win.r === 5 ? `<button class="btn gold" data-sellp>Auf dem Spieler-Markt anbieten</button>` : `<button class="btn" data-sell>An das Casino verkaufen (${fmt(win.v * .97)} ℒ)</button>`}<button class="btn go" data-c="${cr.id}">Nochmal (${fmt(cr.p)} ℒ)</button></div></div>`;
   $('result').classList.add('on'); if (win.r >= 3) fanfare(win.r);
 }
 let AC; const ac = () => AC ||= new (window.AudioContext || window.webkitAudioContext)();
