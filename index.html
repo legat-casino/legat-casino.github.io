@@ -512,6 +512,16 @@ html.xmas .tile{border-color:rgba(226,86,94,.25)}
 .s2back{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 .s2back h2{margin:0;font:400 30px/1.05 var(--f-logo)}
 .s2soon{opacity:.75;border-style:dashed!important}
+.tile-xloot .art{background:radial-gradient(60% 90% at 50% 120%,rgba(255,215,106,.35),transparent 70%),linear-gradient(170deg,#0f4a2e,#0a2a1c 55%,#5c0b14);position:relative;overflow:hidden}
+.tile-xloot .art::before{content:"";position:absolute;inset:0;opacity:.8;background-image:radial-gradient(1.6px 1.6px at 12% 20%,#fff,transparent),radial-gradient(1.2px 1.2px at 30% 70%,#fff,transparent),radial-gradient(2px 2px at 55% 15%,#fff,transparent),radial-gradient(1.4px 1.4px at 78% 60%,#fff,transparent),radial-gradient(1.8px 1.8px at 90% 25%,#fff,transparent),radial-gradient(1.2px 1.2px at 65% 85%,#fff,transparent);animation:xlsnow 6s linear infinite}
+@keyframes xlsnow{from{background-position:0 -40px}to{background-position:0 40px}}
+@media (prefers-reduced-motion:reduce){.tile-xloot .art::before{animation:none}}
+.minixl{position:relative;display:flex;align-items:center;gap:10px}
+.minixl .tree{font-size:58px;filter:drop-shadow(0 0 10px rgba(255,215,106,.55))}
+.minixl b{font:700 30px/0.9 'Mountains of Christmas',Georgia,serif;color:#fff;text-shadow:0 3px 0 #9b1520,0 0 12px rgba(0,0,0,.6);text-align:left}
+.minixl b span{display:block;color:#ffd76a;font-size:34px}
+.minixl .orn{position:absolute;top:-6px;right:-14px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9aa0,#c4182a);box-shadow:-70px 52px 0 -2px #ffd76a,-120px 8px 0 -3px #4fa3ff}
+
 .grow2>.tile:last-child:nth-child(odd){grid-column:1/-1}   /* Season 2: kein leerer Platz neben einem einzelnen Spiel */
 .s2soon .art{filter:grayscale(.4)}
 .s2bacc{display:flex;gap:6px}.s2bacc i{font:700 13px var(--f-body);font-style:normal;padding:6px 10px;border-radius:999px;border:2px solid}
@@ -10905,7 +10915,7 @@ function renderHome(){
     plinko: () => tile('plinko', 'Plinko', xmasOn() ? 'Weihnachtskugeln durchs Lichterbrett, bis ×150' : 'Kugel fallen lassen, bis ×150', `<svg class="minipl" viewBox="0 0 120 80" aria-hidden="true">${[0,1,2,3,4].map(r => [...Array(r + 3)].map((_, i) => `<circle cx="${60 + (i - (r + 2) / 2) * 16}" cy="${12 + r * 14}" r="2.6" fill="${xmasOn() ? ['#ffd76a','#ff6b6b','#7be0a0','#fff3d6'][(r + i) % 4] : '#d1ad62'}"/>`).join('')).join('')}<circle cx="68" cy="33" r="5.5" fill="${xmasOn() ? '#e0263a' : '#ffd45a'}"/></svg>`),
     bacc: () => tile('bacc', 'Baccarat', 'Spieler oder Bank: wer näher an die 9 kommt, gewinnt', `<div class="s2bacc"><i style="border-color:#4fa3ff;color:#9fd0ff">Spieler</i><i style="border-color:#ff5d6c;color:#ffb3b8">Bank</i></div>`, '<span class="pill">Neu in Season 2</span>').replace('data-act="game"', 'data-act="game" data-soon="1"'),
     nextloot: () => `<div class="tile s2soon" aria-disabled="true"><div class="art" aria-hidden="true"><div class="miniloot"><i>???</i><i class="big">LOOT</i><i>BALD</i></div></div><div class="tinfo"><b>Neues Loot-Spiel</b><span>Kommt bald</span></div></div>`,
-    xloot: () => tile('xloot', 'Christmas Loot', 'Gleiche Symbole überall, sie platzen und rutschen nach, Freispiele mit Bonus-Kugeln', `<div class="miniloot"><i>XMAS</i><i class="big">LOOT</i><i>TUMBLE</i></div>`),
+    xloot: () => tile('xloot', 'Christmas Loot', 'Gleiche Symbole überall, sie platzen und rutschen nach, Freispiele mit Bonus-Kugeln', `<div class="minixl"><span class="tree">🎄</span><b>Christmas<span>Loot</span></b></div>`),
     hilo: () => tile('hilo', 'Higher Lower', 'Errate die nächste Karte, zahl aus, wann du willst', `<div class="minihl"><div class="mc">7<i>♣</i></div><span class="hlar"><i>▲</i><i>▼</i></span><div class="mc red">?<i>♥</i></div></div>`),
   };
   if (HCAT.v){ const h = `<div class="stack">${s2catView(TL)}</div>`; if (el.innerHTML !== h) el.innerHTML = h; return; }
