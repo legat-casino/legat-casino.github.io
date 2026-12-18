@@ -129,6 +129,7 @@ h1{margin:0;font-size:clamp(28px,5vw,38px)}
   <div class="tabs" id="tabs"><button data-t="kisten" aria-pressed="true">Kisten</button><button data-t="inv">Sammlung</button><button data-t="markt">Spieler-Markt</button><button data-t="info">So funktioniert's</button></div></div>
   <section id="t-kisten">
     <div class="crates" id="crates"></div>
+    <label style="display:flex;gap:8px;align-items:center;justify-content:center;color:var(--mut);font-size:13px;margin-top:8px"><input type="checkbox" id="fast"> Schnell öffnen (ohne lange Animation)</label>
     <div class="open" id="open">
       <div class="reelbox"><div class="needle"></div><div class="strip" id="strip"></div></div>
       <div class="dim" id="dim"></div><div class="result" id="result"></div>
@@ -214,17 +215,17 @@ async function open(id){
   void st.offsetWidth;
   const cw = st.children[0].getBoundingClientRect().width + 10, box = st.parentNode.getBoundingClientRect().width;
   const off = at * cw + cw / 2 - box / 2 + (Math.random() - .5) * cw * .7;
-  st.style.transition = 'transform 6.2s cubic-bezier(.08,.6,.12,1)'; st.style.transform = `translateX(${-off}px)`;
+  const fast = $('fast').checked, dur = fast ? 1.2 : 6.2; st.style.transition = `transform ${dur}s cubic-bezier(.08,.6,.12,1)`; st.style.transform = `translateX(${-off}px)`;
   // Klick-Geräusch beim Vorbeilaufen
   let last = -1; const t0 = performance.now();
   await new Promise(res => { const tick = () => { const m = new DOMMatrix(getComputedStyle(st).transform), i = Math.floor((-m.m41 + box / 2) / cw); if (i !== last){ last = i; click(); }
-    if (performance.now() - t0 < 6300) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
+    if (performance.now() - t0 < dur * 1000 + 100) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
   S.inv.unshift(win); save(); S.busy = false; crates(); ui();
   const r = RAR[win.r];
   $('result').style.setProperty('--rc', r.c);
   $('result').innerHTML = `<button class="x" data-x>✕</button><div class="e">${win.e}</div><div class="ri"><div class="r">${r.n}${win.r === 5 ? ' · nur ' + win.of + ' Stück' : ''}</div><h2>${win.n}</h2><div class="r" style="color:var(--mut)">${win.t}</div>
     <div class="meta"><i>Nr. ${win.nr}${win.of ? ' von ' + win.of : ''}</i><i>${win.r === 5 ? 'Zustand egal' : condOf(win.w)[1]}</i><i>Wert ${fmt(win.v)} ℒ</i></div>
-    <div class="acts">${win.r === 5 ? `<button class="btn gold" data-sellp>Auf dem Spieler-Markt anbieten</button>` : `<button class="btn" data-sell>An das Casino verkaufen (${fmt(win.v * .97)} ℒ)</button>`}<button class="btn go" data-c="${cr.id}">Nochmal (${fmt(cr.p)} ℒ)</button></div></div>`;
+    <div class="acts">${win.r === 5 ? `<button class="btn gold" data-sellp>Auf dem Spieler-Markt anbieten</button>` : `<button class="btn" data-sell>An das Casino verkaufen (${fmt(win.v * .97)} ℒ)</button>`}<button class="btn gold" data-x>In die Sammlung</button><button class="btn go" data-c="${cr.id}">Nochmal (${fmt(cr.p)} ℒ)</button></div></div>`;
   $('result').classList.add('on'); $('dim').classList.add('on'); if (win.r >= 3) fanfare(win.r);
 }
 let AC; const ac = () => AC ||= new (window.AudioContext || window.webkitAudioContext)();
