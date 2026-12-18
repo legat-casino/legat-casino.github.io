@@ -1693,6 +1693,20 @@ html.stkopen body{overflow:hidden}
 .httop .nm small{display:block;font-weight:500;color:var(--muted);font-size:11px}
 .htnews{display:flex;flex-direction:column;gap:2px}
 .htnews .feed-i{width:100%}
+/* ---------- 4.0: Season-2-Trailer ---------- */
+.t-s2{display:flex;flex-direction:column;align-items:center;gap:6px}
+.t-s2 span{font:400 clamp(40px,11vw,90px)/1 var(--f-logo,Limelight),Georgia,serif;color:#fff;letter-spacing:.06em;opacity:0;transform:translateY(-30px);transition:all .8s var(--spring)}
+.t-s2 b{font:400 clamp(130px,36vw,300px)/.9 var(--f-logo,Limelight),Georgia,serif;color:#e2565e;text-shadow:0 0 50px rgba(226,86,94,.6);opacity:0;transform:scale(2.4) rotate(-8deg);transition:all .7s cubic-bezier(.2,1.4,.4,1) .9s}
+.on .t-s2 span,.on .t-s2 b{opacity:1;transform:none}
+.t-s2cats{display:flex;gap:clamp(8px,2.4vw,18px);flex-wrap:wrap;justify-content:center;padding:0 12px}
+.t-s2cats div{display:flex;flex-direction:column;align-items:center;gap:8px;width:clamp(96px,26vw,200px);padding:clamp(14px,3vw,26px) 8px;border-radius:20px;background:linear-gradient(160deg,rgba(226,86,94,.35),rgba(60,10,16,.8));border:1px solid rgba(226,86,94,.6);font:800 clamp(14px,3.6vw,24px)/1.1 var(--f-body);color:#fff;opacity:0;transform:translateY(60px) scale(.8);transition:all .6s var(--spring)}
+.t-s2cats i{font-style:normal;font-size:clamp(30px,8vw,56px)}
+.on .t-s2cats div{opacity:1;transform:none}.on .t-s2cats div:nth-child(2){transition-delay:.45s}.on .t-s2cats div:nth-child(3){transition-delay:.9s}
+.t-s2games{display:grid;gap:10px;width:min(460px,88vw)}
+.t-s2games div{display:grid;grid-template-columns:auto 1fr;text-align:left;column-gap:14px;align-items:center;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(226,86,94,.4);opacity:0;transform:translateX(-60px);transition:all .6s var(--spring)}
+.t-s2games i{grid-row:span 2;font-style:normal;font-size:clamp(30px,8vw,44px)}
+.t-s2games b{font:800 clamp(18px,4.6vw,26px)/1.1 var(--f-body);color:#fff}.t-s2games small{color:var(--muted);font-size:clamp(12px,3.2vw,15px)}
+.on .t-s2games div{opacity:1;transform:none}
 /* ---------- 2.5: trailer ---------- */
 .t-tgword{display:flex;gap:clamp(6px,2vw,12px);perspective:600px}
 .t-tgword .tgt{width:clamp(54px,15vw,96px);font-size:clamp(30px,9vw,56px);border-radius:12px}
@@ -2831,7 +2845,8 @@ function afterLogin(){
   if (seen !== APP_VERSION){ seenBefore = seen; ls.set('seenVersion', APP_VERSION);
     if (!(verNum(seen) >= verNum(APP_VERSION)) && P.created && Date.now() - P.created > 60e3){
       // first start since the crate update: the trailer first (once per device), then the news
-      if (KASSE_ON && verNum(seen) < verNum('2.5') && !ls.get('trailer25', false)){ ls.set('trailer25', true); const go = () => $('intro') ? setTimeout(go, 300) : trailer25Open(() => openModal('news')); go(); }
+      if (KASSE_ON && verNum(seen) < verNum('4.0') && !ls.get('trailer40', false)){ ls.set('trailer40', true); const go = () => $('intro') ? setTimeout(go, 300) : trailer40Open(() => openModal('news')); go(); }
+      else if (KASSE_ON && verNum(seen) < verNum('2.5') && !ls.get('trailer25', false)){ ls.set('trailer25', true); const go = () => $('intro') ? setTimeout(go, 300) : trailer25Open(() => openModal('news')); go(); }
       else if (KASSE_ON && verNum(seen) < verNum('2.4') && !ls.get('trailer24', false)){ ls.set('trailer24', true); const go = () => $('intro') ? setTimeout(go, 300) : trailer24Open(() => openModal('news')); go(); }
       else if (KASSE_ON && verNum(seen) < verNum('2.1') && !ls.get('trailer21', false)){ ls.set('trailer21', true); const go = () => $('intro') ? setTimeout(go, 300) : trailer21Open(() => openModal('news')); go(); }
       else if (verNum(seen) < verNum('1.7') && !ls.get('trailer17', false)){ ls.set('trailer17', true); const go = () => $('intro') ? setTimeout(go, 300) : trailerOpen(() => openModal('news')); go(); }
@@ -13640,6 +13655,49 @@ function heuteHTML(){
 }
 
 /* ---------- 2.5 trailer: Tegel, once per device on the first start after the update ---------- */
+/* ---------- 4.0: Season-2-Trailer, einmal pro Gerät beim ersten Start nach dem Update (kostet nichts) ---------- */
+function trailer40Open(then){
+  if (TR.el) return; TR.then = then || null;
+  TR.go = () => { setTab('table'); const b = document.createElement('button'); b.dataset.act = 'home'; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
+  const el = document.createElement('div'); el.className = 'trailer'; el.id = 'trailer';
+  const games = [['🃏', 'Baccarat', 'Spieler, Bank oder Unentschieden'], ['🎄', 'Christmas Loot', 'Symbole platzen, Multiplikatoren wachsen'], ['🔤', 'Wordle Loot', 'Buchstaben-Walzen: L E G A T'], ['🎲', 'Dice', 'Du bestimmst die Gewinnchance']];
+  el.innerHTML = `<div class="trstage">
+    <div class="sc" data-s="0"><div style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%"><div class="t-line"></div><div class="t-logo">Legat Casino</div><div class="t-up">präsentiert</div><div class="t-line"></div></div></div>
+    <div class="sc" data-s="1"><div class="t-rays"></div><div class="t-s2"><span>Season</span><b>2</b></div><div class="t-cap">Ein neues Kapitel<small>Alle starten bei null. Alles sieht neu aus.</small></div></div>
+    <div class="sc" data-s="2"><div class="t-s2cats"><div><i>♠️</i>Tischspiele</div><div><i>🎰</i>Slots</div><div><i>✨</i>Weitere Spiele</div></div><div class="t-cap">Alles in drei Bereichen<small>Aufgeräumt, schnell gefunden</small></div></div>
+    <div class="sc" data-s="3"><div class="t-s2games">${games.map(([e, n, d], i) => `<div style="transition-delay:${.2 + i * .55}s"><i>${e}</i><b>${n}</b><small>${d}</small></div>`).join('')}</div><div class="t-cap">Vier neue Spiele</div></div>
+    <div class="sc" data-s="4"><div class="t-tgword" id="trwl">${[...'LEGAT'].map((c, j) => `<div class="tgt s${'01210'[j]}" style="animation-delay:${.3 + j * .25}s">${c}</div>`).join('')}</div><div class="t-cap">Wordle Loot<small>Triff LEGAT und gewinn das 250-Fache</small></div></div>
+    <div class="sc" data-s="5"><div class="t-feats"><div><span>Win Booster</span> für alle neuen Spiele</div><div><span>Freunde</span> finden und mitspielen, ohne Codes</div><div><span>Turbo</span> für den Automaten</div></div></div>
+    <div class="sc t-end" data-s="6"><div><h1>Willkommen in Season 2</h1><p>Viel Glück, die Tische sind gedeckt.</p><button class="btn gold" data-tr="go">Los geht's</button></div></div>
+    <canvas class="trcv"></canvas>
+    <button class="t-skip" data-tr="skip" hidden>Überspringen</button>
+    <div class="t-bar"></div>
+    <div class="t-start"><div style="text-align:center;padding:20px"><p class="t-up" style="margin:0 0 10px">Version 4.0</p><div class="t-logo" style="font-size:clamp(34px,9vw,60px)">Season 2</div><p class="muted" style="margin:10px 0 20px">Ein kurzer Trailer, etwa 18 Sekunden</p><button class="btn gold" data-tr="play">▶ Trailer ansehen</button><div style="margin-top:12px"><button class="btn sm" data-tr="close">Überspringen</button></div></div></div>
+  </div>`;
+  document.body.appendChild(el); TR.el = el; TR.last = 6; trShow(0);
+  el.addEventListener('click', e => { const b = e.target.closest('[data-tr]'); if (!b) return;
+    const a = b.dataset.tr; if (a === 'play'){ ac(); trPlay40(); } else if (a === 'skip'){ trStop(); trShow(6); el.querySelector('[data-tr="skip"]').hidden = true; }
+    else if (a === 'go'){ trClose(true); } else if (a === 'close') trClose(false); });
+}
+function trPlay40(){
+  const el = TR.el, at = (ms, f) => TR.timers.push(setTimeout(f, ms)); trStop();
+  const bar = el.querySelector('.t-bar'); bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = 'width 18000ms linear'; bar.style.width = '100%';
+  el.querySelector('.t-start').hidden = true; el.querySelector('[data-tr="skip"]').hidden = false;
+  for (const [t, i] of [[0, 0], [2400, 1], [5600, 2], [8400, 3], [11800, 4], [14600, 5], [17600, 6]]) at(t, () => trShow(i));
+  const tick = (f = 1400) => tone(f, .05, { type: 'triangle', vol: .06 });
+  const fan = () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .35, { type: 'triangle', vol: .07, at: i * .09 }));
+  at(300, () => tone(196, 1.6, { vol: .06 }));
+  at(2400, () => { tone(73, 1.6, { vol: .25 }); tone(147, 1.2, { vol: .1 }); [392, 523, 659, 784].forEach((f, i) => tone(f, 1.4, { type: 'triangle', vol: .05, at: .4 + i * .12 })); });
+  at(3400, () => kConfetti(el.querySelector('.trcv'), 90));
+  [0, 1, 2].forEach(i => at(5800 + i * 450, () => { tone(110, .25, { vol: .2 }); tick(800 + i * 200); }));
+  [0, 1, 2, 3].forEach(i => at(8600 + i * 550, () => { tone(440 + i * 110, .18, { type: 'triangle', vol: .06 }); tone(880 + i * 220, .12, { type: 'triangle', vol: .03, at: .05 }); }));
+  [0, 1, 2, 3, 4].forEach(j => at(11800 + 300 + j * 250 + 300, () => tick(900 + j * 120)));
+  at(13600, () => { el.querySelector('#trwl')?.classList.add('all'); fan(); SFX.coins(); });
+  at(14800, () => [0, 500, 1000].forEach(d => setTimeout(() => tone(660, .12, { type: 'triangle', vol: .06 }), d)));
+  at(17600, () => { tone(523, .5, { type: 'triangle', vol: .06 }); tone(784, .7, { type: 'triangle', vol: .06, at: .1 }); kConfetti(el.querySelector('.trcv'), 120); });
+  at(18000, () => { const s = el.querySelector('[data-tr="skip"]'); if (s) s.hidden = true; });
+}
+window.__trailer40 = () => trailer40Open(null);
 function trailer25Open(then){
   if (TR.el) return; TR.then = then || null;
   TR.go = () => { setTab('table'); if (standUp('tegel')) openGame('tegel'); };
