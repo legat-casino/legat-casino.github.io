@@ -11020,17 +11020,23 @@ renderBacc = () => {
 /* ===== Season 2: Dice (Server: functions/dice.js) ===== */
 {
 const DC_EDGE = .98, DC_MIN = 100, DC_MAX = 50000, DC_BETS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
-const DCS = { root: null, mounted: false, bi: Math.max(0, DC_BETS.indexOf(ls.get('dcbet', 1000))), t: ls.get('dct', 50.5), o: ls.get('dco', true), busy: false, auto: 0, sw: false, last: null, hist: [], turbo: ls.get('dcturbo', false) };
+const DCS = { root: null, mounted: false, bi: Math.max(0, DC_BETS.indexOf(ls.get('dcbet', 1000))), t: ls.get('dct', 50.5), o: ls.get('dco', true), busy: false, auto: 0, sw: false, last: null, hist: [], turbo: ls.get('dcturbo', false), hold: 0 };
+const DC_IN = [10000, 50000, 100000, 500000];
+const dcCredit = () => P?.dc?.c || 0;
 const dcBet = () => DC_BETS[DCS.bi];
 const dcChance = () => Math.round((DCS.o ? 100 - DCS.t : DCS.t) * 100) / 100;
 const dcMult = () => Math.floor(DC_EDGE * 100 / dcChance() * 10000) / 10000;
 const dcHere = () => game === 'dice' && DCS.mounted;
 const DC_CSS = `${SHARED_CSS}
-:host{--gold:#f6c445;--red:#e2565e;--ink:#fff6ec;--mut:#b9b2c6;--win:#3fd27a}
+:host{--gold:#f6c445;--red:#e2565e;--ink:#fff6ec;--mut:#ddd6e8;--win:#3fd27a}
 .dc{max-width:820px;margin:0 auto;border-radius:24px;padding:12px 12px 18px;background:radial-gradient(90% 55% at 50% -8%,rgba(200,50,63,.3),transparent 70%),linear-gradient(180deg,#1a1d2b,#11131c)}
-.bar h2{font:400 clamp(28px,6vw,42px)/1 Limelight,Georgia,serif;color:#fff}
+.bar h2{font:800 clamp(28px,6vw,40px)/1 Manrope,system-ui,sans-serif;letter-spacing:.02em;color:#fff;display:flex;align-items:center;gap:10px}.bar h2 i{font-style:normal;font-size:.9em}
+.credit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:16px;background:rgba(246,196,69,.08);border:1px solid rgba(246,196,69,.35)}
+.credit .cv small{display:block;font-size:12px;color:#e9e1f2;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.credit .cv b{font:700 22px 'IBM Plex Mono',monospace;color:var(--gold)}
+.ins{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.btn.out{background:linear-gradient(#5be38c,#1c9a4f);color:#052d14;border:0}
 .stage{position:relative;margin-top:12px;border-radius:20px;padding:98px 22px 26px;background:#0d0f17;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-.big{position:absolute;left:0;right:0;top:10px;text-align:center;font:700 34px 'IBM Plex Mono',monospace;color:#fff;transition:color .2s}
+.big{position:absolute;left:0;right:0;top:10px;text-align:center;font:800 36px Manrope,system-ui,sans-serif;color:#fff;transition:color .2s}
 .big.w{color:var(--win)}.big.l{color:var(--red)}
 .track{position:relative;height:14px;border-radius:999px;background:var(--red);overflow:visible}
 .track .g{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--win)}
@@ -11040,12 +11046,12 @@ const DC_CSS = `${SHARED_CSS}
 .mark b{display:block;padding:5px 9px;border-radius:9px;background:#fff;color:#111;font:700 14px 'IBM Plex Mono',monospace;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .mark.w b{background:var(--win);color:#052d14}.mark.l b{background:var(--red);color:#fff}
 .mark[hidden]{display:none}
-.ticks{display:flex;justify-content:space-between;margin-top:10px;font:600 12px 'IBM Plex Mono',monospace;color:var(--mut)}
+.ticks{display:flex;justify-content:space-between;margin-top:10px;font:700 14px 'IBM Plex Mono',monospace;color:var(--mut)}
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .f{background:rgba(255,255,255,.05);border-radius:14px;padding:8px 10px}
-.f small{display:block;color:var(--mut);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.f input{width:100%;background:transparent;border:0;color:#fff;font:700 18px 'IBM Plex Mono',monospace;padding:2px 0;outline:none}
-.f button{width:100%;border:0;background:transparent;color:#fff;font:700 18px 'IBM Plex Mono',monospace;padding:2px 0;text-align:left;cursor:pointer}
+.f small{display:block;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.04em}
+.f input{width:100%;background:transparent;border:0;color:#fff;font:700 20px 'IBM Plex Mono',monospace;padding:2px 0;outline:none}
+.f button{width:100%;border:0;background:transparent;color:#fff;font:700 20px 'IBM Plex Mono',monospace;padding:2px 0;text-align:left;cursor:pointer}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px;background:rgba(10,8,12,.7);border:1px solid rgba(226,86,94,.35);border-radius:18px;padding:8px}
 .stake{display:flex;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(226,86,94,.35);border-radius:14px;overflow:hidden}
 .stake button{width:40px;flex:none;min-height:48px;border:0;border-radius:0;padding:0;background:rgba(255,255,255,.06);color:#fff;font-size:22px}
@@ -11057,16 +11063,19 @@ const DC_CSS = `${SHARED_CSS}
 .btn{min-height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:700 13px Manrope,sans-serif;padding:4px 12px}
 .btn.on{background:var(--gold);color:#3a1d00}
 .hist{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;min-height:28px}
-.hist i{font:700 12px 'IBM Plex Mono',monospace;font-style:normal;padding:4px 8px;border-radius:999px;background:rgba(226,86,94,.25);color:#ffb3b8}
-.hist i.w{background:rgba(63,210,122,.22);color:#9ff0bf}
-.panel{margin-top:14px;border-radius:16px;padding:12px 14px;background:rgba(0,0,0,.3);color:var(--mut);font-size:14px}
+.hist i{font:700 14px 'IBM Plex Mono',monospace;font-style:normal;padding:5px 10px;border-radius:999px;background:#7a1f27;color:#fff}
+.hist i.w{background:#17763f;color:#fff}
+.panel{margin-top:14px;border-radius:16px;padding:12px 14px;background:rgba(0,0,0,.3);color:var(--mut);font-size:15px}
 .panel summary{cursor:pointer;color:var(--ink);font-weight:800}
-@media(max-width:560px){.bar{flex-wrap:wrap;justify-content:space-between}.bar h2{order:3;flex-basis:100%;text-align:center;font-size:34px}.stage{padding:84px 16px 18px}.fields{gap:6px}.f{padding:6px 8px}.f input,.f button{font-size:15px}.f small{font-size:10px;letter-spacing:0}.go{min-width:110px}.big{font-size:26px}}`;
+@media(max-width:560px){.bar{flex-wrap:wrap;justify-content:space-between}.bar h2{order:3;flex-basis:100%;justify-content:center;font-size:32px}.credit{grid-template-columns:1fr auto}.ins{grid-column:1/-1;grid-row:2}.stage{padding:84px 16px 18px}.fields{gap:6px}.f{padding:6px 8px}.f input,.f button{font-size:15px}.f small{font-size:10px;letter-spacing:0}.go{min-width:110px}.big{font-size:26px}}`;
 function dcMount(){
   DCS.mounted = true;
   DCS.root.innerHTML = `<style>${DC_CSS}</style><div class="wrap dc">
-    <div class="bar"><button id="back">← Casino</button><h2>Dice</h2><div class="bal"><span>Legats</span><b id="bal"></b></div></div>
+    <div class="bar"><button id="back">← Casino</button><h2><i>🎲</i>Dice</h2><div class="bal"><span>Legats</span><b id="bal"></b></div></div>
     <div id="bchip"></div>
+    <div class="credit"><div class="cv"><small>Dein Dice-Guthaben</small><b id="cred"></b></div>
+      <div class="ins">${DC_IN.map(v => `<button class="btn" data-in="${v}">+${fmt(v / 1000)}k</button>`).join('')}</div>
+      <button class="btn out" id="out">Auszahlen</button></div>
     <div class="stage"><div class="big" id="big">–</div>
       <div class="track" id="track"><div class="g" id="g"></div><div class="mark" id="mark" hidden><b id="markv"></b></div><div class="thumb" id="thumb">⇆</div>
         <input type="range" id="rng" min="2" max="98" step="0.01" aria-label="Grenze"></div>
@@ -11083,8 +11092,9 @@ function dcMount(){
       <button class="btn" id="sw">Stopp bei Gewinn</button><button class="btn" id="turbo">⚡ Turbo</button></div>
     <div class="hist" id="hist"></div>
     <details class="panel"><summary>So funktioniert Dice</summary>
+      <p>Zahl Legats als <b>Guthaben</b> ein, damit würfelst du. Gewinne landen im Guthaben. Mit „Auszahlen“ geht alles zurück auf dein Konto.</p>
       <p>Der Server würfelt eine Zahl von 0,00 bis 99,99. Du legst mit dem Regler eine Grenze fest und tippst, ob die Zahl <b>darüber</b> oder <b>darunter</b> landet. Je kleiner deine Gewinnchance, desto höher der Multiplikator: Auszahlung = 98 ÷ Gewinnchance (Hausvorteil 2 %).</p>
-      <p>Gewinnchance 2 bis 98 %, Einsatz ${fmt(DC_MIN)} bis ${fmt(DC_MAX)} ℒ. Auto würfelt in Paketen von bis zu 10 Würfen. Win Booster und Power Hour gelten.</p></details></div>`;
+      <p>Gewinnchance 2 bis 98 %, Einsatz ${fmt(DC_MIN)} bis ${fmt(DC_MAX)} ℒ, höchstens 1.000.000 ℒ Guthaben. Auto würfelt in Paketen von bis zu 10 Würfen. Win Booster und Power Hour gelten, ihr Bonus kommt direkt aufs Konto.</p></details></div>`;
   const $d = id => DCS.root.getElementById(id);
   $d('back').onclick = goHome;
   $d('rng').oninput = e => { DCS.t = +(+e.target.value).toFixed(2); dcSave(); dcRender(true); };
@@ -11097,6 +11107,11 @@ function dcMount(){
   $d('sw').onclick = () => { DCS.sw = !DCS.sw; dcRender(); };
   $d('turbo').onclick = () => { DCS.turbo = !DCS.turbo; savePref('dcturbo', DCS.turbo); dcRender(); };
   DCS.root.querySelectorAll('[data-auto]').forEach(b => b.onclick = () => { if (DCS.busy || DCS.auto) return; DCS.auto = +b.dataset.auto; dcRender(); dcRoll(Math.min(10, DCS.auto)); });
+  $d('out').onclick = async () => { if (DCS.busy || DCS.auto || !dcCredit()) return; DCS.busy = true; dcRender();
+    try { const o = await kasse('dcout', {}); SFX.coins(); toast(`${fmt(o.out)} ℒ ausgezahlt`); } catch (e){ toast(e.message); } finally { DCS.busy = false; dcRender(); } };
+  DCS.root.querySelectorAll('[data-in]').forEach(b => b.onclick = async () => { if (DCS.busy) return; const v = Math.min(+b.dataset.in, P?.balance || 0, 1000000 - dcCredit());
+    if (v < DC_MIN) return toast(dcCredit() >= 1000000 - DC_MIN ? 'Höchstens 1.000.000 ℒ Guthaben.' : 'Nicht genug Legats.'); DCS.busy = true; dcRender();
+    try { await kasse('dcin', { v }); SFX.chip(); } catch (e){ toast(e.message); } finally { DCS.busy = false; dcRender(); } });
   dcRender(true);
 }
 function dcSave(){ savePref('dct', DCS.t); savePref('dco', DCS.o); }
@@ -11104,6 +11119,8 @@ function dcRender(full){
   if (!DCS.root || !DCS.mounted) return;
   const $d = id => DCS.root.getElementById(id), t = DCS.t, c = dcChance();
   const bt = fmtL(balNow()); if ($d('bal').textContent !== bt) $d('bal').textContent = bt;
+  const ct = fmtL(dcCredit() - (DCS.busy ? DCS.hold : 0)); if ($d('cred').textContent !== ct) $d('cred').textContent = ct;
+  $d('out').disabled = DCS.busy || !!DCS.auto || !dcCredit(); DCS.root.querySelectorAll('[data-in]').forEach(b => b.disabled = DCS.busy);
   $d('g').style.left = DCS.o ? t + '%' : '0'; $d('g').style.right = DCS.o ? '0' : (100 - t) + '%';
   $d('thumb').style.left = t + '%';
   if (document.activeElement !== $d('rng') && DCS.root.activeElement !== $d('rng')) $d('rng').value = t;
@@ -11121,7 +11138,8 @@ function dcRender(full){
 const dcWait = ms => new Promise(r => setTimeout(r, DCS.turbo ? ms * .3 : ms));
 async function dcRoll(n){
   if (DCS.busy) return;
-  const bet = dcBet(), err = betError(bet, DC_MIN, DC_MAX); if (err){ DCS.auto = 0; dcRender(); return toast(err); }
+  const bet = dcBet();
+  if (dcCredit() < bet){ DCS.auto = 0; dcRender(); return toast(dcCredit() ? 'Das Guthaben reicht nicht für diesen Einsatz.' : 'Zahl erst Guthaben ein (oben).'); }
   DCS.busy = true; dcRender();
   let o;
   try { o = await kasse('dice', { bet, t: DCS.t, o: DCS.o, n, sw: DCS.sw && DCS.auto > 0 }); }
@@ -11129,7 +11147,7 @@ async function dcRoll(n){
   const rolls = o.rolls || [];
   // the server booked everything already; the balance shows each roll as it lands (hold = what is not shown yet)
   let shown = 0; const total = rolls.reduce((a, r) => a + r.pay - bet, 0);
-  hold = total; renderAll();
+  DCS.hold = total; dcRender();
   try {
     for (const r of rolls){
       if (dcHere()){
@@ -11138,13 +11156,13 @@ async function dcRoll(n){
         $d('big').className = 'big ' + (r.w ? 'w' : 'l'); $d('big').textContent = r.w ? `+${fmt(r.pay - bet)} ℒ` : r.v.toFixed(2).replace('.', ',');
         tone(r.w ? 880 : 300, .08, { type: 'triangle', vol: .07 });
       }
-      shown += r.pay - bet; hold = total - shown; renderAll();
+      shown += r.pay - bet; DCS.hold = total - shown;
       DCS.hist.push(r); if (DCS.hist.length > 40) DCS.hist.shift();
       if (DCS.auto) DCS.auto = Math.max(0, DCS.auto - 1);
       dcRender();
       await dcWait(rolls.length > 1 ? 420 : 250);
     }
-  } finally { hold = 0; DCS.busy = false; renderAll(); dcRender(); }
+  } finally { DCS.hold = 0; DCS.busy = false; dcRender(); }
   if (DCS.sw && rolls.some(r => r.w)) DCS.auto = 0;
   if (DCS.auto && dcHere()) setTimeout(() => dcRoll(Math.min(10, DCS.auto)), DCS.turbo ? 60 : 250); else { DCS.auto = 0; dcRender(); }
 }
