@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Loot – Testversion</title>
+<meta name="claude:search" content="Testversion eines weihnachtlichen Spielautomaten mit 6 mal 5 Feldern: ab 8 gleichen Symbolen irgendwo gibt es Gewinn, die Symbole platzen und neue rutschen nach. Bonus-Kugeln starten Freispiele, in denen jede weitere Kette den Multiplikator verdoppelt. Gespielt wird mit Spielgeld.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Manrope:wght@500;700;800&family=IBM+Plex+Mono:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--red:#e2565e;--gold:#f6c445;--ink:#fff6ec;--mut:#c9b9ae;--wood:#5b3216}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;
+ background:radial-gradient(90% 55% at 50% -8%,rgba(200,50,63,.35),transparent 70%),radial-gradient(120% 80% at 50% 0%,#1d2b40,#0b1220 75%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 120px 80px,#fff,transparent),radial-gradient(2px 2px at 200px 150px,#fff,transparent),radial-gradient(1px 1px at 60px 190px,#fff,transparent);background-size:240px 240px;animation:snow 14s linear infinite}
+@keyframes snow{to{background-position:0 240px}}
+@media(prefers-reduced-motion:reduce){body::after{animation:none}}
+button{font:inherit;color:inherit}
+.wrap{max-width:min(760px,calc((100svh - 250px) * 1.2 + 24px));min-width:min(340px,100%);margin:0 auto;padding:10px 12px 30px}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px}
+.back{background:rgba(255,255,255,.08);border:0;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+h1{margin:0;font:700 clamp(30px,5vw,44px)/1 'Mountains of Christmas',Georgia,serif;color:#fff;text-shadow:0 3px 0 #9b1520,0 6px 14px rgba(0,0,0,.5)}
+h1 span{color:var(--gold)}
+.bal{text-align:right;font-family:'IBM Plex Mono',monospace}.bal small{display:block;color:var(--mut);font:600 12px Manrope}
+.frame{position:relative;border-radius:22px;padding:12px;background:repeating-linear-gradient(98deg,#6b3b1a 0 8px,#5a3016 8px 12px,#7c4621 12px 22px,#4c2912 22px 25px);box-shadow:inset 0 0 0 3px #c9963b,0 20px 50px rgba(0,0,0,.6)}
+.frame::before{content:"";position:absolute;inset:-6px -6px auto;height:16px;background:repeating-linear-gradient(90deg,#1f7a3e 0 10px,#e0263a 10px 14px,#1f7a3e 14px 24px);border-radius:10px;opacity:.85}
+.board{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px;border-radius:14px;background:#120d14;box-shadow:inset 0 0 30px rgba(0,0,0,.8);overflow:hidden}
+.col{display:grid;grid-template-rows:repeat(5,1fr);gap:6px}
+.cell{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:clamp(24px,6.2vw,44px);line-height:1;position:relative;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.1),rgba(255,255,255,.02));}
+.cell.ball{background:radial-gradient(circle at 40% 30%,#3fd27a,#0d6a35 70%);border-radius:50%;box-shadow:0 0 14px rgba(63,210,122,.6);font:800 clamp(9px,2vw,13px)/1 Manrope;color:#fff;letter-spacing:.04em}
+.cell.santa{background:radial-gradient(circle at 50% 35%,rgba(226,86,94,.45),rgba(120,10,20,.3));box-shadow:inset 0 0 0 2px #c9963b}
+.cell.win{animation:pop .8s ease forwards}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.18);filter:brightness(1.6) drop-shadow(0 0 10px #ffd76a)}100%{transform:scale(.2);opacity:0}}
+.cell.fall{animation:fall var(--d,.35s) cubic-bezier(.3,1.25,.5,1) both;animation-delay:var(--dl,0s)}
+@keyframes fall{from{transform:translateY(var(--from,-500%))}to{transform:none}}
+.wintag{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:800 clamp(22px,5vw,34px) 'IBM Plex Mono',monospace;color:var(--gold);text-shadow:0 3px 0 #7a0f12,0 0 18px rgba(0,0,0,.9);pointer-events:none;animation:tag 1s ease both;z-index:3}
+@keyframes tag{from{opacity:0;transform:translate(-50%,-30%) scale(.7)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-80%)}}
+.fsbar{display:none;justify-content:space-between;align-items:center;margin:10px 2px 0;padding:8px 14px;border-radius:12px;background:linear-gradient(90deg,#0d6a35,#145a3a);font-weight:800}
+.fsbar.on{display:flex}.fsbar b{font:800 22px 'IBM Plex Mono',monospace;color:var(--gold)}
+.ctrl{margin-top:10px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:rgba(10,8,12,.75);border:1px solid rgba(226,86,94,.35);border-radius:18px;padding:10px}
+.buy{width:64px;height:64px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 30%,#ffe08a,#d39a1c);color:#3a1d00;font:800 11px/1.1 Manrope;cursor:pointer;box-shadow:0 4px 0 #8a5a10}
+.buy:disabled,.spin:disabled{opacity:.45;cursor:default}
+.stake{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-width:44px;height:44px;border-radius:50%;border:3px dashed rgba(255,255,255,.7);font:700 12px 'IBM Plex Mono',monospace;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.chip[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+.wl{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:14px}.wl small{color:var(--mut);font:600 12px Manrope}
+.right{display:flex;align-items:center;gap:8px}
+.spin{width:74px;height:74px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 30%,#ff8a8f,#b3121c 70%);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 5px 0 #6a0a10,0 0 0 4px rgba(255,255,255,.12)}
+.mini{display:flex;flex-direction:column;gap:6px}
+.mini button{width:44px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);cursor:pointer;font-size:13px;font-weight:800}
+.mini button[aria-pressed=true]{background:var(--gold);color:#3a1d00}
+@media(max-width:520px){.ctrl{grid-template-columns:1fr auto}.buy{grid-row:2;width:56px;height:56px}.stake{grid-column:1/-1}}
+.info{margin-top:16px;background:rgba(0,0,0,.3);border-radius:16px;padding:12px 14px;color:var(--mut);font-size:14px}
+.info summary{cursor:pointer;color:var(--ink);font-weight:800}
+.pt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.pt div{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 8px;font:600 12px 'IBM Plex Mono',monospace;color:var(--ink)}
+.pt span{font-size:26px}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
+.big{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,8,15,.7);z-index:20}
+.big.on{display:grid}
+.big div{text-align:center;padding:26px 34px;border-radius:24px;background:radial-gradient(circle at 50% 0%,#b3121c,#3b0710);box-shadow:0 0 0 3px #c9963b,0 30px 80px rgba(0,0,0,.7);animation:tag2 .4s ease}
+@keyframes tag2{from{transform:scale(.6);opacity:0}}
+.big h2{margin:0;font:700 42px/1 'Mountains of Christmas',serif;color:#fff}.big b{display:block;margin-top:8px;font:800 34px 'IBM Plex Mono',monospace;color:var(--gold)}
+.big button{margin-top:14px;border:0;border-radius:999px;padding:10px 22px;background:var(--gold);color:#3a1d00;font-weight:800;cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button class="back" id="back">← Slots</button><div class="bal"><small>Legats (Spielgeld)</small><span id="bal">100.000 ℒ</span></div></div>
+  <h1>Christmas <span>Loot</span></h1>
+  <p class="note" style="text-align:left;margin:2px 0 8px">Testversion für Season 2 · ab 8 gleichen Symbolen irgendwo gewinnst du</p>
+  <div class="frame"><div class="board" id="board"></div></div>
+  <div class="fsbar" id="fsbar"><span>🎄 Freispiele: <b id="fsleft">10</b></span><span>Multiplikator <b id="fsmult">×1</b></span><span>Gewinn <b id="fswin">0</b></span></div>
+  <div class="ctrl">
+    <button class="buy" id="buy">BONUS<br>KAUFEN<br><span id="buyp"></span></button>
+    <div class="stake"><div class="chips" id="chips"></div><div class="wl"><span><small>Einsatz</small> <b id="stake"></b></span><span><small>Gewinn</small> <b id="win">0 ℒ</b></span></div></div>
+    <div class="right"><div class="mini"><button id="turbo" aria-pressed="false" title="Turbo">⚡</button><button id="auto" aria-pressed="false" title="Auto 25">A</button></div><button class="spin" id="spin" aria-label="Drehen">⟳</button></div>
+  </div>
+  <details class="info"><summary>So funktioniert's</summary>
+    <p>6 Walzen, 5 Reihen. Liegen 8 oder mehr gleiche Symbole irgendwo, gewinnen sie (10 und 12 gleiche zahlen mehr). Gewinnsymbole platzen, von oben rutscht nach, so lange bis kein Gewinn mehr liegt.</p>
+    <p><b>Freispiele:</b> 4 oder mehr grüne Bonus-Kugeln geben 10 Freispiele. In den Freispielen verdoppelt jede weitere Kette den Multiplikator des Drehs (×2, ×4, ×8 … bis ×128). 3 Kugeln in den Freispielen geben +5 Freispiele. Bonus kaufen kostet 40× Einsatz.</p>
+    <div class="pt" id="pt"></div>
+    <p class="note">Simuliert: Auszahlung über alles etwa 95 %, Freispiele im Schnitt alle ~135 Drehs. Höchstgewinn 5.000× Einsatz.</p>
+  </details>
+</div>
+<div class="big" id="bigwin"><div><h2 id="bigt">Großer Gewinn!</h2><b id="bigx"></b><button id="bigok">Weiter</button></div></div>
+<script>
+// Christmas Loot (Season 2): 6×5, Gewinn ab 8 gleichen Symbolen irgendwo, Gewinne platzen und es rutscht nach.
+// Freispiele: 4+ Bonus-Kugeln → 10 Freispiele, in Freispielen verdoppelt jede weitere Kette den Multiplikator.
+var XL = (function(){
+  var COLS = 6, ROWS = 5;
+  // k, Gewicht, Auszahlung (× Einsatz) für 8–9 / 10–11 / 12+
+  var SYM = [
+    ['santa', 4, [10, 25, 50]],
+    ['deer', 6, [2.5, 10, 25]],
+    ['snow', 8, [2, 5, 15]],
+    ['gift', 10, [1.5, 2, 12]],
+    ['bell', 14, [1, 1.5, 10]],
+    ['candle', 17, [.8, 1.2, 8]],
+    ['sock', 20, [.5, 1, 5]],
+    ['cookie', 22, [.25, .75, 2]]
+  ];
+  var BALL_W = 1.85, BALL_W_FS = 2.2;
+  var PAYF = .61;  // Feinjustierung RTP
+  function pick(rnd, fs){
+    var tot = BALL_W + 0; for (var i = 0; i < SYM.length; i++) tot += SYM[i][1];
+    var bw = fs ? BALL_W_FS : BALL_W; tot += bw - BALL_W;
+    var r = rnd() * tot;
+    if ((r -= bw) < 0) return 'ball';
+    for (var j = 0; j < SYM.length; j++) if ((r -= SYM[j][1]) < 0) return SYM[j][0];
+    return 'cookie';
+  }
+  function payOf(k, n){ for (var i = 0; i < SYM.length; i++) if (SYM[i][0] === k){ var p = SYM[i][2]; return (n >= 12 ? p[2] : n >= 10 ? p[1] : p[0]) * PAYF; } return 0; }
+  // grid[c][r], r=0 oben
+  function fill(grid, rnd, fs){ var g = []; for (var c = 0; c < COLS; c++){ g[c] = []; for (var r = 0; r < ROWS; r++) g[c][r] = grid && grid[c][r] || pick(rnd, fs); } return g; }
+  function wins(g){
+    var cnt = {}; for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++){ var k = g[c][r]; cnt[k] = (cnt[k] || 0) + 1; }
+    var out = []; for (var k in cnt) if (k !== 'ball' && cnt[k] >= 8) out.push({ k: k, n: cnt[k], x: payOf(k, cnt[k]) });
+    return out;
+  }
+  function balls(g){ var n = 0; for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++) if (g[c][r] === 'ball') n++; return n; }
+  // ein Dreh: liefert Schritte zum Animieren. mult: in Freispielen verdoppelt jede Kette ab der zweiten
+  function spin(rnd, fs){
+    var g = fill(null, rnd, fs), steps = [{ g: g }], total = 0, chain = 0, mult = 1;
+    for (;;){
+      var w = wins(g); if (!w.length) break;
+      chain++; if (fs && chain > 1) mult = Math.min(mult * 2, 128);
+      var x = 0, gone = {}; w.forEach(function(o){ x += o.x; gone[o.k] = 1; });
+      total += x * (fs ? mult : 1);
+      var ng = []; var drop = [];
+      for (var c = 0; c < COLS; c++){
+        var keep = g[c].filter(function(k){ return !gone[k]; });
+        var add = []; for (var i = keep.length; i < ROWS; i++) add.push(pick(rnd, fs));
+        ng[c] = add.concat(keep); drop[c] = add.length;
+      }
+      steps.push({ win: w, x: x, mult: fs ? mult : 1, gone: gone, g: ng, drop: drop });
+      g = ng;
+    }
+    return { steps: steps, x: total, balls: balls(g), grid: g };
+  }
+  // ganze Bonusrunde (für Simulation)
+  function bonus(rnd){
+    var left = 10, x = 0, n = 0;
+    while (left > 0 && n < 200){ left--; n++; var s = spin(rnd, true); x += s.x; if (s.balls >= 3) left += 5; }
+    return x;
+  }
+  return { COLS: COLS, ROWS: ROWS, SYM: SYM, spin: spin, bonus: bonus, payOf: payOf, set: function(o){ if (o.payf) PAYF = o.payf; if (o.bw) BALL_W = o.bw; if (o.bwfs) BALL_W_FS = o.bwfs; } };
+})();
+if (typeof module !== 'undefined') module.exports = XL;
+
+</script>
+<script>
+{
+const IC = { santa: '🎅', deer: '🦌', snow: '⛄', gift: '🎁', bell: '🔔', candle: '🕯️', sock: '🧦', cookie: '🍪', ball: 'BONUS' };
+const CHIPS = [[100, '#2b7bd6', '100'], [500, '#7b3fd6', '500'], [1000, '#d63a3a', '1K'], [5000, '#1a9a5a', '5K'], [10000, '#e0a020', '10K'], [50000, '#222', '50K']];
+const $ = i => document.getElementById(i), fmt = n => Math.round(n).toLocaleString('de-DE');
+const S = { bal: 100000, stake: 1000, busy: false, turbo: false, auto: 0, fs: 0, fsm: 1, fsw: 0, grid: null };
+const wait = ms => new Promise(r => setTimeout(r, S.turbo ? ms * .35 : ms * 1.6));   // normal langsamer, Turbo schnell
+const board = $('board');
+function draw(g, anim){
+  board.innerHTML = g.map((col, c) => `<div class="col">${col.map((k, r) => {
+    const a = anim && anim[c] && anim[c][r];
+    return `<div class="cell ${k}${a ? ' fall' : ''}" data-k="${k}" style="${a ? `--from:${a.from}%;--dl:${a.dl}s;--d:${S.turbo ? .18 : .55}s` : ''}">${IC[k]}</div>`; }).join('')}</div>`).join('');
+}
+function ui(){
+  $('bal').textContent = fmt(S.bal) + ' ℒ'; $('stake').textContent = fmt(S.stake) + ' ℒ';
+  $('buyp').textContent = fmt(S.stake * 40);
+  $('chips').innerHTML = CHIPS.map(([v, c, l]) => `<button class="chip" style="background:${c}" data-v="${v}" aria-pressed="${S.stake === v}" ${S.busy ? 'disabled' : ''}>${l}</button>`).join('');
+  $('spin').disabled = S.busy && !S.auto; $('buy').disabled = S.busy || S.fs > 0 || S.bal < S.stake * 40;
+  $('fsbar').classList.toggle('on', S.fs > 0 || S.fsw > 0 && S.inFs);
+  $('fsleft').textContent = S.fs; $('fsmult').textContent = '×' + S.fsm; $('fswin').textContent = fmt(S.fsw);
+  $('turbo').setAttribute('aria-pressed', S.turbo); $('auto').setAttribute('aria-pressed', !!S.auto); $('auto').textContent = S.auto ? S.auto : 'A';
+}
+async function play(fs){
+  const res = XL.spin(Math.random, fs);
+  const st = res.steps, T = S.turbo;
+  // erster Fall: alle Walzen von oben, nacheinander
+  const a0 = st[0].g.map((col, c) => col.map((k, r) => ({ from: -110 * (5 - r) - 40, dl: c * (T ? .03 : .14) + (4 - r) * (T ? .02 : .035) })));
+  draw(st[0].g, a0); await wait(650);
+  let won = 0;
+  for (let i = 1; i < st.length; i++){
+    const s = st[i], prev = st[i - 1].g;
+    board.querySelectorAll('.cell').forEach(el => { if (s.gone[el.dataset.k]) el.classList.add('win'); });
+    const amt = s.x * S.stake * s.mult; won += amt;
+    const tag = document.createElement('div'); tag.className = 'wintag'; tag.textContent = (s.mult > 1 ? `×${s.mult} ` : '') + '+' + fmt(amt); board.appendChild(tag);
+    $('win').textContent = fmt(won) + ' ℒ';
+    if (fs){ S.fsm = s.mult; S.fsw += amt; ui(); }
+    await wait(560);
+    // nachrutschen: alte Zellen rutschen um die Zahl der geplatzten Zellen darunter, neue kommen von oben
+    const anim = s.g.map((col, c) => {
+      const keepRows = prev[c].map((k, r) => s.gone[k] ? -1 : r).filter(r => r >= 0), add = s.drop[c];
+      return col.map((k, r) => r < add ? { from: -110 * (add - r) - 20, dl: c * .03 } : (keepRows[r - add] !== r ? { from: (keepRows[r - add] - r) * 110, dl: 0 } : null));
+    });
+    draw(s.g, anim); await wait(420);
+  }
+  return { won, balls: res.balls };
+}
+async function spinOnce(){
+  if (S.busy) return; if (S.bal < S.stake){ S.auto = 0; return ui(); }
+  S.busy = true; S.bal -= S.stake; $('win').textContent = '0 ℒ'; ui();
+  const r = await play(false); S.bal += r.won; ui();
+  if (r.won >= S.stake * 20) await big('Großer Gewinn!', r.won);
+  if (r.balls >= 4) await bonusRound();
+  S.busy = false; ui();
+  if (S.auto > 0){ S.auto--; ui(); if (S.auto > 0) setTimeout(spinOnce, S.turbo ? 120 : 700); }
+}
+async function bonusRound(){
+  S.fs = 10; S.fsw = 0; S.inFs = true; ui();
+  await big('10 Freispiele!', null);
+  while (S.fs > 0){
+    S.fs--; S.fsm = 1; ui();
+    const r = await play(true);
+    if (r.balls >= 3){ S.fs += 5; ui(); await big('+5 Freispiele', null); }
+    await wait(300);
+  }
+  const tot = Math.min(S.fsw, S.stake * 5000); S.bal += tot; ui();
+  await big('Freispiele vorbei', tot); S.inFs = false; S.fsw = 0; S.fsm = 1; ui();
+}
+function big(t, x){ return new Promise(res => { $('bigt').textContent = t; $('bigx').textContent = x == null ? '' : fmt(x) + ' ℒ'; $('bigwin').classList.add('on'); const done = () => { $('bigwin').classList.remove('on'); $('bigok').onclick = null; clearTimeout(tm); res(); }; $('bigok').onclick = done; const tm = setTimeout(done, S.auto || S.turbo ? 1800 : 6000); }); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('chip')){ S.stake = +b.dataset.v; return ui(); }
+  if (b.id === 'spin'){ if (S.auto){ S.auto = 0; return ui(); } return spinOnce(); }
+  if (b.id === 'turbo'){ S.turbo = !S.turbo; return ui(); }
+  if (b.id === 'auto'){ S.auto = S.auto ? 0 : 25; ui(); if (S.auto && !S.busy) spinOnce(); return; }
+  if (b.id === 'buy' && !S.busy){ S.busy = true; S.bal -= S.stake * 40; ui(); bonusRound().then(() => { S.busy = false; ui(); }); return; }
+  if (b.id === 'back'){ history.length > 1 ? history.back() : location.href = './'; }
+});
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|TEXTAREA/.test(e.target.tagName)){ e.preventDefault(); $('spin').click(); } });
+$('pt').innerHTML = XL.SYM.map(([k, , p]) => `<div><span>${IC[k]}</span><span style="font-size:12px">8+ ×${(p[0] * .61).toFixed(2).replace('.', ',')}<br>10+ ×${(p[1] * .61).toFixed(2).replace('.', ',')}<br>12+ ×${(p[2] * .61).toFixed(1).replace('.', ',')}</span></div>`).join('');
+S.grid = XL.spin(() => Math.random(), false).steps[0].g; draw(S.grid); ui();
+}
+</script>
+</body>
+</html>

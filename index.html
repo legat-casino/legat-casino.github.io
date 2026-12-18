@@ -7729,10 +7729,91 @@ function tweenBalance(to){
   const step = now => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3); const v = Math.round(from + (to - from) * e); BAL.shown = v; el.textContent = fmt(v) + (NICO.on ? ' N' : ' ℒ'); if (k < 1) BAL.raf = requestAnimationFrame(step); };
   BAL.raf = requestAnimationFrame(step);
 }
+/* ---------- Season 2: Hintergrundmusik (synthetisch, ganz leise; im Weihnachtsevent Weihnachtslieder) ---------- */
+const MUS = { on: ls.get('music', true), vol: .5, g:null, timer:null, q:[], end:0, n:0 };
+const mHz = m => 440 * Math.pow(2, (m - 69) / 12);
+// Akkorde: [Bass, Stimmen]
+const MCH = {
+  C:[36,[52,55,60,64]], Cmaj7:[36,[52,55,59,62]], Am7:[33,[55,60,64,67]], Dm9:[38,[53,57,60,64]], G13:[31,[53,57,59,64]],
+  Fmaj7:[41,[52,57,60,64]], Em7:[40,[55,59,62,64]], F:[41,[53,57,60,65]], G7:[43,[53,55,59,62]], D7:[38,[54,57,60,62]], G:[43,[55,59,62,67]],
+};
+const MLOUNGE = [['Cmaj7','Am7','Dm9','G13'], ['Fmaj7','Em7','Dm9','G13'], ['Cmaj7','Fmaj7','Em7','Am7'], ['Dm9','G13','Cmaj7','Cmaj7']];
+// Lieder (gemeinfrei): Töne mit Dauer in Achteln, Akkorde je Takt
+const MSONGS = {
+  stille: { e:.34, bar:6, mel:'67:3 69:1 67:2 64:6 67:3 69:1 67:2 64:6 74:4 74:2 71:6 72:4 72:2 67:6 69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6 69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6 74:4 74:2 77:3 74:1 71:2 72:6 76:6 72:2 67:2 64:2 67:3 65:1 62:2 60:12',
+    ch:'C C G7 C F C F C G7 C C G7 C C' },
+  jingle: { e:.27, bar:8, mel:'64:2 64:2 64:4 64:2 64:2 64:4 64:2 67:2 60:3 62:1 64:8 65:2 65:2 65:3 65:1 65:2 64:2 64:2 64:1 64:1 64:2 62:2 62:2 64:2 62:4 67:4 64:2 64:2 64:4 64:2 64:2 64:4 64:2 67:2 60:3 62:1 64:8 65:2 65:2 65:2 65:2 65:2 64:2 64:2 64:1 64:1 67:2 67:2 65:2 62:2 60:8',
+    ch:'C C C C F C D7 G C C C C F C G7 C' },
+};
+function musLounge(){
+  const beat = 60 / 74, ev = []; let t = 0;
+  const prog = MLOUNGE[Math.floor(Math.random() * MLOUNGE.length)].concat(MLOUNGE[Math.floor(Math.random() * MLOUNGE.length)]);
+  const pent = [72, 74, 76, 79, 81, 84];
+  for (const name of prog){
+    const [b, v] = MCH[name];
+    ev.push({ at:t, k:'rh', m:v, d:beat * 3.6 }, { at:t + beat * 2.5, k:'rh', m:v, d:beat * 1.4, v:.55 });
+    ev.push({ at:t, k:'bass', m:[b], d:beat * 1.8 }, { at:t + beat * 2, k:'bass', m:[b + 7], d:beat * 1.6 });
+    const n = Math.random() < .3 ? 0 : 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++){
+      const p = Math.floor(Math.random() * 8) * beat / 2;
+      ev.push({ at:t + p, k:'mel', m:[pent[Math.floor(Math.random() * pent.length)]], d:beat * 1.5, v:.6 });
+    }
+    t += beat * 4;
+  }
+  return { ev, len:t };
+}
+function musSong(key){
+  const S = MSONGS[key], ev = []; let t = 0;
+  for (const tok of S.mel.split(' ')){ const [m, d] = tok.split(':').map(Number); ev.push({ at:t, k:'bell', m:[m + 12], d:Math.max(.5, d * S.e * 1.6) }); t += d * S.e; }
+  S.ch.split(' ').forEach((c, i) => {
+    const [b, v] = MCH[c], bt = i * S.bar * S.e;
+    ev.push({ at:bt, k:'rh', m:v, d:S.bar * S.e * .95, v:.7 }, { at:bt, k:'bass', m:[b], d:S.bar * S.e * .5 });
+    ev.push({ at:bt + S.bar * S.e / 2, k:'bass', m:[b + 7], d:S.bar * S.e * .45, v:.8 });
+  });
+  return { ev, len:t + S.e * 4 };
+}
+function musNext(){
+  MUS.n++;
+  if (xmasOn()){ const k = ['stille', null, 'jingle', null][MUS.n % 4]; return k ? musSong(k) : musLounge(); }
+  return musLounge();
+}
+function musPlay(c, e, t0){
+  const t = t0 + e.at, vol = (e.v || 1);
+  for (const m of e.m){
+    const f = mHz(m), g = c.createGain(); g.connect(MUS.g);
+    const parts = e.k === 'bell' ? [[1, .05], [2, .018], [3, .008]] : e.k === 'bass' ? [[1, .07]] : e.k === 'mel' ? [[1, .035], [2, .008]] : [[1, .022], [2, .006]];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + (e.k === 'rh' ? .03 : .008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + e.d);
+    for (const [h, a] of parts){
+      const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = f * h; og.gain.value = a;
+      o.connect(og).connect(g); o.start(t); o.stop(t + e.d + .05);
+    }
+  }
+}
+function musTick(){
+  const c = snd.ctx;
+  if (!MUS.on || !snd.on || !c || document.hidden){ musStop(); return; }
+  if (!MUS.g || MUS.g.context !== c){ MUS.g = c.createGain(); MUS.g.gain.value = MUS.vol; MUS.g.connect(c.destination); MUS.q = []; MUS.end = c.currentTime + .3; }
+  if (c.state !== 'running') return;
+  if (MUS.end < c.currentTime) MUS.end = c.currentTime + .1;
+  while (MUS.q.length === 0 || MUS.q[0].t < c.currentTime + 1.2){
+    if (!MUS.q.length){ const p = musNext(); for (const e of p.ev) MUS.q.push({ t:MUS.end + e.at, e }); MUS.q.sort((a, b) => a.t - b.t); MUS.end += p.len; }
+    const x = MUS.q.shift(); if (x.t >= c.currentTime - .05) musPlay(c, x.e, x.t - x.e.at);
+  }
+}
+function musStart(){ if (!MUS.on || !snd.on || MUS.timer || document.hidden || !snd.ctx) return; MUS.timer = setInterval(musTick, 300); musTick(); }
+function musStop(){
+  clearInterval(MUS.timer); MUS.timer = null; MUS.q = [];
+  if (MUS.g){ try { MUS.g.gain.setTargetAtTime(0.0001, MUS.g.context.currentTime, .15); } catch {} MUS.g = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) musStop(); });
+for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => setTimeout(musStart, 50), { passive:true });
 /** settings in Konto: sound and vibration */
 function settingsHTML(){
   return `<div class="panel stack"><h3>Einstellungen</h3>
     <label class="setrow"><span><b>Ton</b><small class="muted">Kartengeräusche, Gewinne und Hinweise</small></span><input type="checkbox" data-act="setsound" ${snd.on ? 'checked' : ''}></label>
+    <label class="setrow"><span><b>Musik</b><small class="muted">Leise Hintergrundmusik${xmasOn() ? ', gerade mit Weihnachtsliedern' : ''} (nur wenn Ton an ist)</small></span><input type="checkbox" data-act="setmusic" ${MUS.on ? 'checked' : ''} ${snd.on ? '' : 'disabled'}></label>
     <label class="setrow"><span><b>Vibration</b><small class="muted">Kurzes Feedback beim Setzen, Auszahlen und bei Gewinnen${IOS && !('vibrate' in navigator) ? ' · auf dem iPhone ab iOS 18 als leichtes Klicken' : ''}</small></span><input type="checkbox" data-act="setvib" ${ls.get('vib', true) ? 'checked' : ''}></label>
     <label class="setrow"><span><b>Croupier</b><small class="muted">Sprüche mit Untertiteln bei Blackjack und Roulette</small></span><input type="checkbox" data-act="setcrp" ${CRP.on ? 'checked' : ''}></label>
     ${'speechSynthesis' in window ? `<label class="setrow"><span><b>Croupier-Stimme</b><small class="muted">Der Croupier spricht laut (nur wenn Ton an ist)</small></span><input type="checkbox" data-act="setcrpvoice" ${CRP.voice ? 'checked' : ''} ${CRP.on ? '' : 'disabled'}></label>` : ''}
@@ -7746,7 +7827,8 @@ document.addEventListener('click', e => {
     case 'notesclear': NOTE.list = []; ls.set('notes', []); renderModal(true); renderBell(); break;
     case 'ctxdo': ctxDo(b.dataset.v2); break;
     case 'kbf': KB.f = b.dataset.v; renderModal(true); if (tab === 'account') renderAccount(); break;
-    case 'setsound': snd.on = b.checked; ls.set('sound', snd.on); if (snd.on) SFX.chip(); break;
+    case 'setsound': snd.on = b.checked; ls.set('sound', snd.on); if (snd.on) SFX.chip(); else musStop(); { const m = document.querySelector('[data-act=setmusic]'); if (m) m.disabled = !snd.on; } break;
+    case 'setmusic': MUS.on = b.checked; ls.set('music', MUS.on); if (MUS.on) setTimeout(musStart, 50); else musStop(); break;
     case 'setvib': ls.set('vib', b.checked); if (b.checked) buzz(20); break;
   }
 });
