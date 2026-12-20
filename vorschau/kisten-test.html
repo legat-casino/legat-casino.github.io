@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kisten Season 2 – Testversion</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Manrope:wght@500;700;800&family=IBM+Plex+Mono:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--red:#e2565e;--gold:#f6c445;--ink:#fff6ec;--mut:#b9afa6;
+  --r0:#7d8ea8;--r1:#4f8bff;--r2:#a35bff;--r3:#ff4fb8;--r4:#ff5340;--r5:#ffc83a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(90% 55% at 50% -8%,rgba(200,50,63,.35),transparent 70%),radial-gradient(120% 70% at 50% 0%,#24141a,#120a0d 72%)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:14px 12px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.back{background:rgba(255,255,255,.08);border:0;border-radius:999px;padding:8px 14px;min-height:40px}
+.bal{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:18px}.bal small{display:block;color:var(--mut);font:700 11px Manrope;text-transform:uppercase;letter-spacing:.08em}
+h1{margin:10px 0 2px;font:400 clamp(34px,7vw,52px)/1 Limelight,Georgia,serif}
+.sub{color:var(--mut);margin:0 0 14px}
+.tabs{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
+.tabs button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:999px;padding:8px 14px;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.crate{position:relative;border:0;border-radius:20px;padding:16px 12px 14px;text-align:center;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 12px 30px rgba(0,0,0,.45);overflow:hidden;transition:transform .15s}
+.crate:hover{transform:translateY(-3px)}
+.crate .ic{font-size:64px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.crate b{display:block;margin-top:8px;font:400 20px Limelight,serif}
+.crate .p{display:inline-block;margin-top:6px;font:700 14px 'IBM Plex Mono',monospace;background:rgba(0,0,0,.35);border-radius:999px;padding:3px 10px}
+.crate .tag{position:absolute;top:10px;right:10px;font:800 10px Manrope;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#3a1d00;border-radius:999px;padding:3px 8px}
+.crate small{display:block;margin-top:6px;color:rgba(255,255,255,.75);font-size:12px}
+.crate::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(100deg,transparent 45%,rgba(255,255,255,.18) 50%,transparent 55%);animation:shine 4s ease-in-out infinite}
+@keyframes shine{from{transform:translateX(-40%)}to{transform:translateX(40%)}}
+/* opening */
+.open{display:none;margin-top:6px}
+.open.on{display:block}
+.reelbox{position:relative;border-radius:20px;padding:18px 0;background:#0c0709;box-shadow:inset 0 0 0 2px rgba(226,86,94,.5),0 20px 50px rgba(0,0,0,.6);overflow:hidden}
+.reelbox::before,.reelbox::after{content:"";position:absolute;top:0;bottom:0;width:18%;z-index:2;pointer-events:none}
+.reelbox::before{left:0;background:linear-gradient(90deg,#0c0709,transparent)}.reelbox::after{right:0;background:linear-gradient(-90deg,#0c0709,transparent)}
+.needle{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--gold);z-index:3;box-shadow:0 0 14px var(--gold)}
+.needle::before,.needle::after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent}
+.needle::before{top:0;border-top-color:var(--gold)}.needle::after{bottom:0;border-bottom-color:var(--gold)}
+.strip{display:flex;gap:10px;will-change:transform}
+.it{flex:none;width:130px;height:150px;border-radius:14px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.08),rgba(0,0,0,.2)),#1b1216;border-bottom:4px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:8px;position:relative;overflow:hidden}
+.it::before{content:"";position:absolute;inset:auto 0 0;height:60%;background:linear-gradient(0deg,color-mix(in srgb,var(--rc) 35%,transparent),transparent)}
+.it .e{font-size:48px;line-height:1;position:relative}.it span{font-size:12px;font-weight:700;position:relative;line-height:1.2}
+.it.x{border-bottom-color:transparent;background:linear-gradient(#1b1216,#1b1216) padding-box,conic-gradient(from var(--a,0deg),#ffc83a,#ff4fb8,#4f8bff,#3fd27a,#ffc83a) border-box;border:3px solid transparent;animation:spinb 3s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spinb{to{--a:360deg}}
+.result{display:none;margin:16px auto 0;max-width:420px;text-align:center;border-radius:22px;padding:22px 18px;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--rc) 45%,#1b1216),#140d10 70%);box-shadow:0 0 0 2px var(--rc),0 0 60px color-mix(in srgb,var(--rc) 50%,transparent);animation:pop .5s cubic-bezier(.3,1.4,.5,1)}
+.result.on{display:block}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.result .e{font-size:84px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.result h2{margin:8px 0 2px;font:400 28px Limelight,serif}
+.result .r{font:800 12px Manrope;letter-spacing:.12em;text-transform:uppercase;color:var(--rc)}
+.meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.meta i{font-style:normal;font:700 12px 'IBM Plex Mono',monospace;background:rgba(255,255,255,.08);border-radius:999px;padding:4px 10px}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;background:rgba(255,255,255,.1);font-weight:800}
+.btn.go{background:linear-gradient(#ff7a80,#b3121c)}.btn.gold{background:linear-gradient(#ffe08a,#d39a1c);color:#3a1d00}
+.btn:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.grid .it{width:auto}
+.it .nr{position:absolute;top:6px;left:8px;font:700 10px 'IBM Plex Mono',monospace;color:rgba(255,255,255,.6)}
+.it .xb{position:absolute;top:6px;right:6px;font:800 9px Manrope;letter-spacing:.06em;background:linear-gradient(90deg,#ffc83a,#ff4fb8);color:#200;border-radius:999px;padding:2px 6px}
+.it .v{font:700 11px 'IBM Plex Mono',monospace;color:var(--gold);position:relative}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.legend i{font-style:normal;font:700 12px Manrope;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--rc);color:var(--rc)}
+.mk{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 12px;border-left:4px solid var(--rc)}
+.row .e{font-size:36px}.row .t{flex:1}.row .t b{display:block}.row .t small{color:var(--mut)}
+.row .pr{font:700 15px 'IBM Plex Mono',monospace;color:var(--gold);white-space:nowrap}
+.note{margin-top:16px;background:rgba(0,0,0,.3);border-radius:16px;padding:12px 14px;color:var(--mut);font-size:14px}
+.note b{color:var(--ink)}
+.chance{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px}
+.chance div{display:flex;justify-content:space-between;font:700 12px 'IBM Plex Mono',monospace;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 10px;color:var(--rc)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1418;border:1px solid var(--red);border-radius:999px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:560px){.it{width:104px;height:124px}.it .e{font-size:38px}.crate .ic{font-size:52px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* kompakt: alles auf einen Bildschirm (Jan, iPad) */
+.wrap{padding:10px 12px 40px}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 10px}
+h1{margin:0;font-size:clamp(28px,5vw,38px)}
+.head .tabs{margin:0}
+.tabs button{padding:6px 12px;min-height:36px}
+.crates{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.crate{padding:10px 8px 10px;border-radius:16px}
+.crate .ic{font-size:44px}
+.crate b{margin-top:4px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crate small{margin-top:2px;font-size:11px}
+.crate .p{margin-top:4px;font-size:13px}
+.crate .tag{top:6px;right:6px;font-size:9px;padding:2px 6px}
+.open{position:relative;margin-top:10px}
+.reelbox{padding:12px 0}
+.it{width:112px;height:124px}
+.it .e{font-size:42px}
+.result{position:absolute;inset:0;z-index:5;margin:0;max-width:none;display:none;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center;justify-content:center;text-align:left;padding:12px 22px;border-radius:20px;background:radial-gradient(circle at 15% 50%,color-mix(in srgb,var(--rc) 45%,#1b1216),#140d10 75%)}
+.result.on{display:grid}
+.result .e{font-size:80px}
+.result h2{margin:0;font-size:26px;line-height:1.1}
+.result .meta{justify-content:flex-start;margin:6px 0 0}
+.result .acts{justify-content:flex-start;margin-top:8px}
+.result .btn{min-height:40px;padding:8px 14px}
+@media(max-width:700px){
+  .head{gap:8px}.head .tabs{gap:4px}.tabs button{padding:5px 10px;font-size:13px;min-height:32px}
+  .result .meta{gap:4px}.result .acts{gap:6px}
+  .crates{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+  .crate{flex:0 0 136px;scroll-snap-align:start}
+  .result{position:static;margin-top:8px;column-gap:12px;padding:10px 14px}.crate{flex:0 0 118px}.crate .ic{font-size:34px}.crate b{font-size:15px}.crate small{display:none}h1{font-size:28px}.result .e{font-size:54px}.result h2{font-size:20px}.result .meta i{font-size:11px;padding:3px 8px}.result .btn{min-height:36px;padding:6px 10px;font-size:13px}
+  .it{width:96px;height:110px}.it .e{font-size:34px}
+}
+/* Ergebnis wieder als Pop-up wie bisher (Jan) */
+.result{position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);z-index:20;display:none;grid-template-columns:1fr;text-align:center;padding:24px 18px;border-radius:22px;animation:popc .45s cubic-bezier(.3,1.4,.5,1)}
+.result.on{display:block}
+.result .e{font-size:96px}.result h2{font-size:28px;margin:6px 0 2px}
+.result .meta,.result .acts{justify-content:center}
+.result .x{position:absolute;top:8px;right:10px;background:rgba(255,255,255,.1);border:0;border-radius:999px;width:34px;height:34px;font-size:18px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:19;display:none}.dim.on{display:block}
+@keyframes popc{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+@media(max-width:700px){.result{position:fixed;margin:0;padding:20px 14px}.result .e{font-size:72px}.result h2{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button class="back" onclick="history.length > 1 ? history.back() : location.href = './'">← Casino</button><div class="bal"><small>Spielgeld</small><span id="bal"></span></div></div>
+  <div class="head"><h1>Kisten</h1>
+  <div class="tabs" id="tabs"><button data-t="kisten" aria-pressed="true">Kisten</button><button data-t="inv">Sammlung</button><button data-t="markt">Spieler-Markt</button><button data-t="info">So funktioniert's</button></div></div>
+  <section id="t-kisten">
+    <div class="crates" id="crates"></div>
+    <label style="display:flex;gap:8px;align-items:center;justify-content:center;color:var(--mut);font-size:13px;margin-top:8px"><input type="checkbox" id="fast"> Schnell öffnen (ohne lange Animation)</label>
+    <div class="open" id="open">
+      <div class="reelbox"><div class="needle"></div><div class="strip" id="strip"></div></div>
+      <div class="dim" id="dim"></div><div class="result" id="result"></div>
+    </div>
+  </section>
+  <section id="t-inv" hidden><div class="legend" id="legend"></div><div class="grid" id="inv"></div></section>
+  <section id="t-markt" hidden>
+    <p class="sub">Testversion: Im Casino bleiben Markt und Auktionen wie bisher, die exklusiven Items kommen dort dazu.</p>
+    <p class="sub">Hier verkaufen Spieler untereinander. Exklusive Items gibt es nur hier, nicht beim Casino. Das Casino nimmt 5 % Gebühr vom Verkäufer.</p>
+    <div class="mk" id="mk"></div>
+  </section>
+  <section id="t-info" hidden><div class="note" id="info"></div></section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+document.addEventListener('click', e => { if (e.target.id === 'dim'){ document.getElementById('result').classList.remove('on'); e.target.classList.remove('on'); } });
+{
+const $ = i => document.getElementById(i), fmt = n => Math.round(n).toLocaleString('de-DE'), rnd = n => Math.floor(Math.random() * n);
+const RAR = [
+  { k: 0, n: 'Gewöhnlich', c: 'var(--r0)' }, { k: 1, n: 'Selten', c: 'var(--r1)' }, { k: 2, n: 'Episch', c: 'var(--r2)' },
+  { k: 3, n: 'Legendär', c: 'var(--r3)' }, { k: 4, n: 'Mythisch', c: 'var(--r4)' }, { k: 5, n: 'Exklusiv', c: 'var(--r5)' }];
+// Chancen in Promille je Seltenheit (Exklusiv: 1 von 2.000)
+const W = [6200, 2500, 900, 300, 99.5, .5];
+const CRATES = [
+  { id: 'chip', n: 'Chip-Kiste', ic: '🪙', p: 1000, c1: '#3a2a12', c2: '#16100a', sub: 'Für den Anfang' },
+  { id: 'samt', n: 'Samt-Kiste', ic: '🎁', p: 5000, c1: '#4a1230', c2: '#1a0712', sub: 'Avatare und Tische' },
+  { id: 'tresor', n: 'Tresor', ic: '🔐', p: 25000, c1: '#1d2a3a', c2: '#0b1018', sub: 'Mehr Episch und besser' },
+  { id: 'vip', n: 'VIP-Koffer', ic: '💼', p: 100000, c1: '#3a0d12', c2: '#120406', sub: 'Nur Selten und besser', tag: 'Neu', minR: 1 },
+  { id: 'winter', n: 'Winter-Kiste', ic: '❄️', p: 10000, c1: '#163a4a', c2: '#081620', sub: 'Nur in Season 2', tag: 'Season 2' },
+];
+// Items: [Kiste, Seltenheit, Symbol, Name, Art]. Arten: Avatar, Tisch, Kartenrücken, Namenseffekt, Gewinn-Effekt, Chip
+const ITEMS = [
+  ['chip', 0, '🍒', 'Kirsche', 'Avatar'], ['chip', 0, '🎲', 'Würfelpaar', 'Avatar'], ['chip', 0, '🟩', 'Grüner Filz', 'Tisch'], ['chip', 0, '🂠', 'Klassik-Rücken', 'Kartenrücken'], ['chip', 0, '⚪', 'Weißer Chip', 'Chip'],
+  ['chip', 1, '🍀', 'Glücksklee', 'Avatar'], ['chip', 1, '🔵', 'Blauer Chip', 'Chip'], ['chip', 1, '🎊', 'Konfetti', 'Gewinn-Effekt'],
+  ['chip', 2, '🃏', 'Joker', 'Avatar'], ['chip', 2, '💚', 'Name in Neon-Grün', 'Namenseffekt'],
+  ['chip', 3, '🌋', 'Lava-Tisch', 'Tisch'], ['chip', 4, '👑', 'Goldkrone', 'Avatar'],
+  ['samt', 0, '🦔', 'Igel', 'Avatar'], ['samt', 0, '🍷', 'Weinroter Filz', 'Tisch'], ['samt', 0, '🟪', 'Samt-Rücken', 'Kartenrücken'], ['samt', 0, '🔴', 'Roter Chip', 'Chip'],
+  ['samt', 1, '🦚', 'Pfau', 'Avatar'], ['samt', 1, '🎭', 'Maskenball-Tisch', 'Tisch'], ['samt', 1, '🌹', 'Rosenregen', 'Gewinn-Effekt'],
+  ['samt', 2, '🦄', 'Einhorn', 'Avatar'], ['samt', 2, '💜', 'Name mit Glitzer', 'Namenseffekt'],
+  ['samt', 3, '🌌', 'Galaxie-Tisch', 'Tisch'], ['samt', 4, '🎩', 'Zylinder des Barons', 'Avatar'],
+  ['tresor', 0, '🦁', 'Löwe', 'Avatar'], ['tresor', 0, '⬛', 'Onyx-Rücken', 'Kartenrücken'], ['tresor', 0, '⚫', 'Schwarzer Chip', 'Chip'],
+  ['tresor', 1, '🐺', 'Wolf', 'Avatar'], ['tresor', 1, '🤍', 'Marmor-Tisch', 'Tisch'], ['tresor', 1, '💸', 'Geldregen', 'Gewinn-Effekt'],
+  ['tresor', 2, '🦅', 'Adler', 'Avatar'], ['tresor', 2, '✨', 'Name in Gold', 'Namenseffekt'], ['tresor', 2, '🟡', 'Goldchip', 'Chip'],
+  ['tresor', 3, '🔥', 'Feuer-Tisch', 'Tisch'], ['tresor', 3, '⚡', 'Blitzgewitter', 'Gewinn-Effekt'], ['tresor', 4, '💠', 'Diamant-Krone', 'Avatar'],
+  ['vip', 1, '🥂', 'Champagner', 'Avatar'], ['vip', 1, '🎰', 'Jackpot-Rücken', 'Kartenrücken'], ['vip', 2, '🐆', 'Panther', 'Avatar'], ['vip', 2, '💎', 'Diamant-Chip', 'Chip'],
+  ['vip', 3, '🌈', 'Name in Regenbogen', 'Namenseffekt'], ['vip', 3, '🏛️', 'Palast-Tisch', 'Tisch'], ['vip', 4, '🐉', 'Goldener Drache', 'Avatar'], ['vip', 4, '🎆', 'Feuerwerk', 'Gewinn-Effekt'],
+  ['winter', 0, '⛄', 'Schneemann', 'Avatar'], ['winter', 0, '🧣', 'Schal-Rücken', 'Kartenrücken'], ['winter', 1, '🦌', 'Rentier', 'Avatar'], ['winter', 1, '❄️', 'Eis-Tisch', 'Tisch'],
+  ['winter', 2, '🐧', 'Pinguin mit Mütze', 'Avatar'], ['winter', 2, '🌨️', 'Schneesturm', 'Gewinn-Effekt'], ['winter', 3, '🎄', 'Name in Lichterkette', 'Namenseffekt'], ['winter', 4, '🧊', 'Eiskönig', 'Avatar'],
+];
+// Exklusiv: in jeder Kiste möglich (1 : 2.000), nur 50 Stück je Item, nur unter Spielern handelbar
+const EXCL = [['💀', 'Goldener Totenkopf', 'Avatar'], ['🪐', 'Saturn-Tisch', 'Tisch'], ['🖤', 'Name in Schwarzgold', 'Namenseffekt'], ['☄️', 'Kometenschauer', 'Gewinn-Effekt'], ['🏆', 'Season-2-Pokal', 'Avatar']];
+const BASE = [0.45, 1.6, 6, 22, 90];   // Wert × Kistenpreis je Seltenheit (Gewöhnlich … Mythisch)
+const S = { bal: ls('bal', 1000000), inv: ls('inv', []), busy: false, tab: 'kisten' };
+function ls(k, d){ try { const v = JSON.parse(localStorage.getItem('kt:' + k)); return v ?? d; } catch { return d; } }
+function save(){ localStorage.setItem('kt:bal', JSON.stringify(S.bal)); localStorage.setItem('kt:inv', JSON.stringify(S.inv)); }
+const toast = t => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => $('toast').classList.remove('on'), 2200); };
+const COND = [[.05, 'Fabrikneu', 1.6], [.2, 'Wie neu', 1.25], [.65, 'Gebraucht', 1], [.9, 'Abgenutzt', .8], [1, 'Ramponiert', .65]];
+const condOf = w => COND.find(c => w < c[0]);
+function roll(cr){
+  const min = cr.minR || 0, ws = W.map((w, i) => i < min ? 0 : w), tot = ws.reduce((a, b) => a + b, 0);
+  let x = Math.random() * tot, r = 0; for (; r < 6; r++){ if ((x -= ws[r]) < 0) break; }
+  r = Math.min(r, 5);
+  if (r === 5){ const e = EXCL[rnd(EXCL.length)]; return { e: e[0], n: e[1], t: e[2], r: 5, nr: 1 + rnd(50), of: 50, w: Math.random(), v: cr.p * 400, c: cr.id }; }
+  let list = ITEMS.filter(i => i[0] === cr.id && i[1] === r);
+  for (let rr = r; !list.length && rr >= 0; rr--) list = ITEMS.filter(i => i[0] === cr.id && i[1] === rr);
+  const d = list[rnd(list.length)], w = Math.random(), nr = 1 + rnd(9999);
+  return { e: d[2], n: d[3], t: d[4], r: d[1], nr, w, v: Math.round(cr.p * BASE[d[1]] * condOf(w)[2] * (nr <= 9 ? 2 : nr <= 99 ? 1.3 : 1)), c: cr.id };
+}
+const card = (it, opt = {}) => `<div class="it${it.r === 5 ? ' x' : ''}" style="--rc:${RAR[it.r].c}">${opt.meta ? `<span class="nr">#${it.nr}${it.of ? '/' + it.of : ''}</span>` : ''}${it.r === 5 ? '<span class="xb">EXKLUSIV</span>' : ''}<div class="e">${it.e}</div><span>${it.n}</span>${opt.meta ? `<span class="v">${fmt(it.v)} ℒ</span>` : ''}</div>`;
+function crates(){
+  $('crates').innerHTML = CRATES.map(c => `<button class="crate" data-c="${c.id}" style="--c1:${c.c1};--c2:${c.c2}" ${S.busy ? 'disabled' : ''}>${c.tag ? `<span class="tag">${c.tag}</span>` : ''}<div class="ic">${c.ic}</div><b>${c.n}</b><small>${c.sub}</small><span class="p">${fmt(c.p)} ℒ</span></button>`).join('');
+}
+async function open(id){
+  if (S.busy) return; const cr = CRATES.find(c => c.id === id);
+  if (S.bal < cr.p) return toast('Nicht genug Spielgeld');
+  S.busy = true; S.bal -= cr.p; ui(); crates();
+  const win = roll(cr), N = 46, at = 40;
+  const fill = Array.from({ length: N }, (_, i) => i === at ? win : roll({ ...cr, minR: 0 }));
+  // ein paar Beinahe-Treffer neben dem Gewinn
+  if (win.r < 3 && Math.random() < .5) fill[at + 1] = { ...roll({ ...cr, minR: 3 }) };
+  $('open').classList.add('on'); $('result').classList.remove('on'); $('dim').classList.remove('on');
+  const st = $('strip'); st.innerHTML = fill.map(it => card(it)).join(''); st.style.transition = 'none'; st.style.transform = 'translateX(0)';
+  void st.offsetWidth;
+  const cw = st.children[0].getBoundingClientRect().width + 10, box = st.parentNode.getBoundingClientRect().width;
+  const off = at * cw + cw / 2 - box / 2 + (Math.random() - .5) * cw * .7;
+  const fast = $('fast').checked, dur = fast ? 1.2 : 6.2; st.style.transition = `transform ${dur}s cubic-bezier(.08,.6,.12,1)`; st.style.transform = `translateX(${-off}px)`;
+  // Klick-Geräusch beim Vorbeilaufen
+  let last = -1; const t0 = performance.now();
+  await new Promise(res => { const tick = () => { const m = new DOMMatrix(getComputedStyle(st).transform), i = Math.floor((-m.m41 + box / 2) / cw); if (i !== last){ last = i; click(); }
+    if (performance.now() - t0 < dur * 1000 + 100) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
+  S.inv.unshift(win); save(); S.busy = false; crates(); ui();
+  const r = RAR[win.r];
+  $('result').style.setProperty('--rc', r.c);
+  $('result').innerHTML = `<button class="x" data-x>✕</button><div class="e">${win.e}</div><div class="ri"><div class="r">${r.n}${win.r === 5 ? ' · nur ' + win.of + ' Stück' : ''}</div><h2>${win.n}</h2><div class="r" style="color:var(--mut)">${win.t}</div>
+    <div class="meta"><i>Nr. ${win.nr}${win.of ? ' von ' + win.of : ''}</i><i>${win.r === 5 ? 'Zustand egal' : condOf(win.w)[1]}</i><i>Wert ${fmt(win.v)} ℒ</i></div>
+    <div class="acts">${win.r === 5 ? `<button class="btn gold" data-sellp>Auf dem Spieler-Markt anbieten</button>` : `<button class="btn" data-sell>An das Casino verkaufen (${fmt(win.v * .97)} ℒ)</button>`}<button class="btn gold" data-x>In die Sammlung</button><button class="btn go" data-c="${cr.id}">Nochmal (${fmt(cr.p)} ℒ)</button></div></div>`;
+  $('result').classList.add('on'); $('dim').classList.add('on'); if (win.r >= 3) fanfare(win.r);
+}
+let AC; const ac = () => AC ||= new (window.AudioContext || window.webkitAudioContext)();
+function tone(f, d, v = .05, type = 'triangle', at = 0){ try { const a = ac(), o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, a.currentTime + at); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + at + d); o.connect(g).connect(a.destination); o.start(a.currentTime + at); o.stop(a.currentTime + at + d); } catch {} }
+const click = () => tone(1800, .03, .03, 'square');
+const fanfare = r => [523, 659, 784, 1047, 1319].slice(0, r + 1).forEach((f, i) => tone(f, .35, .08, 'triangle', i * .1));
+function inv(){
+  $('legend').innerHTML = RAR.map(r => `<i style="--rc:${r.c}">${r.n}</i>`).join('');
+  $('inv').innerHTML = S.inv.length ? S.inv.map(it => card(it, { meta: true })).join('') : '<p class="sub">Noch nichts gesammelt. Öffne eine Kiste!</p>';
+}
+const SELLERS = ['Lena', 'Tom', 'Mia', 'Paul'];
+function markt(){
+  const offers = EXCL.slice(0, 3).map((e, i) => ({ e: e[0], n: e[1], t: e[2], r: 5, nr: 3 + i * 11, of: 50, p: 2500000 + i * 900000, who: SELLERS[i] }))
+    .concat([{ e: '🐉', n: 'Goldener Drache', t: 'Avatar', r: 4, nr: 77, p: 7800000, who: 'Paul' }, { e: '🔥', n: 'Feuer-Tisch', t: 'Tisch', r: 3, nr: 412, p: 520000, who: 'Mia' }]);
+  $('mk').innerHTML = offers.map((o, i) => `<div class="row" style="--rc:${RAR[o.r].c}"><span class="e">${o.e}</span><div class="t"><b>${o.n}${o.r === 5 ? ' <span class="xb" style="position:static;font:800 9px Manrope;background:linear-gradient(90deg,#ffc83a,#ff4fb8);color:#200;border-radius:999px;padding:2px 6px">EXKLUSIV</span>' : ''}</b><small>${RAR[o.r].n} · ${o.t} · Nr. ${o.nr}${o.of ? ' von ' + o.of : ''} · von ${o.who}</small></div><span class="pr">${fmt(o.p)} ℒ</span><button class="btn gold" data-buy="${i}">Kaufen</button></div>`).join('');
+  markt.offers = offers;
+}
+function info(){
+  $('info').innerHTML = `<p><b>Gleiches Prinzip wie bisher:</b> Kiste kaufen, Item mit Zustand und Nummer bekommen, behalten, ans Casino verkaufen oder versteigern. Neu sind die Walze beim Öffnen, neue Items, die zum Casino passen (Avatare, Tische, Kartenrücken, Chips, Namenseffekte und Gewinn-Effekte), und zwei neue Kisten.</p>
+    <p><b>Exklusive Items</b> (goldener Rand): in jeder Kiste möglich, aber nur 1 von 2.000. Von jedem gibt es höchstens 50 Stück. Das Casino kauft sie nicht und verkauft sie nicht, es gibt sie nur auf dem <b>Spieler-Markt</b>. Dort setzt du selbst den Preis, das Casino nimmt 5 % Gebühr.</p>
+    <p><b>Chancen</b> (VIP-Koffer: erst ab Selten):</p><div class="chance">${RAR.map((r, i) => `<div style="--rc:${r.c}"><span>${r.n}</span><span>${(W[i] / 100).toLocaleString('de-DE', { maximumFractionDigits: 3 })} %</span></div>`).join('')}</div>
+    <p style="margin-top:12px">Im Schnitt ist ein Kisteninhalt etwa 98 % des Kistenpreises wert, wie bisher. Werte hier sind Platzhalter für die Testversion.</p>`;
+}
+function ui(){ $('bal').textContent = fmt(S.bal) + ' ℒ'; }
+function tab(t){ S.tab = t; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); ['kisten', 'inv', 'markt', 'info'].forEach(x => $('t-' + x).hidden = x !== t); ({ inv, markt, info })[t]?.(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.x !== undefined){ $('result').classList.remove('on'); $('dim').classList.remove('on'); return; }
+  if (b.dataset.t) return tab(b.dataset.t);
+  if (b.dataset.c) return open(b.dataset.c);
+  if (b.hasAttribute('data-sell')){ const it = S.inv.shift(); S.bal += Math.round(it.v * .97); save(); ui(); $('result').classList.remove('on'); $('dim').classList.remove('on'); return toast(`Verkauft für ${fmt(it.v * .97)} ℒ`); }
+  if (b.hasAttribute('data-sellp')){ return toast('In der echten Version: Preis festlegen und auf den Spieler-Markt stellen'); }
+  if (b.dataset.buy){ const o = markt.offers[+b.dataset.buy]; if (S.bal < o.p) return toast('Nicht genug Spielgeld'); S.bal -= o.p; S.inv.unshift({ ...o, v: o.p, w: .5 }); save(); ui(); b.disabled = true; b.textContent = 'Gekauft'; return toast(`${o.n} gekauft`); }
+});
+crates(); ui();
+}
+</script>
+</body>
+</html>

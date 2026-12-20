@@ -12061,6 +12061,7 @@ function renderPlayers(){
         <div class="seg"><button data-act="scope" data-v="all" aria-pressed="${boardScope==='all'}">Gesamt</button><button data-act="scope" data-v="week" aria-pressed="${boardScope==='week'}">Diese Woche</button></div>
         <div class="seg"><button data-act="mode" data-v="friends" aria-pressed="${boardMode==='friends'}">Freunde</button><button data-act="mode" data-v="all" aria-pressed="${boardMode==='all'}">Alle</button></div>
       </div></div>
+      ${SRV.reset?.top && rsPhase() === 'zock' ? `<button class="btn sm" data-act="rsopen" style="align-self:flex-start">🧊 Die Top 3 für den Reset stehen seit Freitag 20 Uhr fest. Hier geht es live weiter. Antippen für die Top 3</button>` : ''}
       <div class="scroll"><table class="board"><thead><tr><th>#</th><th>Spieler</th>${head}<th class="r">Pleiten</th><th class="r">Schulden</th><th class="r">Erfolge</th></tr></thead>
       <tbody>${tr}</tbody></table></div>
       ${boardMode==='friends' && rows.length<2 ? '<p class="muted">Noch keine Freunde. Such sie unten unter „Freunde finden“.</p>' : ''}

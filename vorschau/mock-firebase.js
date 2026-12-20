@@ -42,3 +42,5 @@ export const getFunctions = () => ({});
 export const httpsCallable = (_, name) => async data => ({ data: await (window.__CALL ? window.__CALL(name, data) : { out: {}, doc: {} }) });
 export const createUserWithEmailAndPassword = async () => {}, signInWithEmailAndPassword = async () => {}, sendPasswordResetEmail = async () => {}, updateProfile = async () => {}, linkWithCredential = async () => {}, reauthenticateWithPopup = async () => {}, linkWithPopup = async () => {};
 export const EmailAuthProvider = { credential: () => ({}) };
+
+window.__FIRE = fire;
