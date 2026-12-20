@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>/* eigene Domain: immer https, alte github.io-Adresse -> legat-casino.de */
+(function(){var h=location.hostname;if(h==='legat-casino.github.io'||(location.protocol==='http:'&&/legat-casino\.de$/.test(h)))location.replace('https://legat-casino.de'+location.pathname+location.search+location.hash);})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Legat Casino</title>
 <meta name="theme-color" content="#17110d">
@@ -13900,5 +13902,12 @@ function pkTileExtra(){
   return fr ? `<span class="pill good">${fr} ${fr === 1 ? 'Freund sitzt' : 'Freunde sitzen'} am Pokertisch</span>` : '<span class="small muted">Blinds 50 / 100 · Chips von deinem Konto</span>';
 }
 </script>
+<div id="bootfail" hidden style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#17110d;color:#f3e6cf;font:16px/1.45 system-ui,sans-serif">
+  <b style="font-size:20px">Das Casino lädt nicht?</b>
+  <span>Legat Casino hat eine neue Adresse. Öffne <b>legat-casino.de</b> in Safari und lege es neu auf den Home-Bildschirm (Teilen → Zum Home-Bildschirm). Die alte App kannst du löschen.</span>
+  <a href="https://legat-casino.de/" style="background:#e2565e;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700">Zu legat-casino.de</a>
+  <button type="button" onclick="location.reload()" style="background:none;border:1px solid #f3e6cf55;color:#f3e6cf;padding:8px 16px;border-radius:10px">Nochmal laden</button>
+</div>
+<script>setTimeout(function(){var v=['view-login','top','closed'].some(function(i){var e=document.getElementById(i);return e&&!e.hidden;});if(!v&&!document.querySelector('section[id^="view-"]:not([hidden])'))document.getElementById('bootfail').hidden=false;},10000);</script>
 </body>
 </html>
