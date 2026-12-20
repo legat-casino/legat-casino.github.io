@@ -11194,7 +11194,7 @@ function dcMount(){
     <div class="bar"><button id="back">← Casino</button><h2><i>🎲</i>Dice</h2><div class="bal"><span>Legats</span><b id="bal"></b></div></div>
     <div id="bchip"></div>
     <div class="credit"><div class="cv"><small>Dein Dice-Guthaben</small><b id="cred"></b></div>
-      <div class="ins">${DC_IN.map(v => `<button class="btn" data-in="${v}">+${fmt(v / 1000)}k</button>`).join('')}</div>
+      <div class="ins">${DC_IN.map(v => `<button class="btn" data-in="${v}">+${fmt(v / 1000)}k</button>`).join('')}<button class="btn" id="inx">Betrag …</button></div>
       <button class="btn out" id="out">Auszahlen</button></div>
     <div class="stage"><div class="big" id="big">–</div>
       <div class="track" id="track"><div class="g" id="g"></div><div class="mark" id="mark" hidden><b id="markv"></b></div><div class="thumb" id="thumb">⇆</div>
@@ -11230,9 +11230,13 @@ function dcMount(){
   DCS.root.querySelectorAll('[data-auto]').forEach(b => b.onclick = () => { if (DCS.busy || DCS.auto) return; DCS.auto = +b.dataset.auto; dcRender(); dcRoll(Math.min(10, DCS.auto)); });
   $d('out').onclick = async () => { if (DCS.busy || DCS.auto || !dcCredit()) return; DCS.busy = true; dcRender();
     try { const o = await kasse('dcout', {}); SFX.coins(); toast(`${fmt(o.out)} ℒ ausgezahlt`); } catch (e){ toast(e.message); } finally { DCS.busy = false; dcRender(); } };
-  DCS.root.querySelectorAll('[data-in]').forEach(b => b.onclick = async () => { if (DCS.busy) return; const v = Math.min(+b.dataset.in, P?.balance || 0, 1000000 - dcCredit());
+  const dcIn = async want => { if (DCS.busy) return; const v = Math.min(want, P?.balance || 0, 1000000 - dcCredit());
     if (v < DC_MIN) return toast(dcCredit() >= 1000000 - DC_MIN ? 'Höchstens 1.000.000 ℒ Guthaben.' : 'Nicht genug Legats.'); DCS.busy = true; dcRender();
-    try { await kasse('dcin', { v }); SFX.chip(); } catch (e){ toast(e.message); } finally { DCS.busy = false; dcRender(); } });
+    try { await kasse('dcin', { v }); SFX.chip(); } catch (e){ toast(e.message); } finally { DCS.busy = false; dcRender(); } };
+  (window.STK_SET ||= {}).dcin = v => dcIn(v);
+  DCS.root.querySelectorAll('[data-in]').forEach(b => b.onclick = () => dcIn(+b.dataset.in));
+  $d('inx').onclick = () => { if (DCS.busy) return; const top = Math.max(DC_MIN, Math.min(Math.floor(P?.balance || 0), 1000000 - dcCredit()));
+    stkOpen('dcin', Math.min(top, 10000), DC_MIN, top, { once: true, title: 'Guthaben einzahlen', done: 'Einzahlen', quick: [10000, 25000, 50000, 100000, 250000, 500000, 1000000] }); };
   dcRender(true);
 }
 function dcSave(){ savePref('dct', DCS.t); savePref('dco', DCS.o); }
@@ -11241,7 +11245,7 @@ function dcRender(full){
   const $d = id => DCS.root.getElementById(id), t = DCS.t, c = dcChance();
   const bt = fmtL(balNow()); if ($d('bal').textContent !== bt) $d('bal').textContent = bt;
   const ct = fmtL(dcCredit() - (DCS.busy ? DCS.hold : 0)); if ($d('cred').textContent !== ct) $d('cred').textContent = ct;
-  $d('out').disabled = DCS.busy || !!DCS.auto || !dcCredit(); DCS.root.querySelectorAll('[data-in]').forEach(b => b.disabled = DCS.busy);
+  $d('out').disabled = DCS.busy || !!DCS.auto || !dcCredit(); DCS.root.querySelectorAll('[data-in],#inx').forEach(b => b.disabled = DCS.busy);
   $d('g').style.left = DCS.o ? t + '%' : '0'; $d('g').style.right = DCS.o ? '0' : (100 - t) + '%';
   $d('thumb').style.left = t + '%';
   if (document.activeElement !== $d('rng') && DCS.root.activeElement !== $d('rng')) $d('rng').value = t;
@@ -11362,7 +11366,7 @@ function wlMount(){
     <div class="bar"><button id="back">← Casino</button><h2>Wordle <span>Loot</span></h2><div class="bal"><span>Legats</span><b id="bal"></b></div></div>
     <div id="bchip"></div>
     <div class="credit"><div class="cv"><small>Guthaben im Automaten</small><b id="cred"></b></div>
-      <div class="ins">${WL_IN.map(v => `<button class="btn" data-in="${v}">+${v >= 1000 ? fmt(v / 1000) + 'k' : v}</button>`).join('')}</div>
+      <div class="ins">${WL_IN.map(v => `<button class="btn" data-in="${v}">+${v >= 1000 ? fmt(v / 1000) + 'k' : v}</button>`).join('')}<button class="btn" id="inx">Betrag …</button></div>
       <button class="btn out" id="out">Auszahlen</button></div>
     <div class="cab"><div class="grid" id="grid"></div><div class="rows" id="rows"></div></div>
     <div class="fsbar" id="fsbar" hidden></div>
@@ -11388,9 +11392,13 @@ function wlMount(){
   $w('sv').onclick = () => { if (!WLS.busy && !WLS.auto) stkOpen('wlstk', WLS.bet, WL_BETS[0], WL_BETS[WL_BETS.length - 1]); };
   $w('out').onclick = async () => { if (WLS.busy || !wlCredit()) return; WLS.busy = true; wlRender();
     try { const o = await kasse('wlout', {}); SFX.coins(); toast(`${fmt(o.out)} ℒ ausgezahlt`); } catch (e){ toast(e.message); } finally { WLS.busy = false; wlRender(); } };
-  WLS.root.querySelectorAll('[data-in]').forEach(b => b.onclick = async () => { if (WLS.busy) return; const v = Math.min(+b.dataset.in, P?.balance || 0);
-    if (v < WL_BETS[0]) return toast('Nicht genug Legats.'); WLS.busy = true; wlRender();
-    try { await kasse('wlin', { v }); SFX.chip(); } catch (e){ toast(e.message); } finally { WLS.busy = false; wlRender(); } });
+  const wlIn = async want => { if (WLS.busy) return; const v = Math.min(want, P?.balance || 0, 1000000 - wlCredit());
+    if (v < WL_BETS[0]) return toast(wlCredit() >= 1000000 - WL_BETS[0] ? 'Höchstens 1.000.000 ℒ Guthaben.' : 'Nicht genug Legats.'); WLS.busy = true; wlRender();
+    try { await kasse('wlin', { v }); SFX.chip(); } catch (e){ toast(e.message); } finally { WLS.busy = false; wlRender(); } };
+  (window.STK_SET ||= {}).wlin = v => wlIn(v);
+  WLS.root.querySelectorAll('[data-in]').forEach(b => b.onclick = () => wlIn(+b.dataset.in));
+  $w('inx').onclick = () => { if (WLS.busy) return; const top = Math.max(WL_BETS[0], Math.min(Math.floor(P?.balance || 0), 1000000 - wlCredit()));
+    stkOpen('wlin', Math.min(top, 10000), WL_BETS[0], top, { once: true, title: 'Guthaben einzahlen', done: 'Einzahlen', quick: [10000, 25000, 50000, 100000, 250000, 500000, 1000000] }); };
   wlDraw(WLS.grid);
 }
 function wlDraw(g, opt = {}){
@@ -11407,7 +11415,7 @@ function wlRender(){
   const ct = fmtL(wlCredit() - (WLS.busy ? WLS.hold || 0 : 0)); if ($w('cred').textContent !== ct) $w('cred').textContent = ct;
   $w('stk').textContent = fmt(wlBet());
   $w('spin').disabled = WLS.busy && !WLS.auto; $w('spin').textContent = WLS.auto ? '■' : '⟳';
-  $w('out').disabled = WLS.busy || !wlCredit(); WLS.root.querySelectorAll('[data-in]').forEach(b => b.disabled = WLS.busy);
+  $w('out').disabled = WLS.busy || !wlCredit(); WLS.root.querySelectorAll('[data-in],#inx').forEach(b => b.disabled = WLS.busy);
   $w('sm').disabled = WLS.busy || WLS.bet <= WL_BETS[0]; $w('sp').disabled = WLS.busy || WLS.bet >= WL_BETS[WL_BETS.length - 1]; $w('sv').disabled = WLS.busy || !!WLS.auto;
   $w('auto').className = 'btn' + (WLS.auto ? ' on' : ''); $w('auto').textContent = WLS.auto ? `Stopp (${WLS.auto})` : 'Auto 10';
   $w('turbo').className = 'btn' + (WLS.turbo ? ' on' : '');
@@ -13161,11 +13169,11 @@ function setStake(act, v){
 function stakeLadder(min, top){
   const out = [];
   const add = (a, b, s) => { for (let v = a; v <= b; v += s) out.push(v); };
-  add(100, 1000, 100); add(1500, 5000, 500); add(6000, 10000, 1000); add(12500, 25000, 2500); add(30000, 50000, 5000);
+  add(100, 1000, 100); add(1500, 5000, 500); add(6000, 10000, 1000); add(12500, 25000, 2500); add(30000, 50000, 5000); add(60000, 100000, 10000); add(125000, 250000, 25000); add(300000, 1000000, 50000);
   const L = [...new Set([min, ...out])].filter(v => v >= min && v <= top).sort((a, b) => a - b);
   return L.length ? L : [min];
 }
-const STK = { act: null, min: 50, top: MAX_BET, ladder: [], v: 0 };
+const STK = { act: null, min: 50, top: MAX_BET, ladder: [], v: 0, opt: {} };
 function stkSheet(){
   let s = $('stksheet'); if (s) return s;
   s = document.createElement('div'); s.id = 'stksheet'; s.className = 'stksheet'; s.hidden = true;
@@ -13180,14 +13188,14 @@ function stkSheet(){
   document.body.appendChild(s);
   const range = s.querySelector('#stkrange'), inp = s.querySelector('#stkin');
   s.addEventListener('click', e => {
-    if (e.target === s) return stkClose(true);
+    if (e.target === s) return stkClose(!STK.opt.once);   // Einzahlen nur mit „Fertig“
     const k = e.target.closest('[data-stk]')?.dataset.stk;
     if (k === 'cancel') stkClose(false);
     else if (k === 'done') stkClose(true);
     else if (k === 'q'){ stkShow(+e.target.closest('[data-stk]').dataset.v); haptic('light'); }
   });
   range.addEventListener('input', () => { const v = STK.ladder[+range.value]; if (v !== STK.v){ STK.v = v; inp.value = fmt(v); stkMarks(); haptic('light'); } });
-  range.addEventListener('change', () => stkApply());
+  range.addEventListener('change', () => { if (!STK.opt.once) stkApply(); });
   inp.addEventListener('input', () => { const v = parseInt(inp.value.replace(/\D/g, ''), 10); if (v > 0){ STK.v = v; stkRangeTo(v); } });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); stkClose(true); } });
   inp.addEventListener('focus', () => setTimeout(() => inp.select(), 0));
@@ -13205,13 +13213,16 @@ function stkMarks(){
   for (const b of document.querySelectorAll('#stkquick [data-v]')) b.setAttribute('aria-pressed', String(+b.dataset.v === STK.v));
 }
 function stkShow(v){ STK.v = v; $('stkin').value = fmt(v); stkRangeTo(v); }
-function stkOpen(act, v, min, top){
+/** opt.once: apply only on „Fertig“ (e.g. Guthaben einzahlen), opt.quick: own quick buttons, opt.title: sheet title */
+function stkOpen(act, v, min, top, opt = {}){
   const s = stkSheet();
-  Object.assign(STK, { act, min, top, ladder: stakeLadder(min, top), orig: v });
+  Object.assign(STK, { act, min, top, ladder: stakeLadder(min, top), orig: v, opt });
+  $('stkh').textContent = opt.title || 'Einsatz';
+  s.querySelector('[data-stk="done"]').textContent = opt.done || 'Fertig';
   const r = $('stkrange'); r.max = STK.ladder.length - 1;
   $('stklo').textContent = fmt(STK.ladder[0]) + ' ℒ'; $('stkhi').textContent = fmt(STK.ladder[STK.ladder.length - 1]) + ' ℒ';
-  $('stkquick').innerHTML = [100, 500, 1000, 5000, 10000, 25000, 50000].filter(x => x >= min && x <= top)
-    .map(x => `<button type="button" data-stk="q" data-v="${x}">${x >= 1000 ? x / 1000 + 'K' : x}</button>`).join('');
+  $('stkquick').innerHTML = (opt.quick || [100, 500, 1000, 5000, 10000, 25000, 50000]).filter(x => x >= min && x <= top)
+    .map(x => `<button type="button" data-stk="q" data-v="${x}">${x >= 1e6 ? x / 1e6 + 'M' : x >= 1000 ? x / 1000 + 'K' : x}</button>`).join('');
   stkShow(v);
   s.classList.remove('out'); s.hidden = false;
   document.documentElement.classList.add('stkopen');
@@ -13223,9 +13234,9 @@ function stkClose(apply){
   if (apply){
     const typed = parseInt(($('stkin').value || '').replace(/\D/g, ''), 10);
     if (typed > 0) STK.v = typed;
-    if (STK.v > STK.top && STK.top < MAX_BET) toast(`Du hast nur ${fmt(STK.top)} ℒ. Der Einsatz ist jetzt ${fmt(STK.top)} ℒ.`);
+    if (STK.v > STK.top && STK.top < MAX_BET && !STK.opt.once) toast(`Du hast nur ${fmt(STK.top)} ℒ. Der Einsatz ist jetzt ${fmt(STK.top)} ℒ.`);
     stkApply();
-  } else if (STK.orig != null) setStake(STK.act, STK.orig);
+  } else if (STK.orig != null && !STK.opt.once) setStake(STK.act, STK.orig);
   STK.act = null; $('stkin').blur();
   document.documentElement.classList.remove('stkopen');
   if (reduceMotion){ s.hidden = true; return; }
