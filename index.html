@@ -10831,9 +10831,11 @@ const XL_BETS = [500, 1000, 2500, 5000, 10000, 25000, 50000], XL_BUY = 40;
 const XL_SYM = [['santa', [10, 25, 50]], ['deer', [2.5, 10, 25]], ['snow', [2, 5, 15]], ['gift', [1.5, 2, 12]], ['bell', [1, 1.5, 10]], ['candle', [.8, 1.2, 8]], ['sock', [.5, 1, 5]], ['cookie', [.25, .75, 2]]], XL_PF = .62;   // wie functions/xloot.js
 const XL_ICON = { santa: '🎅', deer: '🦌', snow: '⛄', gift: '🎁', bell: '🔔', candle: '🕯️', sock: '🧦', cookie: '🍪', ball: 'BONUS' };
 const xlRandGrid = () => { const p = Object.keys(XL_ICON).filter(k => k !== 'ball'); return [...Array(6)].map(() => [...Array(5)].map(() => p[Math.random() * p.length | 0])); };
-const XLS = { root: null, mounted: false, bi: Math.max(0, XL_BETS.indexOf(ls.get('xlbet', 1000))), grid: xlRandGrid(), busy: false, auto: 0, turbo: ls.get('xlturbo', false), fs: null };
+const XLS = { root: null, mounted: false, bet: Math.min(XL_BETS[XL_BETS.length - 1], Math.max(XL_BETS[0], Math.round(+ls.get('xlbet', 1000)) || 1000)), grid: xlRandGrid(), busy: false, auto: 0, turbo: ls.get('xlturbo', false), fs: null };
 const xlHere = () => game === 'xloot' && tab === 'table';
-const xlStake = () => XL_BETS[XLS.bi];
+const xlStake = () => XLS.bet;
+const xlSetBet = v => { if (XLS.busy) return; XLS.bet = Math.min(XL_BETS[XL_BETS.length - 1], Math.max(XL_BETS[0], Math.round(+v) || XL_BETS[0])); savePref('xlbet', XLS.bet); xlRender(); };
+(window.STK_SET ||= {}).xlstk = xlSetBet;
 const XL_CSS = `${SHARED_CSS}
 :host{--gold:#f6c445;--red:#e2565e;--ink:#fff6ec;--muted:#c9b9ae;--fest:"Mountains of Christmas",Georgia,serif;--num:"IBM Plex Mono",ui-monospace,monospace}
 .xl{position:relative;max-width:760px;min-width:min(330px,100%);margin:0 auto;border-radius:24px;padding:10px 10px 22px;background:radial-gradient(90% 55% at 50% -8%,rgba(200,50,63,.35),transparent 70%),radial-gradient(120% 80% at 50% 0%,#1d2b40,#0b1220 75%);overflow:hidden}
@@ -10863,7 +10865,7 @@ const XL_CSS = `${SHARED_CSS}
 .buy{width:58px;height:58px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 40% 30%,#ffe08a,#d39a1c);color:#3a1d00;font:800 10px/1.1 Manrope,sans-serif;box-shadow:0 4px 0 #8a5a10}
 .stake{display:flex;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(226,86,94,.35);border-radius:14px;overflow:hidden}
 .stake button{width:36px;flex:none;min-height:48px;border:0;border-radius:0;padding:0;background:rgba(255,255,255,.06);color:#fff;font-size:22px}
-.stake div{flex:1;text-align:center;line-height:1.1}.stake small{display:block;font-size:11px;color:var(--muted)}.stake b{font:600 14px var(--num)}
+.stake div,.stake .sv{flex:1;text-align:center;line-height:1.1}.stake .sv{min-width:0;min-height:48px;border:0;background:transparent;color:#fff;cursor:pointer;padding:0 4px}.stake .sv:active{background:rgba(255,255,255,.06)}.stake small{display:block;font-size:11px;color:var(--muted)}.stake b{font:600 14px var(--num)}
 .side{display:flex;flex-direction:column;gap:6px}
 .btn{min-height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:700 13px Manrope,sans-serif;padding:4px 10px}
 .btn.on{background:var(--gold);color:#3a1d00}
@@ -10889,7 +10891,7 @@ function xlMount(){
     <div class="fsbar" id="fsbar" hidden></div>
     <div class="win" id="win"></div>
     <div class="ctl"><button class="buy" id="buy">BONUS<br>KAUFEN<br><span id="buyp"></span></button>
-      <div class="stake"><button id="sm" aria-label="Einsatz runter">−</button><div><small>Einsatz</small><b class="num" id="stk"></b></div><button id="sp" aria-label="Einsatz hoch">+</button></div>
+      <div class="stake"><button id="sm" aria-label="Einsatz runter">−</button><button class="sv" id="sv" aria-label="Einsatz einstellen"><small>Einsatz</small><b class="num" id="stk"></b></button><button id="sp" aria-label="Einsatz hoch">+</button></div>
       <div class="side"><button class="btn" id="turbo" title="Turbo">⚡ Turbo</button><button class="btn" id="auto">Auto 10</button></div>
       <button class="spin" id="spin" aria-label="Drehen">⟳</button></div>
     <details class="panel how"><summary>So funktioniert Christmas Loot</summary>
@@ -10903,8 +10905,9 @@ function xlMount(){
   $x('back').onclick = goHome;
   $x('spin').onclick = () => { if (XLS.auto){ XLS.auto = 0; xlRender(); } else xlSpin(false); };
   $x('buy').onclick = () => xlSpin(true);
-  $x('sm').onclick = () => { if (!XLS.busy && XLS.bi > 0){ XLS.bi--; savePref('xlbet', xlStake()); xlRender(); } };
-  $x('sp').onclick = () => { if (!XLS.busy && XLS.bi < XL_BETS.length - 1){ XLS.bi++; savePref('xlbet', xlStake()); xlRender(); } };
+  $x('sm').onclick = () => { const v = [...XL_BETS].reverse().find(x => x < XLS.bet); if (v) xlSetBet(v); };
+  $x('sp').onclick = () => { const v = XL_BETS.find(x => x > XLS.bet); if (v) xlSetBet(v); };
+  $x('sv').onclick = () => { if (!XLS.busy && !XLS.auto) stkOpen('xlstk', XLS.bet, XL_BETS[0], XL_BETS[XL_BETS.length - 1]); };
   $x('auto').onclick = () => { if (XLS.auto){ XLS.auto = 0; xlRender(); } else { XLS.auto = 10; xlRender(); xlSpin(false); } };
   $x('turbo').onclick = () => { XLS.turbo = !XLS.turbo; savePref('xlturbo', XLS.turbo); xlRender(); };
   xlDraw(XLS.grid);
@@ -10921,7 +10924,7 @@ function xlRender(){
   const bt = fmtL(balNow()); if ($x('bal').textContent !== bt) $x('bal').textContent = bt;
   $x('stk').textContent = fmt(xlStake()); $x('buyp').textContent = fmt(xlStake() * XL_BUY);
   $x('spin').disabled = XLS.busy && !XLS.auto; $x('spin').textContent = XLS.auto ? '■' : '⟳'; $x('buy').disabled = XLS.busy;
-  $x('sm').disabled = XLS.busy || XLS.bi === 0; $x('sp').disabled = XLS.busy || XLS.bi === XL_BETS.length - 1;
+  $x('sm').disabled = XLS.busy || XLS.bet <= XL_BETS[0]; $x('sp').disabled = XLS.busy || XLS.bet >= XL_BETS[XL_BETS.length - 1]; $x('sv').disabled = XLS.busy || !!XLS.auto;
   $x('auto').className = 'btn' + (XLS.auto ? ' on' : ''); $x('auto').textContent = XLS.auto ? `Stopp (${XLS.auto})` : 'Auto 10';
   $x('turbo').className = 'btn' + (XLS.turbo ? ' on' : '');
   const f = XLS.fs, fb = $x('fsbar'); fb.hidden = !f;
@@ -11296,8 +11299,10 @@ renderDice = () => {
 const WL_BETS = [100, 250, 500, 1000, 2500, 5000, 10000], WL_WORD = 'LEGAT', WL_PF = .79, WL_FSX = 2;
 const WL_PAY = [['LEGAT', 'LEGAT', 250], ['GATLE', 'GATLE', 60], ['TAGEL', 'TAGEL', 30], ['ana', 'Anderes Wort aus L·E·G·A·T', 8], ['g4', '4 grüne Felder', 15], ['g3', '3 grüne Felder', 3.5]];
 const WL_IN = [10000, 50000, 100000, 500000];
-const WLS = { root: null, mounted: false, bi: Math.max(0, WL_BETS.indexOf(ls.get('wlbet', 1000))), busy: false, auto: 0, turbo: ls.get('wlturbo', false), fs: null, grid: null, won: 0 };
-const wlBet = () => WL_BETS[WLS.bi];
+const WLS = { root: null, mounted: false, bet: Math.min(WL_BETS[WL_BETS.length - 1], Math.max(WL_BETS[0], Math.round(+ls.get('wlbet', 1000)) || 1000)), busy: false, auto: 0, turbo: ls.get('wlturbo', false), fs: null, grid: null, won: 0 };
+const wlBet = () => WLS.bet;
+const wlSetBet = v => { if (WLS.busy) return; WLS.bet = Math.min(WL_BETS[WL_BETS.length - 1], Math.max(WL_BETS[0], Math.round(+v) || WL_BETS[0])); savePref('wlbet', WLS.bet); wlRender(); };
+(window.STK_SET ||= {}).wlstk = wlSetBet;
 const wlCredit = () => P?.wl?.c || 0;
 const wlHere = () => game === 'wloot' && WLS.mounted;
 const wlRand = () => [...Array(3)].map(() => [...'LEGAT'].map(() => 'LEGATBRSON'[rnd(10)]));
@@ -11337,7 +11342,7 @@ const WL_CSS = `${SHARED_CSS}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;margin-top:10px;background:rgba(10,8,12,.7);border:1px solid rgba(226,86,94,.35);border-radius:18px;padding:8px}
 .stake{display:flex;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(226,86,94,.35);border-radius:14px;overflow:hidden}
 .stake button{width:40px;flex:none;min-height:48px;border:0;border-radius:0;padding:0;background:rgba(255,255,255,.06);color:#fff;font-size:22px}
-.stake div{flex:1;text-align:center;line-height:1.1}.stake small{display:block;font-size:11px;color:var(--mut)}.stake b{font:600 15px 'IBM Plex Mono',monospace}
+.stake div,.stake .sv{flex:1;text-align:center;line-height:1.1}.stake .sv{min-width:0;min-height:48px;border:0;background:transparent;color:#fff;cursor:pointer;padding:0 4px}.stake .sv:active{background:rgba(255,255,255,.06)}.stake small{display:block;font-size:11px;color:var(--mut)}.stake b{font:600 15px 'IBM Plex Mono',monospace}
 .side{display:flex;flex-direction:column;gap:6px}
 .spin{width:68px;height:68px;padding:0;border-radius:50%;border:0;background:radial-gradient(circle at 40% 30%,#ff8a8f,#b3121c 70%);color:#fff;font-size:26px;box-shadow:0 5px 0 #6a0a10}
 .spin:disabled{filter:grayscale(.5) brightness(.8)}
@@ -11362,7 +11367,7 @@ function wlMount(){
     <div class="cab"><div class="grid" id="grid"></div><div class="rows" id="rows"></div></div>
     <div class="fsbar" id="fsbar" hidden></div>
     <div class="win" id="win"></div>
-    <div class="ctl"><div class="stake"><button id="sm" aria-label="Einsatz runter">−</button><div><small>Einsatz pro Dreh</small><b id="stk"></b></div><button id="sp" aria-label="Einsatz hoch">+</button></div>
+    <div class="ctl"><div class="stake"><button id="sm" aria-label="Einsatz runter">−</button><button class="sv" id="sv" aria-label="Einsatz einstellen"><small>Einsatz pro Dreh</small><b id="stk"></b></button><button id="sp" aria-label="Einsatz hoch">+</button></div>
       <div class="side"><button class="btn" id="turbo">⚡ Turbo</button><button class="btn" id="auto">Auto 10</button></div>
       <button class="spin" id="spin" aria-label="Drehen">⟳</button></div>
     <details class="panel"><summary>So funktioniert Wordle Loot</summary>
@@ -11378,8 +11383,9 @@ function wlMount(){
   $w('spin').onclick = () => { if (WLS.auto){ WLS.auto = 0; wlRender(); } else wlSpin(); };
   $w('auto').onclick = () => { if (WLS.auto){ WLS.auto = 0; wlRender(); } else { WLS.auto = 10; wlRender(); wlSpin(); } };
   $w('turbo').onclick = () => { WLS.turbo = !WLS.turbo; savePref('wlturbo', WLS.turbo); wlRender(); };
-  $w('sm').onclick = () => { if (!WLS.busy && WLS.bi > 0){ WLS.bi--; savePref('wlbet', wlBet()); wlRender(); } };
-  $w('sp').onclick = () => { if (!WLS.busy && WLS.bi < WL_BETS.length - 1){ WLS.bi++; savePref('wlbet', wlBet()); wlRender(); } };
+  $w('sm').onclick = () => { const v = [...WL_BETS].reverse().find(x => x < WLS.bet); if (v) wlSetBet(v); };
+  $w('sp').onclick = () => { const v = WL_BETS.find(x => x > WLS.bet); if (v) wlSetBet(v); };
+  $w('sv').onclick = () => { if (!WLS.busy && !WLS.auto) stkOpen('wlstk', WLS.bet, WL_BETS[0], WL_BETS[WL_BETS.length - 1]); };
   $w('out').onclick = async () => { if (WLS.busy || !wlCredit()) return; WLS.busy = true; wlRender();
     try { const o = await kasse('wlout', {}); SFX.coins(); toast(`${fmt(o.out)} ℒ ausgezahlt`); } catch (e){ toast(e.message); } finally { WLS.busy = false; wlRender(); } };
   WLS.root.querySelectorAll('[data-in]').forEach(b => b.onclick = async () => { if (WLS.busy) return; const v = Math.min(+b.dataset.in, P?.balance || 0);
@@ -11402,7 +11408,7 @@ function wlRender(){
   $w('stk').textContent = fmt(wlBet());
   $w('spin').disabled = WLS.busy && !WLS.auto; $w('spin').textContent = WLS.auto ? '■' : '⟳';
   $w('out').disabled = WLS.busy || !wlCredit(); WLS.root.querySelectorAll('[data-in]').forEach(b => b.disabled = WLS.busy);
-  $w('sm').disabled = WLS.busy || WLS.bi === 0; $w('sp').disabled = WLS.busy || WLS.bi === WL_BETS.length - 1;
+  $w('sm').disabled = WLS.busy || WLS.bet <= WL_BETS[0]; $w('sp').disabled = WLS.busy || WLS.bet >= WL_BETS[WL_BETS.length - 1]; $w('sv').disabled = WLS.busy || !!WLS.auto;
   $w('auto').className = 'btn' + (WLS.auto ? ' on' : ''); $w('auto').textContent = WLS.auto ? `Stopp (${WLS.auto})` : 'Auto 10';
   $w('turbo').className = 'btn' + (WLS.turbo ? ' on' : '');
   const f = WLS.fs, fb = $w('fsbar'); fb.hidden = !f;
