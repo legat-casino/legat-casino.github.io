@@ -11135,10 +11135,12 @@ renderBacc = () => {
 /* ===== Season 2: Dice (Server: functions/dice.js) ===== */
 {
 const DC_EDGE = .98, DC_MIN = 100, DC_MAX = 50000, DC_BETS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
-const DCS = { root: null, mounted: false, bi: Math.max(0, DC_BETS.indexOf(ls.get('dcbet', 1000))), t: ls.get('dct', 50.5), o: ls.get('dco', true), busy: false, auto: 0, sw: false, last: null, hist: [], turbo: ls.get('dcturbo', false), hold: 0 };
+const DCS = { root: null, mounted: false, bet: Math.min(DC_MAX, Math.max(DC_MIN, Math.round(+ls.get('dcbet', 1000)) || 1000)), t: ls.get('dct', 50.5), o: ls.get('dco', true), busy: false, auto: 0, sw: false, last: null, hist: [], turbo: ls.get('dcturbo', false), hold: 0 };
 const DC_IN = [10000, 50000, 100000, 500000];
 const dcCredit = () => P?.dc?.c || 0;
-const dcBet = () => DC_BETS[DCS.bi];
+const dcBet = () => DCS.bet;
+const dcSetBet = v => { if (DCS.busy) return; DCS.bet = Math.min(DC_MAX, Math.max(DC_MIN, Math.round(+v) || DC_MIN)); savePref('dcbet', DCS.bet); dcRender(); };
+(window.STK_SET ||= {}).dcstk = dcSetBet;   // setStake() calls this: Dice lives in a shadow root and does not see document clicks
 const dcChance = () => Math.round((DCS.o ? 100 - DCS.t : DCS.t) * 100) / 100;
 const dcMult = () => Math.floor(DC_EDGE * 100 / dcChance() * 10000) / 10000;
 const dcHere = () => game === 'dice' && DCS.mounted;
@@ -11170,7 +11172,7 @@ const DC_CSS = `${SHARED_CSS}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px;background:rgba(10,8,12,.7);border:1px solid rgba(226,86,94,.35);border-radius:18px;padding:8px}
 .stake{display:flex;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(226,86,94,.35);border-radius:14px;overflow:hidden}
 .stake button{width:40px;flex:none;min-height:48px;border:0;border-radius:0;padding:0;background:rgba(255,255,255,.06);color:#fff;font-size:22px}
-.stake div{flex:1;text-align:center;line-height:1.1}.stake small{display:block;font-size:11px;color:var(--mut)}.stake b{font:600 15px 'IBM Plex Mono',monospace}
+.stake div,.stake .sv{flex:1;text-align:center;line-height:1.1}.stake .sv{min-width:0;min-height:48px;border:0;background:transparent;color:#fff;cursor:pointer;padding:0 4px}.stake .sv:active{background:rgba(255,255,255,.06)}.stake small{display:block;font-size:11px;color:var(--mut)}.stake b{font:600 15px 'IBM Plex Mono',monospace}
 .go{min-width:150px;min-height:56px;border:0;border-radius:16px;background:linear-gradient(#5be38c,#1c9a4f);color:#052d14;font:800 17px Manrope,sans-serif;box-shadow:0 4px 0 #0d5f2f}
 .go.stop{background:linear-gradient(#ff7a80,#b3121c);color:#fff;box-shadow:0 4px 0 #6a0a10}
 .go:disabled{filter:grayscale(.6) brightness(.8)}
@@ -11200,7 +11202,7 @@ function dcMount(){
       <div class="f"><small>Multiplikator</small><input id="mult" inputmode="decimal"></div>
       <div class="f"><small>Gewinnchance %</small><input id="chance" inputmode="decimal"></div>
     </div>
-    <div class="ctl"><div class="stake"><button id="sm" aria-label="Einsatz runter">−</button><div><small>Einsatz</small><b id="stk"></b></div><button id="sp" aria-label="Einsatz hoch">+</button></div>
+    <div class="ctl"><div class="stake"><button id="sm" aria-label="Einsatz runter">−</button><button class="sv" id="sv" aria-label="Einsatz einstellen"><small>Einsatz</small><b id="stk"></b></button><button id="sp" aria-label="Einsatz hoch">+</button></div>
       <button class="go" id="go">Würfeln</button></div>
     <div class="row2"><span class="small" style="color:var(--mut)">Auto</span>
       <button class="btn" data-auto="10">10×</button><button class="btn" data-auto="25">25×</button><button class="btn" data-auto="100">100×</button>
@@ -11216,8 +11218,9 @@ function dcMount(){
   $d('dir').onclick = () => { if (DCS.busy) return; DCS.t = Math.round((100 - DCS.t) * 100) / 100; DCS.o = !DCS.o; dcSave(); dcRender(true); };
   $d('mult').onchange = e => { const m = parseFloat(String(e.target.value).replace(',', '.')); if (m > 1){ const c = Math.min(98, Math.max(2, DC_EDGE * 100 / m)); DCS.t = Math.round((DCS.o ? 100 - c : c) * 100) / 100; dcSave(); } dcRender(true); };
   $d('chance').onchange = e => { const c = Math.min(98, Math.max(2, parseFloat(String(e.target.value).replace(',', '.')) || 50)); DCS.t = Math.round((DCS.o ? 100 - c : c) * 100) / 100; dcSave(); dcRender(true); };
-  $d('sm').onclick = () => { if (!DCS.busy && DCS.bi > 0){ DCS.bi--; savePref('dcbet', dcBet()); dcRender(); } };
-  $d('sp').onclick = () => { if (!DCS.busy && DCS.bi < DC_BETS.length - 1){ DCS.bi++; savePref('dcbet', dcBet()); dcRender(); } };
+  $d('sm').onclick = () => { const v = [...DC_BETS].reverse().find(x => x < DCS.bet); if (v) dcSetBet(v); };
+  $d('sp').onclick = () => { const v = DC_BETS.find(x => x > DCS.bet); if (v) dcSetBet(v); };
+  $d('sv').onclick = () => { if (!DCS.busy && !DCS.auto) stkOpen('dcstk', DCS.bet, DC_MIN, DC_MAX); };
   $d('go').onclick = () => { if (DCS.auto){ DCS.auto = 0; dcRender(); } else dcRoll(1); };
   $d('sw').onclick = () => { DCS.sw = !DCS.sw; dcRender(); };
   $d('turbo').onclick = () => { DCS.turbo = !DCS.turbo; savePref('dcturbo', DCS.turbo); dcRender(); };
@@ -11244,7 +11247,7 @@ function dcRender(full){
   if (full || DCS.root.activeElement !== $d('chance')) $d('chance').value = c.toFixed(2).replace('.', ',');
   $d('stk').textContent = fmt(dcBet());
   $d('go').textContent = DCS.auto ? `Stopp (${DCS.auto})` : 'Würfeln'; $d('go').className = 'go' + (DCS.auto ? ' stop' : ''); $d('go').disabled = DCS.busy && !DCS.auto;
-  $d('rng').disabled = DCS.busy; $d('sm').disabled = DCS.busy || DCS.bi === 0; $d('sp').disabled = DCS.busy || DCS.bi === DC_BETS.length - 1;
+  $d('rng').disabled = DCS.busy; $d('sm').disabled = DCS.busy || DCS.bet <= DC_MIN; $d('sp').disabled = DCS.busy || DCS.bet >= DC_MAX; $d('sv').disabled = DCS.busy || !!DCS.auto;
   $d('sw').className = 'btn' + (DCS.sw ? ' on' : ''); $d('turbo').className = 'btn' + (DCS.turbo ? ' on' : '');
   DCS.root.querySelectorAll('[data-auto]').forEach(b => { b.disabled = DCS.busy || !!DCS.auto; });
   const h = DCS.hist.slice(-14).map(x => `<i class="${x.w ? 'w' : ''}">${x.v.toFixed(2).replace('.', ',')}</i>`).join(''); if ($d('hist').innerHTML !== h) $d('hist').innerHTML = h;
@@ -13145,6 +13148,7 @@ function stakeStepper(sel, act, max = MAX_BET, min = 50){
 }
 /** set a stake through the game's own handler (as if one of its chips had been tapped) */
 function setStake(act, v){
+  if (window.STK_SET?.[act]) return window.STK_SET[act](v);
   const x = document.createElement('button'); x.hidden = true; x.dataset.act = act; x.dataset.v = String(v);
   document.body.appendChild(x); x.click(); x.remove();
 }
