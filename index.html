@@ -8095,6 +8095,8 @@ const avText = a => a && String(a).startsWith('img:') ? (IMG_NAME[a] || '') : (a
 /* ---------- Kontobuch: every change of Legats or Euro, with a reason ---------- */
 /** true when a player's balance doesn't match their own account book */
 function suspicious(p){
+  // Nach dem Reset zeigt rsView() noch nicht zurückgesetzte Spieler schon mit 100k, ihr Kontobuch ist aber noch alt
+  if (typeof RS !== 'undefined' && NOW() >= RS.end && !rsDone(p)) return false;
   const L = p?.log; if (!L || L.length < 1) return false;
   const last = L[L.length - 1];
   if (last.B !== p.balance || last.E !== (p.euro ?? START_EURO)) return true;
