@@ -12458,11 +12458,7 @@ function rsTopH(){
     ${T.frozen ? '' : `<p class="muted small" style="margin:0;text-align:center">Zählt, was am Freitag um 20 Uhr auf der Rangliste steht (Legats + Euro)</p>`}</div>`;
 }
 function rsBannerH(){
-  const ph = rsPhase(); if (!ph || !P) return '';
-  if (ph === 'neu'){
-    const r = SRV.reset?.race;
-    return `<button class="rsbanner neu" data-act="rsopen"><span class="rsic" style="animation:none">🏁</span><div style="flex:1"><b>Neue Saison!</b> ${r ? `Das Neustart-Rennen hat <b>${nameH(r.uid, r.name)}</b> gewonnen.` : `Neustart-Rennen: Wer als Erstes ${fmt(RS.race)} Vermögen hat, bekommt einen Tresor.`}</div></button>`;
-  }
+  const ph = rsPhase(); if (!ph || ph === 'neu' || !P) return '';   // 22.12.: Neustart-Rennen ist entschieden, kein Hinweis mehr
   const head = ph === 'pre' ? 'Der große Reset kommt!' : ph === 'ph' ? '⚡ Finale: Power Hour bis 20 Uhr' : 'Alles verzocken, bevor es weg ist!';
   const sub = ph === 'zock' ? 'Montag 0:00 Uhr: alle zurück auf Level 1 und 100.000 ℒ' : 'Freitag 20 Uhr friert die Rangliste ein, die Top 3 bekommen Preise';
   return `<button class="rsbanner" data-act="rsopen"><span class="rsic">${ph === 'zock' ? '💣' : '🔥'}</span><div style="flex:1"><b>${head}</b><br><span class="small" style="opacity:.85">${sub}</span></div><b class="rst" data-rs="1">${rsLeft(rsTarget())}</b></button>`;
@@ -12502,7 +12498,6 @@ function rsWelcomeH(){
     ${r.top ? `<div class="panel stack" style="margin:0;text-align:center"><span style="font-size:44px;line-height:1">${RS_AV[r.top - 1]}</span><b>Platz ${r.top} vor dem Reset!</b><span class="small">Dein Avatar ${RS_AV[r.top - 1]} und das Namensdesign <span class="nm-legende">Legende</span> liegen im Shop.</span></div>` : ''}
     ${kept.length ? `<h3 style="margin:0">Behalten (${kept.length})</h3><div class="rstop">${kept.map(k => KITEM[k] ? `<div><span class="md">${KITEM[k].ic}</span><span class="small">${esc(KITEM[k].n)}</span></div>` : '').join('')}</div>` : ''}
     ${r.lost ? `<p class="muted small" style="margin:0">${r.lost} Kisten-${r.lost === 1 ? 'Item ist' : 'Items sind'} weg, dazu Kisten und Booster. Shop-Käufe, Luxus und Erfolge hast du noch.</p>` : ''}
-    <p style="margin:0">🏁 <b>Neustart-Rennen:</b> Wer als Erstes ${fmt(RS.race)} Vermögen hat, bekommt einen Tresor. Viel Glück!</p>
     <button class="btn gold" data-act="closemodal">Los geht's</button></div>`;
 }
 /** after the reset: take off items that are gone */
