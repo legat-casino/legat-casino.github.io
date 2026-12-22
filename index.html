@@ -10961,7 +10961,6 @@ async function xlPlay(sp, bet, f){
 async function xlSpin(buy){
   if (XLS.busy) return;
   const bet = xlStake(), cost = buy ? bet * XL_BUY : bet;
-  if (lvlGate(P) < 50 && !ADMIN){ XLS.auto = 0; return toast('Christmas Loot öffnet sich ab Level 50.'); }
   const err = betError(cost, XL_BETS[0], XL_BETS[XL_BETS.length - 1] * XL_BUY); if (err){ XLS.auto = 0; xlRender(); return toast(err); }
   XLS.busy = true; XLS.won = 0; XLS.root.getElementById('win').textContent = ''; xlRender();
   let o;
@@ -11521,7 +11520,7 @@ function renderHome(){
     tipp: () => tile('tipp', 'Tipprunde', 'Bundesliga-Ergebnisse tippen gegen Freunde', `<div class="minitipp"><b class="num">2:1</b><small>dein Tipp</small></div>`, tippExtra()),
     roulette: () => tile('roulette', 'Roulette', 'Europäisch, 0 bis 36', `<div class="miniwheel">${rouletteWheel().replace('id="rwheelg"','').replace('id="rball"','')}</div>`),
     lite: () => tile('lite', 'Loot Lite', 'Die kleine Version: Cash Respins und vier Jackpots, Einsätze bis 5.000 ℒ', `<div class="minilite"><i>CASH</i><i class="big">LITE</i><i>RESPINS</i></div>`, liteTileExtra()),
-    lootpick: () => tile('lootpick', 'Loot-Automaten', `Loot Lite ab Level ${LITE_LVL}, Christmas Loot ab ${XL_LVL}, Advanced Loot ab ${LOOT_LVL}`, `<div class="miniloot"><i>CASH</i><i class="big">×1000</i><i>RESPINS</i></div>`, lvlGate(P) >= LITE_LVL || ADMIN ? `<span class="pill jp">Grand Jackpot bis ${fmt(LOOT.JP.grand * 500000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${LITE_LVL} · du: ${lvlGate(P)}</span>`),
+    lootpick: () => tile('lootpick', 'Loot-Automaten', `Christmas Loot für alle, Loot Lite ab Level ${LITE_LVL}, Advanced Loot ab ${LOOT_LVL}`, `<div class="miniloot"><i>CASH</i><i class="big">×1000</i><i>RESPINS</i></div>`, lvlGate(P) >= LITE_LVL || ADMIN ? `<span class="pill jp">Grand Jackpot bis ${fmt(LOOT.JP.grand * 500000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${LITE_LVL} · du: ${lvlGate(P)}</span>`),
     loot: () => tile('loot', 'Advanced Loot', 'Der Automat für den Adel: 20 Linien, Cash Respins und vier Jackpots, Einsätze bis 500.000 ℒ', `<div class="miniloot"><i>CASH</i><i class="big">×1000</i><i>RESPINS</i></div>`, lootTileExtra()),
     slots: () => tile('slots', 'Automat', 'Drei Walzen, bis ×500', SLOT_LOGO, `<span class="pill jp">Jackpot ${fmt(JP.pot ?? JP_SEED)} ℒ</span>`),
     horses: () => tile('horses', 'Pferderennen', 'Sechs Pferde, ein Sieger', `<div class="minihorses"><span>🏇</span><span>🏇</span><span>🏇</span></div>`),
@@ -11562,14 +11561,11 @@ function lootPickH(){
   const L = lvlGate(P), row = (g, n, sub, need, ex) => `<button class="lobby-item" data-act="game" data-g="${g}" style="width:100%;text-align:left;cursor:pointer"><span><b>${n}</b><br><span class="muted small">${sub}</span></span>${L >= need || ADMIN ? ex : `<span class="pill">🔒 Ab Level ${need}</span>`}</button>`;
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Loot-Automaten</h2><button class="btn sm" data-act="closemodal">Schließen</button></div>
     ${row('lite', 'Loot Lite', 'Cash Respins und vier Jackpots, Einsätze 250 bis 5.000 ℒ', LITE_LVL, liteTileExtra())}
-    ${row('xloot', '🎄 Christmas Loot', 'Strümpfe mit Plätzchen füllen: Freispiele und vier Jackpots, Einsätze 500 bis 50.000 ℒ', XL_LVL, xlTileExtra())}
+    ${row('xloot', '🎄 Christmas Loot', 'Strümpfe mit Plätzchen füllen: Freispiele und vier Jackpots, Einsätze 500 bis 50.000 ℒ', 1, xlTileExtra())}
     ${row('loot', 'Advanced Loot', '20 Linien, Cash Respins und vier Jackpots, Einsätze bis 500.000 ℒ', LOOT_LVL, lootTileExtra())}</div>`;
 }
-const XL_LVL = 50;   // 3.6: Christmas Loot (wie functions/xloot.js)
-function xlTileExtra(){
-  const L = lvlGate(P);
-  return L >= XL_LVL || ADMIN ? `<span class="pill jp">Grand bis ${fmt(200 * 50000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${XL_LVL} · du: ${L}</span>`;
-}
+/* 4.0.2: Christmas Loot ohne Levelsperre */
+function xlTileExtra(){ return `<span class="pill jp">Grand bis ${fmt(200 * 50000)} ℒ</span>`; }
 function gsTileExtra(){
   const r = GSW.r, n = r ? Object.values(GSW.live?.p || {}).filter(x => x.r === r.id).length : 0;
   return n > 1 ? `<span class="pill good">${n} spielen gerade mit</span>` : '<span class="pill jp">Neu: live mit allen</span>';
