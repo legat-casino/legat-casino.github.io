@@ -2112,8 +2112,11 @@ body.nicomode .wallet>div:first-child b{color:#ffc2dd}
 <script type="module">
 /* 4.1: Geburtstags-Pokal (Rest des Codes weiter unten bei der Eventwoche). Baut auf dem Nico-Event auf, daher die Namen. Gleiche Daten in functions/nico.js und cup.js */
 const NICO_EV = { id: 'bday26', start: Date.UTC(2026, 11, 26, 23, 0), end: Date.UTC(2026, 11, 27, 23, 0), amount: 10000, tries: 3, broke: 100, minR: 10 };
-const NICO_GAMES = new Set(['bj', 'roulette', 'crash', 'hilo']);
-const NICO_START = new Set(['roulette', 'hlstart', 'crbet', 'bjcreate']);
+const NICO_LIST = [['bj', '🃏 Blackjack'], ['roulette', '🎡 Roulette'], ['bacc', '🂡 Baccarat'], ['hilo', '🔼 Higher Lower'], ['crash', '🚀 Crash'], ['mines', '💎 Mines'], ['dice', '🎲 Dice'], ['plinko', '🔴 Plinko'], ['slots', '🎰 Automat'], ['xloot', '🎄 Christmas Loot'], ['wloot', '🔤 Wordle Loot'], ['lite', '🪙 Loot Lite'], ['loot', '👑 Advanced Loot'], ['gshow', '🎪 Glücksrad-Show'], ['horses', '🏇 Pferderennen']];
+const NICO_GAMES = new Set(NICO_LIST.map(x => x[0]));
+const NICO_START = new Set(['roulette', 'hlstart', 'crbet', 'bjcreate', 'slots', 'mnstart', 'plinko', 'xloot', 'lite', 'loot', 'bacc', 'horses', 'gsbet', 'dice', 'wloot']);
+/* gegen andere Spieler oder mit echten Werten: geht nur mit Legats */
+const NICO_NO = new Set(['mdcreate', 'mdjoin', 'flipnew', 'flipaccept', 'duelnew', 'duelaccept', 'gift', 'sbet', 'losolo', 'pkcreate', 'pkjoin', 'pkrebuy']);
 const NICO = { on: false, real: 0, rows: null, at: 0, loading: false, paying: false, busy: false };
 import { firebaseConfig } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -3637,7 +3640,7 @@ const APP_VERSION = '4.1';
 const CL_TITLES = { '1.5.12': 'Technische Verbesserungen', '2.4': 'Version 2.4: alles Neue seit 2.2.2', '4.0': 'Legat Casino Season 2', '4.1': 'Das Geburtstagsturnier' };
 const CHANGELOGS = {
   '4.1': [
-    'Geburtstags-Pokal am Sonntag, 27.12.: Alle bekommen 10.000 Turnier-Chips und spielen damit Blackjack, Roulette, Crash und Higher Lower. Deine Legats bleiben dabei unberührt. Wer um Mitternacht die meisten Chips hat, gewinnt 100.000 ℒ und einen Tresor',
+    'Geburtstags-Pokal am Sonntag, 27.12.: Alle bekommen 10.000 Turnier-Chips und spielen damit alle Spiele gegen das Casino, auch die mit Levelsperre. Deine Legats bleiben dabei unberührt. Wer um Mitternacht die meisten Chips hat, gewinnt 100.000 ℒ und einen Tresor',
     'Pleite? Du darfst zweimal mit frischen 10.000 Chips neu anfangen',
     'Dazu das Poker-Finale der Geburtstagsgäste: gleiche Stacks, steigende Blinds, bis nur noch einer Chips hat. Alle anderen können live zuschauen',
     'Drei neue Erfolge: „Partygast“, „Pokalsieger“ und „Geburtstags-Champion“',
@@ -4330,12 +4333,12 @@ function renderSlots(){
 /** server: one or more spins in one call. S.pk keeps track of what the header may already show */
 /* 2.1: spins the server already played but that were not shown (auto-spin stopped in the middle of a package).
    They wait in P.slotq and come first next time; until then the header leaves their result out. */
-const slotQ = () => P?.slotq?.spins?.length ? P.slotq : null;
+const slotQ = () => P?.slotq?.spins?.length && !P.slotq.nico === !NICO.on ? P.slotq : null;   // 4.1: Drehs mit Turnier-Chips und mit Legats getrennt
 const slotQNet = (q = slotQ()) => q ? q.spins.reduce((a, x) => a + x.pay - q.bet + (x.jp || 0) + (x.bonus || 0), 0) : 0;
 // Firebase can't store lists inside lists: the three reels are kept as one flat list of nine symbols
 const slotFlat = x => x.reels ? { r: x.reels.flat(), pay: x.pay, mult: x.mult, ...(x.jp ? { jp: x.jp } : {}), ...(x.bonus ? { bonus: x.bonus } : {}) } : x;
 const slotUnflat = x => x.r ? { reels: [x.r.slice(0, 3), x.r.slice(3, 6), x.r.slice(6, 9)], pay: x.pay, mult: x.mult, ...(x.jp ? { jp: x.jp } : {}), ...(x.bonus ? { bonus: x.bonus } : {}) } : x;
-function slotQSave(q){ withPlayer(d => { d.slotq = q && q.spins.length ? { bet: q.bet, spins: q.spins.map(slotFlat) } : null; return true; }); }
+function slotQSave(q){ withPlayer(d => { d.slotq = q && q.spins.length ? { bet: q.bet, spins: q.spins.map(slotFlat), ...(NICO.on ? { nico: true } : {}) } : null; return true; }); }
 /** up to n spins from the waiting ones (no server call) */
 function slotTake(n){
   const q = slotQ(); if (!q) return null;
@@ -6128,7 +6131,7 @@ async function jpWin(){
   } catch (e){ console.warn(e); return 0; }
 }
 const jpBar = () => `<div class="jpbar"><div><small>Progressiver Jackpot</small><b class="num">${fmt(JP.pot ?? JP_SEED)} ℒ</b></div>
-  <span class="muted small">Jeder Dreh füllt den Topf und kann ihn knacken. Je höher dein Einsatz, desto größer deine Chance.${JP.last ? ` Zuletzt: ${esc(JP.last.name)}, ${fmt(JP.last.amt)} ℒ.` : ''}</span></div>`;
+  <span class="muted small">${NICO.on ? 'Mit Turnier-Chips gibt es keinen Jackpot, nur mit Legats.' : 'Jeder Dreh füllt den Topf und kann ihn knacken. Je höher dein Einsatz, desto größer deine Chance.'}${JP.last ? ` Zuletzt: ${esc(JP.last.name)}, ${fmt(JP.last.amt)} ℒ.` : ''}</span></div>`;
 
 /* ---------- Crash: eine Rakete für alle ---------- */
 const CR_BET = 8000, CR_PAUSE = 3500, CR_RATE = 0.00012, CR_CAP = 200, CR_MAXFLY = Math.ceil(Math.log(CR_CAP) / CR_RATE);
@@ -9062,6 +9065,7 @@ const FACES = LOOT_FACES;
 const BETS = [10000, 25000, 50000, 100000, 250000, 500000];
 const st = { bi: Math.max(0, BETS.indexOf(ls.get('lootbet', 25000))), busy: false, auto: 0, turbo: false, sound: ls.get('lootsnd', true), grid: null, fv: null, mis: 0, root: null, mode: null };
 addEventListener('afkstop', e => { if (st.auto){ st.auto = 0; setAutoUI(); e.detail?.(); } });   // 3.5: AFK-Sperre
+addEventListener('nicobusy', e => { if (st.busy || st.auto) e.detail(); }); addEventListener('nicostop', () => { if (st.auto){ st.auto = 0; setAutoUI(); } });   // 4.1
 const $ = id => st.root?.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('de-DE');
 const short = n => { const a = Math.abs(n); const f = (v, s) => (v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10)).toLocaleString('de-DE') + s; return a >= 1e9 ? f(n / 1e9, 'B') : a >= 1e6 ? f(n / 1e6, 'M') : a >= 1e3 ? f(n / 1e3, 'K') : String(Math.round(n)); };
@@ -9379,7 +9383,7 @@ function openAuto(){
 function closeAuto(){ $('autopop')?.remove(); }
 function refreshFbValues(){ grid.querySelectorAll('.col').forEach((col, c) => [...col.querySelector('.strip').children].forEach((el, y) => { if (st.grid[c][y] === 12) el.innerHTML = fbHTML(st.fv[c][y]); })); }
 const goHome = () => { const b = document.createElement('button'); b.dataset.act = 'home'; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
-const lootOpen = () => ADMIN || lvlGate(P) >= LOOT_LVL;
+const lootOpen = () => ADMIN || NICO.on || lvlGate(P) >= LOOT_LVL;
 const GATE_LOCK = `<svg width="70" height="80" viewBox="0 0 70 80" aria-hidden="true"><path d="M18 36V24a17 17 0 0 1 34 0v12" fill="none" stroke="#ffd45a" stroke-width="7"/><rect x="8" y="34" width="54" height="42" rx="8" fill="url(#gGold)" stroke="#5a2d00" stroke-width="3"/><circle cx="35" cy="52" r="6" fill="#5a2d00"/><rect x="32" y="54" width="6" height="12" rx="2" fill="#5a2d00"/></svg>`;
 function mountGate(){
   const L = levelOf(xpOf(P), P?.star).L;
@@ -9610,6 +9614,7 @@ const FACES = LOOT_FACES;
 const BETS = [250, 500, 1000, 2500, 5000];
 const st = { bi: Math.max(0, BETS.indexOf(ls.get('litebet', 1000))), busy: false, auto: 0, turbo: false, sound: ls.get('litesnd', true), grid: null, fv: null, mis: 0, root: null, mode: null };
 addEventListener('afkstop', e => { if (st.auto){ st.auto = 0; setAutoUI(); e.detail?.(); } });   // 3.5: AFK-Sperre
+addEventListener('nicobusy', e => { if (st.busy || st.auto) e.detail(); }); addEventListener('nicostop', () => { if (st.auto){ st.auto = 0; setAutoUI(); } });   // 4.1
 const $ = id => st.root?.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('de-DE');
 const short = n => { const a = Math.abs(n); const f = (v, s) => (v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10)).toLocaleString('de-DE') + s; return a >= 1e9 ? f(n / 1e9, 'B') : a >= 1e6 ? f(n / 1e6, 'M') : a >= 1e3 ? f(n / 1e3, 'K') : String(Math.round(n)); };
@@ -9927,7 +9932,7 @@ function openAuto(){
 function closeAuto(){ $('autopop')?.remove(); }
 function refreshFbValues(){ grid.querySelectorAll('.col').forEach((col, c) => [...col.querySelector('.strip').children].forEach((el, y) => { if (st.grid[c][y] === 12) el.innerHTML = fbHTML(st.fv[c][y]); })); }
 const goHome = () => { const b = document.createElement('button'); b.dataset.act = 'home'; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
-const liteOpen = () => ADMIN || lvlGate(P) >= LITE_LVL;
+const liteOpen = () => ADMIN || NICO.on || lvlGate(P) >= LITE_LVL;
 const GATE_LOCK = `<svg width="70" height="80" viewBox="0 0 70 80" aria-hidden="true"><path d="M18 36V24a17 17 0 0 1 34 0v12" fill="none" stroke="#d1ad62" stroke-width="7"/><rect x="8" y="34" width="54" height="42" rx="8" fill="#d1ad62"/><circle cx="35" cy="52" r="6" fill="#1b140a"/><rect x="32" y="54" width="6" height="12" rx="2" fill="#1b140a"/></svg>`;
 function mountGate(){
   const L = levelOf(xpOf(P), P?.star).L;
@@ -10162,7 +10167,7 @@ function designTick(){
 designTick();
 setInterval(() => { if (designTick() && P) renderAll(); }, 20e3);
 {
-const fmtL = n => fmt(n) + ' ℒ';
+const fmtL = n => fmt(n) + (NICO.on ? '' : ' ℒ');
 const balNow = () => P ? P.balance - hold : 0;
 const goHome = () => { const b = document.createElement('button'); b.dataset.act = 'home'; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
 const SHARED_CSS = `:host{display:block}*{box-sizing:border-box;min-width:0}
@@ -10512,6 +10517,7 @@ plIsl = {
     </div>`;
   },
 };
+addEventListener('nicobusy', e => { if (PL.auto || PL.pend || PL.balls.length || PL.inHold) e.detail(); }); addEventListener('nicostop', () => { PL.auto = false; plAutoUI(); });   // 4.1
 async function plAuto(){
   if (PL.looping) return; PL.looping = true;
   try { await plAutoLoop(); } finally { PL.looping = false; }
@@ -10656,6 +10662,7 @@ function gsNeed(){
   return false;
 }
 /** the bets of this round go to the server shortly before betting closes (until then they can be taken back) */
+addEventListener('nicobusy', e => { if (gsSum(GSW.pend) || GSW.sending || GSW.settling) e.detail(); }); addEventListener('nicostop', () => { GSW.pend = {}; GSW.undo = []; });   // 4.1
 async function gsSend(){
   const r = GSW.r; if (!r || GSW.sending || !gsSum(GSW.pend) || GSW.sendFor === r.id + ':' + gsSum(GSW.pend)) return;
   const bets = { ...GSW.pend }, sum = gsSum(bets); GSW.sending = true; GSW.sendFor = r.id + ':' + sum;
@@ -11020,6 +11027,7 @@ async function xlPlay(sp, bet, f){
   }
   XLS.grid = st[st.length - 1].g;
 }
+addEventListener('nicobusy', e => { if (XLS.busy || XLS.auto) e.detail(); }); addEventListener('nicostop', () => { XLS.auto = 0; });   // 4.1
 async function xlSpin(buy){
   if (XLS.busy) return;
   const bet = xlStake(), cost = buy ? bet * XL_BUY : bet;
@@ -11164,6 +11172,7 @@ function bcRender(){
   const rd = BCS.road.slice(-40).map(x => `<i class="${x}">${x === 'P' ? 'S' : x === 'B' ? 'B' : 'U'}</i>`).join(''); if ($b('road').innerHTML !== rd) $b('road').innerHTML = rd;
 }
 const bcWait = ms => new Promise(r => setTimeout(r, ms));
+addEventListener('nicobusy', e => { if (BCS.busy) e.detail(); }); addEventListener('nicostop', () => {  });   // 4.1
 async function bcDeal(){
   const bets = { ...BCS.bets }, total = bcSum(bets);
   if (BCS.busy || !total) return;
@@ -11203,7 +11212,8 @@ renderBacc = () => {
 const DC_EDGE = .98, DC_MIN = 100, DC_MAX = 50000, DC_BETS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
 const DCS = { root: null, mounted: false, bet: Math.min(DC_MAX, Math.max(DC_MIN, Math.round(+ls.get('dcbet', 1000)) || 1000)), t: ls.get('dct', 50.5), o: ls.get('dco', true), busy: false, auto: 0, sw: false, last: null, hist: [], turbo: ls.get('dcturbo', false), hold: 0 };
 const DC_IN = [10000, 50000, 100000, 500000];
-const dcCredit = () => P?.dc?.c || 0;
+const dcCredit = () => NICO.on ? P.balance : P?.dc?.c || 0;   // 4.1: im Pokal direkt mit den Turnier-Chips
+addEventListener('nicobusy', e => { if (DCS.busy || DCS.auto) e.detail(); }); addEventListener('nicostop', () => { DCS.auto = 0; });   // 4.1
 const dcBet = () => DCS.bet;
 const dcSetBet = v => { if (DCS.busy) return; DCS.bet = Math.min(DC_MAX, Math.max(DC_MIN, Math.round(+v) || DC_MIN)); savePref('dcbet', DCS.bet); dcRender(); };
 (window.STK_SET ||= {}).dcstk = dcSetBet;   // setStake() calls this: Dice lives in a shadow root and does not see document clicks
@@ -11306,7 +11316,8 @@ function dcSave(){ savePref('dct', DCS.t); savePref('dco', DCS.o); }
 function dcRender(full){
   if (!DCS.root || !DCS.mounted) return;
   const $d = id => DCS.root.getElementById(id), t = DCS.t, c = dcChance();
-  const bt = fmtL(balNow()); if ($d('bal').textContent !== bt) $d('bal').textContent = bt;
+  DCS.root.querySelector('.credit').style.display = NICO.on ? 'none' : '';
+  const bt = fmtL(NICO.on ? dcCredit() - (DCS.busy ? DCS.hold : 0) : balNow()); if ($d('bal').textContent !== bt) $d('bal').textContent = bt;
   const ct = fmtL(dcCredit() - (DCS.busy ? DCS.hold : 0)); if ($d('cred').textContent !== ct) $d('cred').textContent = ct;
   $d('out').disabled = DCS.busy || !!DCS.auto || !dcCredit(); DCS.root.querySelectorAll('[data-in],#inx').forEach(b => b.disabled = DCS.busy);
   $d('g').style.left = DCS.o ? t + '%' : '0'; $d('g').style.right = DCS.o ? '0' : (100 - t) + '%';
@@ -11370,7 +11381,8 @@ const WLS = { root: null, mounted: false, bet: Math.min(WL_BETS[WL_BETS.length -
 const wlBet = () => WLS.bet;
 const wlSetBet = v => { if (WLS.busy) return; WLS.bet = Math.min(WL_BETS[WL_BETS.length - 1], Math.max(WL_BETS[0], Math.round(+v) || WL_BETS[0])); savePref('wlbet', WLS.bet); wlRender(); };
 (window.STK_SET ||= {}).wlstk = wlSetBet;
-const wlCredit = () => P?.wl?.c || 0;
+const wlCredit = () => NICO.on ? P.balance : P?.wl?.c || 0;   // 4.1: im Pokal direkt mit den Turnier-Chips
+addEventListener('nicobusy', e => { if (WLS.busy || WLS.auto) e.detail(); }); addEventListener('nicostop', () => { WLS.auto = 0; });   // 4.1
 const wlHere = () => game === 'wloot' && WLS.mounted;
 const wlRand = () => [...Array(3)].map(() => [...'LEGAT'].map(() => 'LEGATBRSON'[rnd(10)]));
 /** colours of one row like Tegel: green first, then yellow only as often as the letter is still missing in LEGAT */
@@ -11474,7 +11486,8 @@ function wlDraw(g, opt = {}){
 function wlRender(){
   if (!WLS.root || !WLS.mounted) return;
   const $w = id => WLS.root.getElementById(id);
-  const bt = fmtL(balNow()); if ($w('bal').textContent !== bt) $w('bal').textContent = bt;
+  WLS.root.querySelector('.credit').style.display = NICO.on ? 'none' : '';
+  const bt = fmtL(NICO.on ? wlCredit() - (WLS.busy ? WLS.hold || 0 : 0) : balNow()); if ($w('bal').textContent !== bt) $w('bal').textContent = bt;
   const ct = fmtL(wlCredit() - (WLS.busy ? WLS.hold || 0 : 0)); if ($w('cred').textContent !== ct) $w('cred').textContent = ct;
   $w('stk').textContent = fmt(wlBet());
   $w('spin').disabled = WLS.busy && !WLS.auto; $w('spin').textContent = WLS.auto ? '■' : '⟳';
@@ -11620,7 +11633,7 @@ function renderHome(){
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 function lootPickH(){
-  const L = lvlGate(P), row = (g, n, sub, need, ex) => `<button class="lobby-item" data-act="game" data-g="${g}" style="width:100%;text-align:left;cursor:pointer"><span><b>${n}</b><br><span class="muted small">${sub}</span></span>${L >= need || ADMIN ? ex : `<span class="pill">🔒 Ab Level ${need}</span>`}</button>`;
+  const L = lvlGate(P), row = (g, n, sub, need, ex) => `<button class="lobby-item" data-act="game" data-g="${g}" style="width:100%;text-align:left;cursor:pointer"><span><b>${n}</b><br><span class="muted small">${sub}</span></span>${L >= need || ADMIN || NICO.on ? ex : `<span class="pill">🔒 Ab Level ${need}</span>`}</button>`;
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Loot-Automaten</h2><button class="btn sm" data-act="closemodal">Schließen</button></div>
     ${row('lite', 'Loot Lite', 'Cash Respins und vier Jackpots, Einsätze 250 bis 5.000 ℒ', LITE_LVL, liteTileExtra())}
     ${row('xloot', '🎄 Christmas Loot', 'Strümpfe mit Plätzchen füllen: Freispiele und vier Jackpots, Einsätze 500 bis 50.000 ℒ', 1, xlTileExtra())}
@@ -11634,11 +11647,11 @@ function gsTileExtra(){
 }
 function liteTileExtra(){
   const L = lvlGate(P);
-  return L >= LITE_LVL || ADMIN ? `<span class="pill jp">Grand bis ${fmt(LOOT.JP.grand * 5000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${LITE_LVL} · du: ${L}</span>`;
+  return L >= LITE_LVL || ADMIN || NICO.on ? `<span class="pill jp">Grand bis ${fmt(LOOT.JP.grand * 5000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${LITE_LVL} · du: ${L}</span>`;
 }
 function lootTileExtra(){
   const L = lvlGate(P);
-  return L >= LOOT_LVL || ADMIN ? `<span class="pill jp">Grand Jackpot bis ${fmt(LOOT.JP.grand * 500000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${LOOT_LVL} · du: ${L}</span>`;
+  return L >= LOOT_LVL || ADMIN || NICO.on ? `<span class="pill jp">Grand Jackpot bis ${fmt(LOOT.JP.grand * 500000)} ℒ</span>` : `<span class="pill">🔒 Ab Level ${LOOT_LVL} · du: ${L}</span>`;
 }
 function loTileExtra(){
   if (LO.g && LO.g.st === 'play' && LO.g.seats.some(s => s.id === uid && !s.left)) return '<span class="pill good">Deine Runde läuft</span>';
@@ -11671,7 +11684,7 @@ function standUp(target){
 }
 function setPlaying(g){ withPlayer(d => { const v = g || null; if (d.playing === v) return false; d.playing = v; return true; }); }
 function openGame(g){
-  if (NICO.on && g && !NICO_GAMES.has(g)){ nicoSet(false); toast(`${GAME_NAMES[g] || 'Das'} geht nur mit Legats. Du spielst wieder mit Legats.`); }
+  if (NICO.on && g && !NICO_GAMES.has(g)){ if (!nicoSet(false, false, g === 'poker')) return; toast(`${GAME_NAMES[g] || 'Das'} geht nur mit Legats. Du spielst wieder mit Legats.`); }
   game = g; SP.slip = null; setPlaying(g);
   requestAnimationFrame(() => { const v = $({ bj: 'tv' }[g] || 'g-' + g); if (v){ v.classList.remove('gin'); void v.offsetWidth; v.classList.add('gin'); } });
   if (TUTS[g] && !tutSeen(g)) setTimeout(() => { if (game === g && !modalKind) openTut(g, true); }, 350);
@@ -11683,7 +11696,10 @@ function openGame(g){
   if (g==='poker'){ pkLastHTML = ''; if (!ls.get('pkrules0', false)){ ls.set('pkrules0', true); setTimeout(() => { if (game === 'poker') pkRules(); }, 400); } }
   window.scrollTo(0, 0); renderAll();
 }
+/** 4.1: in den Spielen mit eigenem Kopf steht im Pokal „Chips“ statt „Legats“ */
+function nicoLabel(){ const r = game && $('g-' + game)?.shadowRoot, e = r?.querySelector('.bal span:not(.coin)'), t = NICO.on ? 'Turnier-Chips' : 'Legats'; if (e && e.textContent !== t) e.textContent = t; }
 function renderCasino(){
+  requestAnimationFrame(nicoLabel);
   xmasAway();   // 3.2
   const views = { home: game===null, tv: game==='bj', 'g-roulette': game==='roulette', 'g-slots': game==='slots', 'g-loot': game==='loot', 'g-lite': game==='lite', 'g-rubbel': game==='rubbel', 'g-plinko': game==='plinko', 'g-gshow': game==='gshow', 'g-xloot': game==='xloot', 'g-bacc': game==='bacc', 'g-dice': game==='dice', 'g-wloot': game==='wloot', 'g-horses': game==='horses', 'g-sports': game==='sports', 'g-hilo': game==='hilo', 'g-crash': game==='crash', 'g-mines': game==='mines', 'g-tipp': game==='tipp', 'g-loono': game==='loono', 'g-kisten': game==='kisten', 'g-poker': game==='poker', 'g-tegel': game==='tegel' };
   for (const [id, show] of Object.entries(views)) $(id).hidden = !show;
@@ -11737,6 +11753,7 @@ document.addEventListener('click', e => {
     case 'cupstop': cupStop(); break;
     case 'nicoon': if (nicoSet(true)){ if (standUp(null)){ setTab('table'); openGame(null); } renderAll(); } break;
     case 'nicooff': nicoSet(false, true); renderAll(); break;
+    case 'nicoon': nicoSet(true); break;
     case 'nicoplay': if (standUp(b.dataset.g) && (NICO.on || nicoSet(true))){ setTab('table'); openGame(b.dataset.g); renderAll(); } break;
     case 'evplay': if (standUp(b.dataset.g)){ setTab('table'); openGame(b.dataset.g); renderAll(); } break;
     case 'tgunew': tgNew(); break;
@@ -11946,7 +11963,7 @@ function sendMsg(x, k){
 }
 $('chatform').addEventListener('submit', e => { e.preventDefault(); const i = $('chatx'); const x = i.value.trim(); if (x){ sendMsg(x,'t'); i.value=''; } });
 
-/* ---------- 4.1: Geburtstags-Pokal am Sonntag, 27.12.2026: jeder bekommt 10.000 Turnier-Chips und spielt damit Blackjack, Roulette, Crash und Higher Lower.
+/* ---------- 4.1: Geburtstags-Pokal am Sonntag, 27.12.2026: jeder bekommt 10.000 Turnier-Chips und spielt damit alle Spiele gegen das Casino.
    Wer um Mitternacht die meisten Chips hat, gewinnt. Die Kasse rechnet (functions/nico.js und cup.js, gleiche Daten).
    Im Pokal-Modus zeigt P.balance die Chips, die echten Legats stehen in NICO.real (gespeichert wird beides nie vom Handy) ---------- */
 const nicoLive = () => NOW() >= NICO_EV.start && NOW() < NICO_EV.end;
@@ -11954,9 +11971,13 @@ const nicoHas = () => !!(P?.nico && P.nico.id === NICO_EV.id);
 const nicoShow = () => nicoLive();
 const nicoFlag = a => NICO.on && NICO_START.has(a) ? { nico: true } : {};
 const nicoB = () => NICO.on ? P.balance : (P?.nico?.b || 0);
+/** läuft gerade eine Runde oder ein Auto-Spiel? Dann erst zu Ende spielen, sonst landet die nächste Runde beim falschen Konto */
+function nicoBusy(){ let n = 0; dispatchEvent(new CustomEvent('nicobusy', { detail: () => n++ })); return !!(n || hold || SRV.busy || S.busy || S.auto || R.busy || H.busy || MN.busy); }
+function nicoStop(){ S.auto = 0; dispatchEvent(new CustomEvent('nicostop')); }
 /** in den Pokal-Modus oder zurück. Gibt zurück, ob es geklappt hat */
-function nicoSet(on, user){
+function nicoSet(on, user, force){
   if (!P || on === NICO.on) return true;
+  if (force) nicoStop(); else if (nicoBusy()) return toast('Warte, bis die laufende Runde zu Ende ist, oder stopp erst das Auto-Spiel.'), false;
   if (on){
     if (!nicoLive()) return toast(NOW() < NICO_EV.start ? 'Der Pokal startet am Sonntag um 0 Uhr.' : 'Der Geburtstags-Pokal ist vorbei.'), false;
     if (!nicoHas()) return toast('Hol dir zuerst deine 10.000 Turnier-Chips.'), false;
@@ -11974,7 +11995,7 @@ function nicoSync(src){
   if (!P) return;
   if (NICO.on){
     if (src && 'balance' in src) NICO.real = src.balance;
-    if (!nicoLive() || !nicoHas()){ NICO.on = false; P.balance = NICO.real; ls.set('nicoOn', false); BAL.shown = null; }
+    if (!nicoLive() || !nicoHas()){ nicoStop(); NICO.on = false; P.balance = NICO.real; ls.set('nicoOn', false); BAL.shown = null; }
     else P.balance = P.nico.b || 0;
   } else if (ls.get('nicoOn', false) && nicoLive() && nicoHas() && (!tid || T?.nico)){ NICO.real = P.balance; NICO.on = true; P.balance = P.nico.b || 0; }
 }
@@ -11982,6 +12003,7 @@ setInterval(() => { if (P && !document.hidden && NICO.on && !nicoLive()){ nicoSy
 /** am Blackjack-Tisch: ein Pokal-Tisch spielt mit Turnier-Chips, ein normaler mit Legats */
 function nicoTable(){
   if (!T || !P || !!T.nico === NICO.on) return;
+  nicoStop();
   if (T.nico){
     if (nicoLive() && nicoHas()){ NICO.real = P.balance; NICO.on = true; P.balance = P.nico.b || 0; ls.set('nicoOn', true); BAL.shown = null; toast('🎂 Pokal-Tisch: Hier spielst du mit Turnier-Chips.'); }
     else if (!T.hands?.[uid] && !T.esc?.[uid]){ toast(nicoLive() ? 'Das ist ein Pokal-Tisch. Hol dir zuerst deine Turnier-Chips.' : 'Der Geburtstags-Pokal ist vorbei.'); setTimeout(() => { if (tid) leaveTable(); renderAll(); }, 0); }
@@ -12013,7 +12035,7 @@ function nicoRows(){
   return rows.filter(r => !r.ban || ADMIN).sort((a, b) => (b.b || 0) - (a.b || 0) || (a.at || 0) - (b.at || 0));
 }
 const CUP_PRIZE = [['🥇', 100000, 'tresor'], ['🥈', 50000, 'samt'], ['🥉', 25000, 'messing']];
-const cupGames = () => `<div class="cupgames">${[['bj', '🃏 Blackjack'], ['roulette', '🎡 Roulette'], ['crash', '🚀 Crash'], ['hilo', '🔼 Higher Lower']].map(([g, n]) => `<button class="btn nico" data-act="nicoplay" data-g="${g}">${n}</button>`).join('')}</div>`;
+const cupGames = () => `<div class="cupgames">${NICO_LIST.map(([g, n]) => `<button class="btn nico" data-act="nicoplay" data-g="${g}">${n}</button>`).join('')}</div>`;
 const nicoLost = () => nicoHas() && nicoB() < NICO_EV.broke;
 const nicoTry = () => P?.nico?.v || 1;
 /** pleite: neu anfangen (höchstens zweimal) */
@@ -12024,7 +12046,7 @@ function nicoPanelH(){
   if (!P || NOW() > NICO_EV.end + 2 * 864e5) return '';
   const head = x => `<div class="evhead"><span class="evtag">Geburtstags-Pokal</span><span class="muted small">${x}</span></div>`;
   const prizes = `<div class="evprizes">${CUP_PRIZE.map(([m, l, c], i) => `<div class="evp p${i + 1}"><span>${m}</span><b class="num">${fmt(l)} ℒ</b><small>+ ${esc(crateName(c))}</small></div>`).join('')}</div>`;
-  const how = `<p class="muted" style="margin:0">Alle starten mit <b style="color:#ffc2dd">10.000 Turnier-Chips</b> und spielen damit Blackjack, Roulette, Crash und Higher Lower. Wer am Sonntag um Mitternacht die meisten Chips hat, gewinnt. Deine Legats bleiben unberührt. Wer pleite ist, darf zweimal neu anfangen.</p>`;
+  const how = `<p class="muted" style="margin:0">Alle starten mit <b style="color:#ffc2dd">10.000 Turnier-Chips</b> und spielen damit alle Spiele gegen das Casino, auch die mit Levelsperre. Wer am Sonntag um Mitternacht die meisten Chips hat, gewinnt. Deine Legats bleiben unberührt. Wer pleite ist, darf zweimal neu anfangen.</p>`;
   if (NOW() < NICO_EV.start) return `<div class="panel stack nicobox">${head('Start in ' + evLeft(NICO_EV.start - NOW()))}<h2 style="margin:0">🎂 Sonntag ist Geburtstags-Pokal</h2>${how}${prizes}</div>`;
   if (NOW() >= NICO_EV.end){
     const c = SRV.cup;
@@ -12040,7 +12062,7 @@ function nicoPanelH(){
     ${nicoAgainH()}${nicoLost() ? '' : cupGames()}
     ${rounds < NICO_EV.minR ? `<p class="small" style="margin:0">Für einen Preis brauchst du mindestens ${NICO_EV.minR} Runden, du hast ${rounds}.</p>` : ''}
     ${prizes}${cupTableH()}
-    <p class="muted small" style="margin:0">Die Rangliste ist höchstens eine Minute alt. Chips in einer offenen Runde zählen erst, wenn sie fertig ist. Mit Turnier-Chips gibt es keine XP, sie zählen nicht für Statistik und Aufgaben und werden nicht in Legats getauscht.</p></div>`;
+    <p class="muted small" style="margin:0">Die Rangliste ist höchstens eine Minute alt. Chips in einer offenen Runde zählen erst, wenn sie fertig ist. Poker, Mines-Duell, Wetten und andere Spiele gegeneinander gehen nur mit Legats, ebenso Kisten. Mit Turnier-Chips gibt es keine XP und keinen Automaten-Jackpot, sie zählen nicht für Statistik und Aufgaben und werden nicht in Legats getauscht.</p></div>`;
 }
 function cupTableH(){
   const rows = nicoRows(), me = rows.findIndex(r => r.id === uid); if (!rows.length) return '';
@@ -12054,7 +12076,7 @@ function nicoHomeH(){
   if (!P || NOW() >= NICO_EV.end) return '';
   if (NOW() < NICO_EV.start) return `<div class="nicohome"><span>🎂 <b>Sonntag: großes Geburtstagsturnier</b><br><span class="muted small">Pokal mit 10.000 Turnier-Chips für alle, dazu das Poker-Finale. Start in ${evLeft(NICO_EV.start - NOW())}</span></span></div>`;
   if (!nicoHas()) return `<div class="nicohome"><span>🎂 <b>Geburtstags-Pokal, nur heute</b><br><span class="muted small">Hol dir 10.000 Turnier-Chips. Die meisten Chips um Mitternacht gewinnen 100.000 ℒ und einen Tresor.</span></span><button class="btn nico sm" data-act="nicoget" ${NICO.busy ? 'disabled' : ''}>Mitmachen</button></div>`;
-  return `<div class="nicohome" style="display:block"><div class="row" style="justify-content:space-between;margin-bottom:10px"><span>🎂 <b>${NICO.on ? 'Du spielst mit Turnier-Chips' : 'Geburtstags-Pokal'}</b><br><span class="muted small">${fmt(nicoB())} Chips · Rangliste unter Spieler</span></span>${NICO.on ? '<button class="btn sm" data-act="nicooff">Zurück zu Legats</button>' : ''}</div>${nicoLost() ? nicoAgainH() : cupGames()}</div>`;
+  return `<div class="nicohome" style="display:block"><div class="row" style="justify-content:space-between;margin-bottom:10px"><span>🎂 <b>${NICO.on ? 'Du spielst mit Turnier-Chips' : 'Geburtstags-Pokal'}</b><br><span class="muted small">${fmt(nicoB())} Chips · Rangliste unter Spieler</span></span>${NICO.on ? '<button class="btn sm" data-act="nicooff">Zurück zu Legats</button>' : ''}</div>${nicoLost() ? nicoAgainH() : NICO.on ? '<p class="small" style="margin:0">Such dir einfach unten ein Spiel aus. Alles gegen das Casino läuft jetzt mit Chips.</p>' : '<button class="btn nico" data-act="nicoon">Mit Turnier-Chips spielen</button>'}</div>`;
 }
 
 /* ---------- 4.1: das Poker-Finale der Geburtstagsgäste. Der Betreiber sucht 2 bis 6 Leute aus und startet es unter Konto (functions/cup.js, pk.js) ---------- */
@@ -12501,6 +12523,7 @@ async function saveIdle(ms = 10000){
 /** one booking on the server. Returns what the game shows; balance, account book … are taken over from the server */
 /** server calls wait for each other (zinsen, gifts and a game can happen at the same moment) */
 function kasse(a, p = {}, stillOk){
+  if (NICO.on && NICO_NO.has(a)) return Promise.reject(new Error('Das geht nur mit Legats. Tippe auf der Startseite auf „Zurück zu Legats“.'));   // 4.1
   const run = () => kasseRun(a, p, stillOk), pr = (SRV.queue || Promise.resolve()).then(run, run);
   SRV.queue = pr.catch(() => {});
   return pr;
@@ -12531,7 +12554,7 @@ async function kasseRun(a, p = {}, stillOk){
     SRV.boost = r.boost || 0;
     if (r.boost > 0 && a !== 'slots' && a !== 'plinko') boostWonToast(r.boost, a, r.ph || 0);
     if (r.ext) ADMC.delete(uid);   // 3.3: der Admin-Verlauf hat einen neuen Eintrag
-    if (r.gs){ gsSrvDone(r.gs); if (a !== 'gssettle' && a !== 'gspick' && game !== 'gshow' && r.gs.pay > 0) setTimeout(() => toast(`🎡 Glücksrad-Show: +${fmt(r.gs.pay)} ℒ`), 600); }   // 3.6
+    if (r.gs){ gsSrvDone(r.gs); if (a !== 'gssettle' && a !== 'gspick' && game !== 'gshow' && r.gs.pay > 0) setTimeout(() => toast(`🎡 Glücksrad-Show: +${fmt(r.gs.pay)} ${r.gs.nico ? 'Chips' : 'ℒ'}`), 600); }   // 3.6
     if (r.owed){ const tx = `${fmt(r.owed)} ℒ aus dem alten Tageslimit gutgeschrieben${P.owed ? `, noch ${fmt(P.owed)} ℒ ausstehend` : ''}.`; setTimeout(() => toast(tx), 1500); }
     if (r.auc){ const x = r.auc, n = KITEM[x.k]?.n || 'Item';
       if (!KS.aucOpen){ const tx = x.sold ? `${n} versteigert für ${fmt(x.price)} ℒ (+${fmt(x.net)} ℒ)` : `${n}: kein Gebot, das Item ist zurück`; toast('🔨 ' + tx); notify('🔨', tx, { tab: 'table', game: 'kisten' }); if (x.sold) SFX.coins(); }
@@ -13090,7 +13113,7 @@ new ResizeObserver(() => moveTabInd()).observe(document.getElementById('top'));
 function setTab(t){
   if (tab === 'table' && t !== 'table' && game === 'loono' && !loExitOk()) return;
   if (tab === 'chat' && t !== 'chat' && CH.open) closeChat();
-  if (NICO.on && (t === 'bank' || t === 'shop') && !(tid && T?.nico)){ nicoSet(false); toast('Bank und Shop gehen nur mit Legats. Du spielst wieder mit Legats.'); }
+  if (NICO.on && (t === 'bank' || t === 'shop') && !(tid && T?.nico)){ if (!nicoSet(false)) return; toast('Bank und Shop gehen nur mit Legats. Du spielst wieder mit Legats.'); }
   const from = tab; SCROLL[from] = window.scrollY; closeCtx();
   tab = t; shopConfirm = null;
   for (const b of document.querySelectorAll('nav.tabs button')) b.setAttribute('aria-selected', b.dataset.tab===t);
