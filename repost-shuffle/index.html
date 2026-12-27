@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Repost Shuffle</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0c0e;--panel:#1b1b20;--ink:#fff;--dim:#b4b4bf;--hot:#ff3d63}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,.btn{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Start */
+#start{height:100%;overflow:auto;padding:max(24px,6vh) 20px}
+#start>div{max-width:560px;margin:auto}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}
+#start p{color:var(--dim);margin:0 0 20px}
+#drop{display:grid;place-items:center;text-align:center;gap:4px;padding:36px 20px;border-radius:20px;background:var(--hot);cursor:pointer}
+#drop b{font-size:20px}
+#drop.over{outline:4px solid #fff}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#file:focus-visible+#drop{outline:3px solid #fff;outline-offset:3px}
+#msg{margin:16px 0 0!important;color:#fff!important;min-height:1.5em}
+.pill{padding:10px 18px;border-radius:999px;background:var(--panel)}
+.pill.main{background:#fff;color:#111;font-weight:600}
+#choice,#resume{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 20px}
+details{border-top:1px solid #33333b;padding:14px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+ol{padding-left:22px;color:var(--dim)}
+textarea{width:100%;height:120px;margin:10px 0;padding:12px;border-radius:12px;border:1px solid #44444f;background:var(--panel);color:#fff;font:16px/1.4 inherit}
+
+/* Feed */
+#app{height:100%;position:relative}
+#feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#feed::-webkit-scrollbar{display:none}
+.v{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:grid;place-items:center}
+.box{position:relative;height:100%;width:min(100%,calc(100dvh*9/16));background:#000;overflow:hidden}
+.box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.box .tap{position:absolute;inset:0;z-index:2}
+.box.direct .tap{bottom:auto;height:0}
+.box .note{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--dim)}
+.date{position:absolute;left:14px;top:14px;z-index:3;font-size:14px;background:#000a;padding:4px 12px;border-radius:99px;pointer-events:none}
+#side{position:absolute;z-index:5;right:max(10px,calc(50% - 100dvh*9/32 - 70px));bottom:110px;display:grid;gap:14px}
+#side button,#side a{width:50px;height:50px;border-radius:50%;background:#26262dd9;display:grid;place-items:center;color:#fff}
+#side svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#side .on{background:var(--hot)}
+#toast{position:absolute;z-index:6;left:50%;bottom:36px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:99px;font-weight:600;max-width:90%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<main id="start"><div>
+  <h1>Repost Shuffle</h1>
+  <p>Scroll durch deine TikTok-Reposts in zufälliger Reihenfolge. Jedes Video kommt einmal dran, dann wird neu gemischt.</p>
+  <div id="resume" hidden><button class="pill main" id="go">Weiterscrollen</button><button class="pill" id="forget">Liste löschen</button></div>
+  <input type="file" id="file" accept=".zip,.json,.txt">
+  <label id="drop" for="file"><b>TikTok-Datei auswählen</b><span>ZIP, JSON oder TXT aus deinem Datenexport</span></label>
+  <p id="msg" role="status"></p>
+  <div id="choice" hidden></div>
+  <details open><summary>So bekommst du die Datei</summary><ol>
+    <li>TikTok öffnen: Profil, Menü ☰, „Einstellungen und Datenschutz“.</li>
+    <li>„Konto“, dann „Deine Daten herunterladen“.</li>
+    <li>„Alle Daten“ und Format „JSON“ wählen, Daten anfordern.</li>
+    <li>Ein paar Tage warten. Sobald TikTok Bescheid gibt, die ZIP zügig laden, der Download läuft ab.</li>
+  </ol></details>
+  <details><summary>Oder Links einfügen</summary>
+    <textarea id="links" aria-label="TikTok-Links" placeholder="https://www.tiktok.com/@name/video/…"></textarea>
+    <button class="pill" id="useLinks">Links mischen</button>
+  </details>
+  <p style="font-size:14px">Deine Datei wird nur in diesem Browser gelesen und nirgends hochgeladen. Die Videos selbst lädt TikToks eigener Player.</p>
+</div></main>
+
+<main id="app" hidden>
+  <div id="feed" tabindex="-1"></div>
+  <nav id="side" aria-label="Steuerung">
+    <button id="snd" aria-label="Ton an oder aus"></button>
+    <button id="mix" aria-label="Neu mischen"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+    <a id="open" target="_blank" rel="noopener" aria-label="In TikTok öffnen"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
+    <button id="up" aria-label="Voriges Video"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button id="down" aria-label="Nächstes Video"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button id="home" aria-label="Zur Startseite"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </nav>
+  <div id="toast" role="status"></div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'repost-shuffle-v1';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({items, order, pos})); } catch {} };
+let items = [];            // [{id, date}]
+let order = [], pos = 0;   // Reihenfolge und aktuelle Stelle
+
+/* ---------- Datei lesen ---------- */
+const RX = /(?:video|photo|v1|v)\/(\d{15,21})/g;
+const idsIn = s => [...s.matchAll(RX)].map(m => m[1]);
+const uniq = list => [...new Map(list.map(x => [x.id, x])).values()];
+
+// Sammelt aus einem JSON-Teilbaum alle Videolinks samt Datum
+function collect(node, out = []) {
+  if (typeof node === 'string') idsIn(node).forEach(id => out.push({id, date: ''}));
+  else if (Array.isArray(node)) node.forEach(n => collect(n, out));
+  else if (node && typeof node === 'object') {
+    const vals = Object.entries(node);
+    const date = vals.find(([k, v]) => /date|time/i.test(k) && typeof v === 'string')?.[1] || '';
+    for (const [, v] of vals) {
+      if (typeof v === 'string') idsIn(v).forEach(id => out.push({id, date}));
+      else collect(v, out);
+    }
+  }
+  return out;
+}
+const kind = name => /repost/i.test(name) ? 'Reposts'
+  : /like ?list|likes?\b/i.test(name) ? 'Likes'
+  : /favou?rite ?videos?|favou?riteVideoList/i.test(name) ? 'Favoriten' : null;
+
+function walk(node, lists) {
+  if (!node || typeof node !== 'object') return;
+  for (const [k, v] of Object.entries(node)) {
+    const t = !Array.isArray(node) && kind(k);
+    const found = t && v && typeof v === 'object' ? collect(v) : [];
+    if (found.length) (lists[t] ||= []).push(...found);
+    else walk(v, lists);
+  }
+}
+function readText(name, text, lists) {
+  const base = name.split('/').pop();
+  if (/\.json$/i.test(base)) {
+    const data = JSON.parse(text.replace(/^\uFEFF/, '')), t = kind(base);
+    if (t) (lists[t] ||= []).push(...collect(data)); else walk(data, lists);
+  } else {
+    const t = kind(base); if (!t) return;
+    let date = '';
+    for (const line of text.split(/\r?\n/)) {
+      const d = line.match(/\d{4}-\d\d-\d\d/); if (d) date = d[0];
+      idsIn(line).forEach(id => (lists[t] ||= []).push({id, date}));
+    }
+  }
+}
+// Kleiner ZIP-Leser, damit keine fremde Bibliothek nötig ist
+async function unzip(file) {
+  const tail = new DataView(await file.slice(Math.max(0, file.size - 65557)).arrayBuffer());
+  let e = tail.byteLength - 22;
+  while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw Error('zip');
+  const n = tail.getUint16(e + 10, true), size = tail.getUint32(e + 12, true), off = tail.getUint32(e + 16, true);
+  const d = new DataView(await file.slice(off, off + size).arrayBuffer()), out = [];
+  for (let i = 0, p = 0; i < n; i++) {
+    const method = d.getUint16(p + 10, true), len = d.getUint32(p + 20, true), nl = d.getUint16(p + 28, true);
+    const at = d.getUint32(p + 42, true), name = new TextDecoder().decode(new Uint8Array(d.buffer, p + 46, nl));
+    p += 46 + nl + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+    if (!/\.(json|txt)$/i.test(name)) continue;
+    const h = new DataView(await file.slice(at, at + 30).arrayBuffer());
+    const from = at + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+    let body = file.slice(from, from + len);
+    if (method === 8) body = await new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    out.push([name, await body.text()]);
+  }
+  return out;
+}
+async function load(file) {
+  $('choice').hidden = true; $('msg').textContent = 'Datei wird gelesen …';
+  try {
+    const files = /\.zip$/i.test(file.name) ? await unzip(file) : [[file.name, await file.text()]];
+    const lists = {};
+    for (const [n, t] of files) try { readText(n, t, lists); } catch (err) { if (files.length === 1) throw err; }
+    for (const k in lists) { lists[k] = uniq(lists[k]); if (!lists[k].length) delete lists[k]; }
+    if (lists.Reposts) return begin(lists.Reposts);
+    const other = Object.keys(lists);
+    $('msg').textContent = other.length
+      ? 'In dieser Datei sind keine Reposts. TikTok liefert sie nicht in jedem Export mit. Du kannst stattdessen das hier mischen:'
+      : 'Ich habe in dieser Datei keine Reposts gefunden. Prüfe, ob du beim Export „Alle Daten“ gewählt hast.';
+    $('choice').replaceChildren(...other.map(k => {
+      const b = document.createElement('button'); b.className = 'pill main';
+      b.textContent = `${k} (${lists[k].length})`; b.onclick = () => begin(lists[k]); return b;
+    }));
+    $('choice').hidden = !other.length;
+  } catch { $('msg').textContent = 'Die Datei ließ sich nicht lesen. Nimm die ZIP oder JSON direkt von TikTok.'; }
+}
+
+/* ---------- Mischen ---------- */
+function shuffle(last) {
+  const a = items.map((_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.length > 1 && a[0] === last) [a[0], a[1]] = [a[1], a[0]];
+  return a;
+}
+function begin(list) { items = list; order = shuffle(); pos = 0; save(); show(); toast(`${items.length} Videos gemischt`); }
+
+/* ---------- Feed ---------- */
+const feed = $('feed');
+let base = 0, cur = null, sound = true, playing = false, bad = 0, timers = [];
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+const send = (type, value) => cur?.frame?.contentWindow?.postMessage({type, value, 'x-tiktok-player': true}, '*');
+
+function show() {
+  $('start').hidden = true; $('app').hidden = false;
+  stop(); feed.replaceChildren(); base = pos; bad = 0;
+  fill(); feed.scrollTop = 0; mount(0); feed.focus();
+}
+function fill() {
+  while (feed.children.length < pos - base + 6) {
+    const n = base + feed.children.length;
+    if (n >= order.length) order.push(...shuffle(order.at(-1)));
+    const it = items[order[n]], s = document.createElement('section'); s.className = 'v';
+    s.innerHTML = '<div class="box"><div class="note">Lädt …</div><div class="tap"></div></div>';
+    const day = it.date && it.date.match(/(\d{4})-(\d\d)-(\d\d)/);
+    if (day) { const d = document.createElement('span'); d.className = 'date'; d.textContent = `${+day[3]}.${+day[2]}.${day[1]}`; s.firstChild.append(d); }
+    s.querySelector('.tap').onclick = () => { send(playing ? 'pause' : 'play'); };
+    feed.append(s);
+  }
+}
+function stop() {
+  timers.forEach(clearTimeout); timers = [];
+  cur?.frame.remove(); cur?.box.classList.remove('direct'); cur = null; playing = false;
+}
+function mount(i) {
+  if (cur?.i === i) return;
+  stop();
+  pos = base + i; fill(); save();
+  const it = items[order[pos]], box = feed.children[i].firstChild, frame = document.createElement('iframe');
+  box.querySelector('.note').textContent = 'Lädt …';
+  frame.allow = 'autoplay; encrypted-media; fullscreen'; frame.title = 'TikTok-Video';
+  frame.src = `https://www.tiktok.com/player/v1/${it.id}?autoplay=1&loop=1&rel=0&description=1&music_info=1&controls=1`;
+  box.insertBefore(frame, box.querySelector('.tap'));
+  cur = {i, box, frame};
+  $('open').href = `https://www.tiktok.com/@/video/${it.id}`;
+  // Startet nichts, blockiert der Browser meist den Ton: erst stumm versuchen, dann den Player direkt antippbar machen
+  later(() => { if (!playing) { send('mute'); send('play'); } }, 3500);
+  later(() => { if (!playing && cur) cur.box.classList.add('direct'); }, 5500);
+}
+const goTo = i => { if (i >= 0) { fill(); feed.children[i]?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); } };
+const step = d => goTo(pos - base + d);
+
+let t;
+feed.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => {
+  if (!$('app').hidden && feed.clientHeight) mount(Math.round(feed.scrollTop / feed.clientHeight)); }, 130); }, {passive: true});
+addEventListener('resize', () => { if (cur) feed.scrollTop = cur.i * feed.clientHeight; });
+
+addEventListener('message', e => {
+  if (!cur || e.origin !== 'https://www.tiktok.com' || e.source !== cur.frame.contentWindow) return;
+  let m = e.data; if (typeof m === 'string') try { m = JSON.parse(m); } catch { return; }
+  if (!m?.['x-tiktok-player']) return;
+  if (m.type === 'onPlayerReady') { send(sound ? 'unMute' : 'mute'); send('play'); }
+  if (m.type === 'onStateChange') {
+    playing = m.value === 1;
+    if (playing) { bad = 0; cur.box.classList.remove('direct'); }
+  }
+  if (m.type === 'onPlayerError' && !cur.failed) {
+    cur.failed = true; bad++;
+    cur.box.querySelector('.note').textContent = 'Dieses Video lässt sich hier nicht abspielen. Vielleicht wurde es gelöscht oder ist privat.';
+    cur.frame.style.visibility = 'hidden';
+    if (bad < 5) { toast('Nicht verfügbar, weiter geht’s'); later(() => step(1), 1500); }
+    else toast('Mehrere Videos laden nicht. Warte kurz oder scroll selbst weiter.');
+  }
+});
+
+/* ---------- Bedienung ---------- */
+let tt;
+function toast(s) { $('toast').textContent = s; $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+function drawSound() {
+  $('snd').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="${sound ? 'M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11' : 'M17 9.5l5 5M22 9.5l-5 5'}"/></svg>`;
+  $('snd').setAttribute('aria-pressed', sound);
+}
+drawSound();
+$('snd').onclick = () => { sound = !sound; send(sound ? 'unMute' : 'mute'); drawSound(); };
+$('mix').onclick = () => { const last = order[pos]; order = shuffle(last); pos = 0; save(); show(); toast('Neu gemischt'); };
+$('up').onclick = () => step(-1);
+$('down').onclick = () => step(1);
+$('home').onclick = () => { stop(); $('app').hidden = true; $('start').hidden = false; $('resume').hidden = false; $('msg').textContent = ''; };
+$('go').onclick = show;
+$('forget').onclick = () => { items = []; order = []; pos = 0; try { localStorage.removeItem(KEY); } catch {} $('resume').hidden = true; $('msg').textContent = 'Liste gelöscht.'; };
+$('file').onchange = e => { const f = e.target.files[0]; if (f) load(f); e.target.value = ''; };
+$('useLinks').onclick = () => { const l = uniq(idsIn($('links').value).map(id => ({id, date: ''}))); l.length ? begin(l) : $('msg').textContent = 'Keine vollständigen TikTok-Links gefunden. Kurzlinks (vm.tiktok.com) gehen leider nicht.'; };
+for (const ev of ['dragover', 'dragleave', 'drop']) addEventListener(ev, e => {
+  e.preventDefault(); $('drop').classList.toggle('over', ev === 'dragover');
+  if (ev === 'drop' && e.dataTransfer.files[0] && $('app').hidden) load(e.dataTransfer.files[0]);
+});
+addEventListener('keydown', e => {
+  if ($('app').hidden || e.target.closest('button,a') && e.key === ' ') return;
+  const f = {ArrowDown: () => step(1), ArrowUp: () => step(-1), ' ': () => send(playing ? 'pause' : 'play'), m: () => $('snd').click()}[e.key];
+  if (f) { e.preventDefault(); f(); }
+});
+
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s?.items?.length) { ({items, order, pos} = s); $('resume').hidden = false; }
+} catch {}
+}
+</script>
+</body>
+</html>
